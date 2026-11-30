@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "core-property-tests",
+      "description": "Run the planchette-core test suite whenever a source file in packages/planchette-core/src/ is saved. Surfaces Vitest failures immediately so invariant regressions are caught at the point of change, not at CI time.",
+      "trigger": "PostFileSave",
+      "matcher": "planchette-core[\\\\/]src[\\\\/].+\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm run test --workspace @planchette/core"
+      }
+    }
+  ]
+}

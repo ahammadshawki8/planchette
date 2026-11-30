@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "pre-commit-review",
+      "description": "Manually triggered review gate before committing. Runs the full check suite, then reviews the staged diff against Plan.md Section 1 rules and the steering files, flagging secrets, design violations, banned characters, and rule breaches.",
+      "trigger": "Manual",
+      "action": {
+        "type": "agent",
+        "prompt": "Run npm run check and show the full output. If it fails, stop and report the failures; do not proceed to the diff review.\n\nIf npm run check passes, run 'git diff --staged' and review the diff against these criteria:\n\n1. Secrets and keys: flag any string that looks like an API key, token, secret, password, or bearer credential. This includes patterns like sk-*, Bearer *, GROQ_*, and any base64 blob longer than 40 characters in a non-test file.\n2. Plan.md Rule 1: no em dash (U+2014), no en dash (U+2013), no emoji in any added line.\n3. Plan.md Rule 3: no Co-authored-by, Generated with, or agent name in commit message suggestions or file headers.\n4. Plan.md Rule 4: no new summary, changelog, or report files outside .kiro/, Plan.md, README.md, or LICENSE.\n5. Design rules (design-language.md): no banned CSS patterns (purple/blue gradient, backdrop-filter used as a card style) in added CSS or inline styles.\n6. Dependency boundary (structure.md): no import of an apps/* package from packages/planchette-core.\n7. Safety rules (accessibility-and-safety.md): no auto-approve pattern in the ACP bridge (no 'approve: true' without a user selection guard).\n\nFor each finding, cite the file and line number, the rule violated, and the suggested fix. If there are no findings, confirm 'diff is clean' so the commit can proceed."
+      }
+    }
+  ]
+}

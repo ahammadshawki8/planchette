@@ -671,7 +671,11 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - [x] Cloudflare account exists (owner logged in). No token needed: use `wrangler login` (browser OAuth) in Tier 0.4.
 - [x] Tier 0.1 Repo, license, gitignore, README stub (https://github.com/ahammadshawki8/planchette, public, MIT detected)
 - [x] Tier 0.2 Monorepo skeleton, CI. `npm run check` = check:text, format:check, typecheck, lint, test, build, all green. Toolchain: ESLint 10, typescript-eslint 8.74, TypeScript 5.x, Vite 8, Vitest 5, React 19.3, fast-check 4.
-- [ ] Tier 0.3 Kiro steering, MCP config, first hooks
+- [x] Tier 0.3 Kiro steering (7 files), MCP config (context7, playwright, cloudflare-docs), 4 hooks (text-rules, core-property-tests, new-board-wiring, pre-commit-review)
+- [ ] Verify the hooks fire in the Kiro IDE (owner, or Claude via the desktop app). Facts verified:
+  - The hook files use the v1 schema; trigger names were confirmed in the Kiro IDE source (PostFileSave, PostFileCreate, Manual).
+  - File matchers are regexes tested against the file path.
+  - Headless `kiro-cli --no-interactive` sessions do not execute workspace hooks: a probe hook with PostToolUse never fired. So hooks must be demonstrated in the IDE or in interactive CLI.
 - [ ] Tier 0.4 Cloudflare Worker, placeholder deploy, Groq secret
 - [ ] Tier 1 Core engine + Seance MVP
 - [ ] Tier 2 Prediction stack + partner context
@@ -679,7 +683,7 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - [ ] Tier 4 Benchmark, Bangla, board-smith, power
 - [ ] Tier 5 Submission package
 
-**Next task:** Tier 0.3: Kiro steering files, MCP config, first hooks.
+**Next task:** Tier 0.4: `wrangler login` (owner clicks Allow once); Cloudflare Worker serving Seance plus `/api/*`; set `GROQ_API_KEY` as a Worker secret from `%USERPROFILE%\.planchette\secrets.env`; placeholder deploy.
 
 **How Kiro is run:**
 - `bash research/kiro-sessions/run-kiro.sh <task> fs_read,fs_write`. The prompt goes in `research/kiro-sessions/<task>.txt`.
@@ -689,6 +693,9 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 **Evidence collected for the writeup/video:** none yet.
 
 **Status log** (one line per completed task, newest first)
+- 2026-12-01: Tier 0.3 done by Kiro CLI in 3 rounds:
+  - Initial files, then 2 fix rounds after the reviewer verified the formats against the docs and the Kiro source: the v1 hook schema, steering fileMatchPattern, the MCP url, regex matchers.
+  - The hook runtime was not observable in headless CLI; it must be verified in the IDE.
 - 2026-12-01: Tier 0.2 done by Kiro CLI in 5 rounds:
   - Initial skeleton, then 4 fix rounds: version upgrades, react-hooks flat config, tsconfig split, ESLint languageOptions merge. One throttle was auto-retried successfully.
   - Claude did only non-code housekeeping: a clean npm reinstall, deleting the obsolete `vitest.workspace.ts`, adding `*.tsbuildinfo` to `.gitignore`, running `npm run format`.

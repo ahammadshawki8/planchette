@@ -1,0 +1,35 @@
+# Planchette
+
+Spirit boards were for hearing the dead. We built one for the living.
+
+Planchette is an open-source skeleton for interfaces controlled by a single signal: a blink, a
+keypress, or one physical switch. Instead of stepping through every letter, a prediction engine
+moves the planchette toward what the user most likely means. One blink can choose a letter, a
+word, or a whole sentence.
+
+Two applications are built from the skeleton: Seance, a communication board for people with ALS,
+locked-in syndrome, or anyone temporarily voiceless, and Possession, a Kiro Crew app that lets a
+developer drive the Kiro agent by blinking.
+
+## Status
+
+In active development for the Kiroween 2026 hackathon, Skeleton Crew category.
+
+## Repository layout
+
+```
+/.kiro/                   specs, steering, hooks, agents, settings
+/packages/planchette-core shared TypeScript library used by every app
+/apps/seance              web communication board (React, Cloudflare)
+/apps/possession          Kiro Crew app: blink-driven Kiro agent control
+/benchmark                simulated-user harness, datasets, results
+```
+
+## Tooling disclosure
+
+Claude (Anthropic) was used for planning, writing Kiro prompts, reviewing diffs, and running
+verification. Kiro wrote all product code.
+
+## License
+
+MIT - see LICENSE.

@@ -1,0 +1,40 @@
+# Secrets and local environment
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# Keep examples committed
+!.env.example
+!.dev.vars.example
+
+# .kiro/ must stay committed (hackathon requirement: specs, hooks, steering, agents, settings)
+!.kiro/
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Cloudflare Wrangler
+.wrangler/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local research notes (not for the repo)
+research/
+
+# Playwright MCP
+.playwright-mcp/
+
+# Editor
+.vscode/
+!.vscode/extensions.json

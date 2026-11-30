@@ -666,7 +666,7 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - [x] Owner: confirm Nourin's student status (confirmed)
 - [x] Groq API key created (`planchette-kiroween`, no expiry). Stored outside the repo at `%USERPROFILE%\.planchette\secrets.env`. Never copy it into the repo; in Tier 0.4 it becomes a Worker secret (`wrangler secret put GROQ_API_KEY`) and goes into a local `.dev.vars` (gitignored).
 - [x] Cloudflare account exists (owner logged in). No token needed: use `wrangler login` (browser OAuth) in Tier 0.4.
-- [ ] Tier 0.1 Repo, license, gitignore, README stub
+- [x] Tier 0.1 Repo, license, gitignore, README stub (https://github.com/ahammadshawki8/planchette, public, MIT detected)
 - [ ] Tier 0.2 Monorepo skeleton, CI
 - [ ] Tier 0.3 Kiro steering, MCP config, first hooks
 - [ ] Tier 0.4 Cloudflare Worker, placeholder deploy, Groq secret
@@ -676,10 +676,11 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - [ ] Tier 4 Benchmark, Bangla, board-smith, power
 - [ ] Tier 5 Submission package
 
-**Next task:** Tier 0.1 (Claude prepares the Kiro prompt). This does not need the Groq or Cloudflare accounts; those are needed by Tier 0.4.
+**Next task:** Tier 0.2: monorepo skeleton (npm workspaces, TypeScript strict, ESLint, Prettier, Vitest + fast-check) and GitHub Actions CI.
 
 **Evidence collected for the writeup/video:** none yet.
 
 **Status log** (one line per completed task, newest first)
+- 2026-12-01: Tier 0.1 done by Kiro CLI (LICENSE, .gitignore, .gitattributes, .editorconfig, README). Reviewed, committed, public repo created and pushed.
 - 2026-12-01: Switched to a free stack (Groq + Cloudflare); team recorded.
 - 2026-12-01: Plan.md created; Kiro IDE installed; Kiro CLI updated to 3.8.0.

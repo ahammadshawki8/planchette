@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@planchette/core": ["./packages/planchette-core/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/planchette-core/src/**/*.ts",
+    "packages/planchette-core/tests/**/*.ts",
+    "apps/seance/src/**/*.ts",
+    "apps/seance/src/**/*.tsx",
+    "apps/seance/tests/**/*.ts",
+    "apps/seance/tests/**/*.tsx",
+    "apps/possession/src/**/*.ts",
+    "apps/possession/tests/**/*.ts",
+    "benchmark/src/**/*.ts",
+    "benchmark/tests/**/*.ts"
+  ]
+}

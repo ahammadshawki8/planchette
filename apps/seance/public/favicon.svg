@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80" fill="none">
+  <!-- Planchette body: a rounded heart-like pointer shape -->
+  <path
+    d="M32 72 C32 72 6 48 6 28 C6 16 14 8 24 8 C28 8 31 10 32 12 C33 10 36 8 40 8 C50 8 58 16 58 28 C58 48 32 72 32 72 Z"
+    fill="#c9a96e"
+    stroke="#e8e4d9"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <!-- Circular viewing hole -->
+  <circle cx="32" cy="30" r="6" fill="#0d0d10" stroke="#e8e4d9" stroke-width="1.5" />
+</svg>

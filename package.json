@@ -1,0 +1,37 @@
+{
+  "name": "planchette",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/seance",
+    "apps/possession",
+    "benchmark"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.check.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "build": "npm run build --workspaces --if-present",
+    "check:text": "node scripts/check-text.mjs",
+    "check": "npm run check:text && npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.10.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.0",
+    "fast-check": "^4.11.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.0"
+  }
+}

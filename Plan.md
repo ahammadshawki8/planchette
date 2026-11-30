@@ -30,6 +30,9 @@ This file is the persistent memory of the project. Any agent or human starting a
    - Claude (senior agent) plans, writes Kiro prompts, reviews, tests and verifies. Claude does not edit product code.
    - Every fix Claude finds goes back to Kiro as a prompt.
    - The README honestly discloses that Claude was used for planning and review.
+   - **Rate-limit fallback (owner instruction):** if Kiro is throttled, politely ask it to continue up to 2 more times, 3 minutes apart (`research/kiro-sessions/run-kiro.sh` automates this).
+     - If all 3 attempts are throttled, Claude completes that task itself, keeps the change minimal, and logs it in Section 21.
+     - The README tooling disclosure must list any such task. The next task goes back to Kiro.
 6. **Never break submission compliance.**
    - The repo is public with an OSI license detected in the GitHub About sidebar.
    - `/.kiro` stays at the root and is never gitignored.
@@ -667,7 +670,7 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - [x] Groq API key created (`planchette-kiroween`, no expiry). Stored outside the repo at `%USERPROFILE%\.planchette\secrets.env`. Never copy it into the repo; in Tier 0.4 it becomes a Worker secret (`wrangler secret put GROQ_API_KEY`) and goes into a local `.dev.vars` (gitignored).
 - [x] Cloudflare account exists (owner logged in). No token needed: use `wrangler login` (browser OAuth) in Tier 0.4.
 - [x] Tier 0.1 Repo, license, gitignore, README stub (https://github.com/ahammadshawki8/planchette, public, MIT detected)
-- [ ] Tier 0.2 Monorepo skeleton, CI
+- [x] Tier 0.2 Monorepo skeleton, CI. `npm run check` = check:text, format:check, typecheck, lint, test, build, all green. Toolchain: ESLint 10, typescript-eslint 8.74, TypeScript 5.x, Vite 8, Vitest 5, React 19.3, fast-check 4.
 - [ ] Tier 0.3 Kiro steering, MCP config, first hooks
 - [ ] Tier 0.4 Cloudflare Worker, placeholder deploy, Groq secret
 - [ ] Tier 1 Core engine + Seance MVP
@@ -676,11 +679,19 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - [ ] Tier 4 Benchmark, Bangla, board-smith, power
 - [ ] Tier 5 Submission package
 
-**Next task:** Tier 0.2: monorepo skeleton (npm workspaces, TypeScript strict, ESLint, Prettier, Vitest + fast-check) and GitHub Actions CI.
+**Next task:** Tier 0.3: Kiro steering files, MCP config, first hooks.
+
+**How Kiro is run:**
+- `bash research/kiro-sessions/run-kiro.sh <task> fs_read,fs_write`. The prompt goes in `research/kiro-sessions/<task>.txt`.
+- It auto-retries throttling: 3-minute waits, 2 polite retries.
+- Kiro only has file tools; its file tools cannot delete files. Claude runs npm, git and deletions. `--trust-all-tools` is blocked by the safety check.
 
 **Evidence collected for the writeup/video:** none yet.
 
 **Status log** (one line per completed task, newest first)
+- 2026-12-01: Tier 0.2 done by Kiro CLI in 5 rounds:
+  - Initial skeleton, then 4 fix rounds: version upgrades, react-hooks flat config, tsconfig split, ESLint languageOptions merge. One throttle was auto-retried successfully.
+  - Claude did only non-code housekeeping: a clean npm reinstall, deleting the obsolete `vitest.workspace.ts`, adding `*.tsbuildinfo` to `.gitignore`, running `npm run format`.
 - 2026-12-01: Tier 0.1 done by Kiro CLI (LICENSE, .gitignore, .gitattributes, .editorconfig, README). Reviewed, committed, public repo created and pushed.
 - 2026-12-01: Switched to a free stack (Groq + Cloudflare); team recorded.
 - 2026-12-01: Plan.md created; Kiro IDE installed; Kiro CLI updated to 3.8.0.

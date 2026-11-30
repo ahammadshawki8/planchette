@@ -680,21 +680,47 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
   - Live URL: https://planchette.planchette-seance.workers.dev (the TLS cert for the new workers.dev subdomain was provisioning at deploy time).
   - `GROQ_API_KEY` is set as a Worker secret. Deploy with `npm run deploy --workspace @planchette/seance` (`wrangler login` done as the owner's account).
 - [ ] Tier 1 Core engine + Seance MVP
+  - [x] 1.1 Specs: `core-signal`, `core-chooser`, `core-predictor`
+  - [x] 1.2 Implement `core-chooser` (82 tests green)
+  - [ ] 1.3 Implement `core-signal`
+  - [ ] 1.4 Implement `core-predictor`
+  - [ ] 1.5 Seance MVP board UI and deploy
 - [ ] Tier 2 Prediction stack + partner context
 - [ ] Tier 3 Possession Crew app + Familiar
 - [ ] Tier 4 Benchmark, Bangla, board-smith, power
 - [ ] Tier 5 Submission package
 
-**Next task:** Tier 1. Kiro writes the specs `core-signal`, `core-chooser`, `core-predictor` (requirements, design, tasks, in EARS), then implements C1, C3, C4, C5, C6, C9, C10 with property tests, then the Seance MVP board UI.
+**BLOCKED, owner action needed:**
+- The Kiro CLI account (the teammate's account, logged in on this PC) hit "The monthly usage limit has been reached" on 2026-12-01.
+- Do one of these:
+  - Redeem the 4,000-credit Kiroween code on that account (https://app.kiro.dev, account usage page), or
+  - `kiro-cli logout` then `kiro-cli login` with the owner's account (which has its own credit request).
+- Then resume with `bash research/kiro-sessions/run-kiro.sh tier1.3-signal fs_read,fs_write`. The prompt is ready.
+
+**Next tasks (prompts prepared in `research/kiro-sessions/`):**
+1. tier1.3-signal: implement the core-signal spec.
+2. tier1.4-predictor: implement the core-predictor spec.
+3. tier1.5-seance: the Seance MVP board UI.
 
 **How Kiro is run:**
 - `bash research/kiro-sessions/run-kiro.sh <task> fs_read,fs_write`. The prompt goes in `research/kiro-sessions/<task>.txt`.
 - It auto-retries throttling: 3-minute waits, 2 polite retries.
 - Kiro only has file tools; its file tools cannot delete files. Claude runs npm, git and deletions. `--trust-all-tools` is blocked by the safety check.
 
-**Evidence collected for the writeup/video:** none yet.
+**Evidence collected for the writeup/video:**
+- PBT win (2026-12-01):
+  - The property P-CHO-5 ("no group is empty") failed for chooser `partition()` with the fast-check counterexample `scores=[5e-324, 0, 0], k=3`.
+  - The greedy mass bin-packing left a group empty on degenerate masses. A blink user would have landed on a dead option.
+  - Unit tests had passed. Fixed by seeding each group before greedy assignment; regression test added. Log: `research/kiro-sessions/tier1.2-chooser*`.
+- Spec-driven: 3 specs (`core-signal`, `core-chooser`, `core-predictor`) with EARS requirements, correctness properties, and tasks ticked by Kiro as implemented.
+- Kiro throttling handled by the auto-retry runner; full CLI session logs kept in `research/kiro-sessions/`.
 
 **Status log** (one line per completed task, newest first)
+- 2026-12-01: Tier 1.2 chooser:
+  - Kiro implemented all 10 core-chooser tasks (ticked in tasks.md): partition, transition state machine, TimerDriver, and unit and property tests.
+  - Property P-CHO-5 caught an empty-group bug.
+  - Kiro's fix run failed on the monthly usage limit, so Claude applied the specified fix plus regression tests (disclosed in the README). 82 tests pass.
+- 2026-12-01: Tier 1.1: Kiro wrote the 3 core specs (`core-signal`, `core-chooser`, `core-predictor`).
 - 2026-12-01: Tier 0.4:
   - Kiro wrote the Worker (`/api/health`, assets delegation, security headers), wrangler.jsonc and the tests.
   - Kiro was then throttled 3 times, so Claude finished per Rule 5: dedupe test, drop the unused tsconfig, Wrangler 4.169, 5 lint fixes. Disclosed in the README.

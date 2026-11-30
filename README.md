@@ -37,6 +37,13 @@ times in a row and Claude finished the task with minimal changes:
   - Claude fixed five lint findings: typed `res.json`, non-async fakes, and an ESLint rule that ignores
     underscore-prefixed arguments.
 
+- Tier 1.2 chooser fix (Kiro account hit its monthly usage limit):
+  - Kiro implemented the whole chooser spec and its property tests. One property test found an
+    empty-group bug in `partition()`.
+  - Claude applied the fix specified in the review prompt: seed one candidate per group before the
+    greedy pass. Claude also added the regression tests, fixed two test typing issues and removed an
+    unused variable.
+
 ## License
 
 MIT - see LICENSE.

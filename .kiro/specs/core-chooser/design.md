@@ -108,7 +108,11 @@ sort candidates by score descending, then label ascending (stable tiebreak)
 actualK = min(k, candidates.length)
 groups = Array of actualK empty groups, each mass = 0
 
-for each candidate c in sorted order:
+// seed: one top candidate per group, so no group can stay empty
+for i in 0 .. actualK - 1:
+  groups[i].candidates.push(sorted[i]); groups[i].mass += sorted[i].score
+
+for each remaining candidate c in sorted order (from index actualK):
   // assign to the group with the lowest current mass
   targetGroup = argmin(g.mass for g in groups)
   groups[targetGroup].candidates.push(c)
@@ -121,6 +125,11 @@ return groups
 
 This is a greedy bin-packing that minimizes mass variance across groups. It is O(n log n) for
 n candidates.
+
+Regression note: the first version had no seed step. The fast-check property P-CHO-5 (no group is
+empty) found the counterexample scores = [0, 5e-324, 0], k = 3: after normalization two candidates
+had mass 0, the strict argmin sent both to the same group, and one group stayed empty. The seed
+step makes every group non-empty for any non-negative scores.
 
 ---
 

@@ -209,7 +209,14 @@ A third board, **Voodoo** (an ICU pain map: where does it hurt, how much), is ge
 - Partner context: using the conversation partner's words improves AAC predictions (Vertanen, ASSETS 2017): https://www.keithv.com/pub/aacdialogue/VertanenDialogueAAC.pdf
 - Partner speech recognition for AAC prediction (Adhikary et al. 2019): https://aclanthology.org/W19-1706.pdf
 - Public AAC-like corpora: https://keithv.com/pub/comm2 and https://keithv.com/pub/aacdialogue
-- Multilingual AAC datasets, 33 languages (Vertanen, MRL 2026): https://aclanthology.org/2026.mrl-1.31/ (verify whether Bengali is included)
+- Multilingual AAC datasets (Vertanen, MRL 2026): https://aclanthology.org/2026.mrl-1.31/, data at https://osf.io/bnfdv.
+  - **Bengali is included** (34 languages in total).
+  - Three of the four datasets allow commercial use under CC licenses: Multilingual COMM2, Turk, Imagine. Multilingual DailyDialog is CC BY-NC-SA, so do NOT use it.
+- **Training corpora** (English, all CC BY 4.0 per aactext.org; credit them in the README):
+  - COMM2 (1,506 communications): http://aactext.org/comm2/comm2.txt
+  - Turk dialogues (1,419 dialogues; use the filtered version): http://aactext.org/turk/turk-dialogues-filtered.txt (cite Vertanen 2017 and Adhikary et al. 2019)
+  - Imagine (about 6,100 communications): http://www.aactext.org/imagine/aac_comm.zip (cite Vertanen and Kristensson, EMNLP 2011)
+  - Do not use `lm_test_switch.txt` or `lm_test_comm.txt` from the imagine zip; they have no stated license.
 
 **Prior art and how we differ**
 

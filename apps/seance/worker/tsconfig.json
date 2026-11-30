@@ -1,0 +1,11 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // Worker globals come from @cloudflare/workers-types.
+    // Listed here rather than in tsconfig.base.json so they never leak into the React app types.
+    "types": ["@cloudflare/workers-types"],
+    "lib": ["ES2022"]
+  },
+  "include": ["."]
+}

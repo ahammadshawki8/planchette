@@ -1,0 +1,28 @@
+{
+  // Worker name used in the Cloudflare dashboard.
+  "name": "planchette",
+
+  // Entry point for the Worker script.
+  "main": "worker/index.ts",
+
+  // Minimum Cloudflare platform date for compatibility flags.
+  "compatibility_date": "2026-11-25",
+
+  // Static assets: serve the Vite build output.
+  // GROQ_API_KEY must be set as a Worker secret via:
+  //   wrangler secret put GROQ_API_KEY
+  // Never put the key in this file or in .dev.vars committed to git.
+  "assets": {
+    "directory": "./build",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Run the Worker before serving assets only for /api/* routes.
+    // All other paths go straight to the static asset handler.
+    "run_worker_first": ["/api/*"],
+  },
+
+  // Send Worker logs and exceptions to Cloudflare's observability panel.
+  "observability": {
+    "enabled": true,
+  },
+}

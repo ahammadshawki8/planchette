@@ -16,7 +16,7 @@ export default defineConfig({
         test: {
           name: 'seance',
           root: './apps/seance',
-          include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
+          include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}', 'worker/**/*.test.ts'],
           environment: 'jsdom',
         },
       },

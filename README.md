@@ -28,7 +28,14 @@ In active development for the Kiroween 2026 hackathon, Skeleton Crew category.
 ## Tooling disclosure
 
 Claude (Anthropic) was used for planning, writing Kiro prompts, reviewing diffs, and running
-verification. Kiro wrote all product code.
+verification. Kiro wrote the product code. Exceptions, when the Kiro service was throttled three
+times in a row and Claude finished the task with minimal changes:
+
+- Tier 0.4 (Cloudflare Worker setup):
+  - Kiro wrote the Worker, its config and its tests.
+  - Claude removed a duplicate test file and an unused tsconfig, upgraded Wrangler to v4.
+  - Claude fixed five lint findings: typed `res.json`, non-async fakes, and an ESLint rule that ignores
+    underscore-prefixed arguments.
 
 ## License
 

@@ -676,14 +676,16 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
   - The hook files use the v1 schema; trigger names were confirmed in the Kiro IDE source (PostFileSave, PostFileCreate, Manual).
   - File matchers are regexes tested against the file path.
   - Headless `kiro-cli --no-interactive` sessions do not execute workspace hooks: a probe hook with PostToolUse never fired. So hooks must be demonstrated in the IDE or in interactive CLI.
-- [ ] Tier 0.4 Cloudflare Worker, placeholder deploy, Groq secret
+- [x] Tier 0.4 Cloudflare Worker, placeholder deploy, Groq secret.
+  - Live URL: https://planchette.planchette-seance.workers.dev (the TLS cert for the new workers.dev subdomain was provisioning at deploy time).
+  - `GROQ_API_KEY` is set as a Worker secret. Deploy with `npm run deploy --workspace @planchette/seance` (`wrangler login` done as the owner's account).
 - [ ] Tier 1 Core engine + Seance MVP
 - [ ] Tier 2 Prediction stack + partner context
 - [ ] Tier 3 Possession Crew app + Familiar
 - [ ] Tier 4 Benchmark, Bangla, board-smith, power
 - [ ] Tier 5 Submission package
 
-**Next task:** Tier 0.4: `wrangler login` (owner clicks Allow once); Cloudflare Worker serving Seance plus `/api/*`; set `GROQ_API_KEY` as a Worker secret from `%USERPROFILE%\.planchette\secrets.env`; placeholder deploy.
+**Next task:** Tier 1. Kiro writes the specs `core-signal`, `core-chooser`, `core-predictor` (requirements, design, tasks, in EARS), then implements C1, C3, C4, C5, C6, C9, C10 with property tests, then the Seance MVP board UI.
 
 **How Kiro is run:**
 - `bash research/kiro-sessions/run-kiro.sh <task> fs_read,fs_write`. The prompt goes in `research/kiro-sessions/<task>.txt`.
@@ -693,6 +695,10 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 **Evidence collected for the writeup/video:** none yet.
 
 **Status log** (one line per completed task, newest first)
+- 2026-12-01: Tier 0.4:
+  - Kiro wrote the Worker (`/api/health`, assets delegation, security headers), wrangler.jsonc and the tests.
+  - Kiro was then throttled 3 times, so Claude finished per Rule 5: dedupe test, drop the unused tsconfig, Wrangler 4.169, 5 lint fixes. Disclosed in the README.
+  - Deployed; secret set. 14 tests pass.
 - 2026-12-01: Tier 0.3 done by Kiro CLI in 3 rounds:
   - Initial files, then 2 fix rounds after the reviewer verified the formats against the docs and the Kiro source: the v1 hook schema, steering fileMatchPattern, the MCP url, regex matchers.
   - The hook runtime was not observable in headless CLI; it must be verified in the IDE.

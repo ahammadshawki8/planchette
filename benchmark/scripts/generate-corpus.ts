@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 const OUT = fileURLToPath(new URL('../data/generated-corpus.txt', import.meta.url));
 const CACHE = fileURLToPath(new URL('../data/generated-corpus.cache.json', import.meta.url));
 const TEST = fileURLToPath(new URL('../data/external/comm2.txt', import.meta.url));
-const MODEL = 'openai/gpt-oss-20b';
+// A different model from the live app's first choice keeps their daily token quotas apart.
+const MODEL = process.env['CORPUS_MODEL'] ?? 'openai/gpt-oss-20b';
 
 const TOPICS = [
   'basic needs: drink, food, toilet, sleep, temperature',
@@ -112,7 +113,8 @@ async function main(): Promise<void> {
   for (let round = 0; round < rounds; round++) {
     for (const [i, topic] of TOPICS.entries()) {
       const key = `${String(round)}-${String(i)}`;
-      if (cache[key] !== undefined) continue;
+      // An empty batch (rate limited or unparsable) is retried on the next run.
+      if ((cache[key]?.length ?? 0) > 0) continue;
       cache[key] = await ask(key, topic, 50);
       writeFileSync(CACHE, JSON.stringify(cache) + '\n', 'utf-8');
       console.log(`${key} ${String(cache[key].length)} messages`);
@@ -122,7 +124,8 @@ async function main(): Promise<void> {
   for (let round = 0; round < situationRounds; round++) {
     for (const [i, topic] of TOPICS.entries()) {
       const key = `s${String(round)}-${String(i)}`;
-      if (cache[key] !== undefined) continue;
+      // An empty batch (rate limited or unparsable) is retried on the next run.
+      if ((cache[key]?.length ?? 0) > 0) continue;
       cache[key] = await ask(
         key,
         `situations about ${topic}; write 3 to 4 messages for each of 12 different situations`,

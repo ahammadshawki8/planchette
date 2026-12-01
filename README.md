@@ -1,5 +1,9 @@
 # Planchette
 
+**Where Every Blink Becomes a Conversation.**
+
+![Planchette](assets/brand/poster.png)
+
 Spirit boards were for hearing the dead. We built one for the living.
 
 Planchette is an open-source skeleton for interfaces controlled by a single signal: a blink, a

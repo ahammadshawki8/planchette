@@ -56,8 +56,9 @@ This file is the persistent memory of the project. Any agent or human starting a
 13. **Keep it alive, and keep it free.** Hosted apps and API keys must keep working until judging ends on Jan 29, 2027.
    - Use only free tiers that never bill: no credit card on file anywhere (no AWS).
    - Every external call is rate-limited and cached so that free quotas cannot run out during judging.
-14. **English** for all submission materials. Bangla is a product feature, not a docs language.
+14. **English first.** Shipping a polished English product is the top priority (owner decision, 2026-12-01). Bangla and any other language are an optional stretch, built only after every English P0 and the submission package are done. All submission materials are in English.
 15. **Copy and messaging.** No medical claims. Say "communication aid", never "medical device". Keep claims backed by our own benchmark or cited research.
+16. **Brand.** Follow the owner's poster `assets/brand/poster.png`: the logo, the "Planchette" wordmark, the tagline "Where Every Blink Becomes a Conversation.", and the spooky night-and-ember palette (Section 13).
 
 ---
 
@@ -114,6 +115,8 @@ DONE WHEN: All acceptance criteria pass. Do not commit; the reviewer commits.
 
 Planchette is a spirit board for the living: people who can't speak or move just blink, and AI guides the planchette to what they mean. One webcam, no $10k device. They can even code with Kiro.
 
+**Tagline (official, from the poster):** Where Every Blink Becomes a Conversation.
+
 ---
 
 ## 5. Description
@@ -128,7 +131,7 @@ Two distinct applications are built from the same skeleton:
 1. **Seance** (App 1, hosted web app): a communication board for people with ALS/MND, locked-in syndrome, or anyone temporarily voiceless (for example intubated ICU patients).
    - It listens to the question a family member asks and ranks likely answers before the user blinks.
    - It speaks the result aloud.
-   - It supports English and Bangla.
+   - It ships in English. Bangla is an optional stretch goal.
 2. **Possession** (App 2, Kiro Crew app): lets a developer who can no longer type **drive the Kiro agent by blinking**. They can:
    - pick a spec task
    - answer the agent's questions
@@ -259,7 +262,7 @@ Priority: **P0** = must ship for submission; **P1** = strongly wanted; **P2** = 
 | C8 | Mixture and personal adaptation (recency cache, imported personal priors) | P1 |
 | C9 | Board definition format (a board = option sources + layout + output actions), validated with a schema | P0 |
 | C10 | Output actions: speak (TTS), copy, send to a callback/API | P0 |
-| C11 | Bangla: grapheme-cluster aware character model and board layout | P1 |
+| C11 | Bangla: grapheme-cluster aware character model and board layout (stretch, only after English is complete) | P2 |
 | C12 | Event log (local, private) for personalization and the benchmark | P1 |
 
 ### 9.2 Seance (App 1, `apps/seance`)
@@ -273,7 +276,7 @@ Priority: **P0** = must ship for submission; **P1** = strongly wanted; **P2** = 
 | S5 | Quick phrases (needs: water, pain, toilet, adjust position, call nurse, I love you), editable | P0 |
 | S6 | Calm mode: high contrast, no ornament, no flicker; large type; reduced motion | P0 |
 | S7 | Caregiver settings: dwell time, signal type, voice, language, personal lexicon, privacy mode (local only) | P0 |
-| S8 | English and Bangla UI and speech | P1 |
+| S8 | Bangla UI and speech (stretch, only after English is complete) | P2 |
 | S9 | Export/import of personal data (phrases, lexicon, priors) as a JSON file | P1 |
 | S10 | "Judge mode" quick tour, so a first-time visitor understands it in 30 seconds | P0 |
 
@@ -469,7 +472,7 @@ The local `research/` folder (competition notes) stays out of git through `.giti
 - **Test sets:** public AAC communications; dialogue corpus for the partner-context ablation. Use a fixed random sample with a seed.
 - LLM calls are cached on disk so the results are reproducible.
 
-### 11.8 Bangla
+### 11.8 Bangla (stretch goal, English ships first)
 - Text is handled as grapheme clusters (`Intl.Segmenter`).
 - The board layout groups independent vowels, consonants, vowel signs (kar) and common conjuncts.
 - TTS: browser Bangla voices where available (verify on Chrome Windows). STT: `bn-BD` via the Web Speech API.
@@ -495,19 +498,27 @@ Record evidence as we go: screenshots of hooks firing, spec task progress, and t
 
 ## 13. Design language (anti-AI-slop)
 
-- **Concept:** an engraved Victorian spirit board, made for clarity. Deep ink background, bone/parchment board, aged brass accents, one restrained spectral highlight color for the planchette focus.
+Source of truth: the owner's poster `assets/brand/poster.png`. Tokens live in `.kiro/steering/design-language.md`.
+
+- **Concept:** a spirit board at night, lit by one ember. Near-black night background, a warm ember-orange glow for the planchette and every point of focus, dusty mauve for secondary text, off-white for primary text. Spooky through atmosphere (darkness, candlelight warmth, a faint ghost and cobweb at the edges), never through gore or jump scares.
+- **Palette (sampled from the poster):**
+  - Night background `#08060a`, raised surface `#141019`, border `#2a2130`, ghost watermark `#2c212e`.
+  - Ember: deep `#fe690e`, core `#fe7a22`, light `#ffa23a`. The ember gradient (deep to light) is the only gradient allowed.
+  - Mauve `#a795a7` for secondary text and the first tagline line. Off-white `#fcfbfc` for primary text.
+- **Logo:** an upward-pointing rounded triangle (a planchette) filled with the ember gradient, with a round window cut out just below its center. The wordmark "Planchette" is a bold geometric sans in off-white next to it. The same mark is the favicon.
+- **Tagline:** "Where Every Blink Becomes a Conversation." Line 1 in mauve, line 2 in the ember gradient, with a thin ember swoosh beneath on the landing and judge tour only.
 - **Typography:**
-  - A characterful display serif for board glyphs and headings (e.g. Cormorant Garamond or IM Fell English).
+  - Wordmark, headings and board glyphs: Outfit (geometric sans, OFL, self-hosted), weight 600 to 700.
   - **Atkinson Hyperlegible** for all UI and composed text (designed for low vision).
 - **Layout:** the board is the hero and fills the screen. The compose bar is fixed at the bottom. Settings are in a side drawer. No marketing hero, no card grids.
 - **Motion:**
-  - The planchette glides with physical spring easing.
-  - Focus glow is the only flourish.
-  - `prefers-reduced-motion` and calm mode remove all ornament.
-- **Contrast:** AA minimum everywhere; AAA for board glyphs. The board must be readable from 2 meters.
-- **Icons:** Lucide line icons only. The favicon is a custom planchette silhouette SVG.
-- **Copy:** warm, plain, respectful. Spooky in the story and the landing, never in patient-facing messages.
-- **Banned:** purple or blue gradients, glassmorphism, emoji, sparkle icons, stock 3D blobs, generic "Get started" heroes, centered single-card layouts, default component library styling.
+  - The planchette glides with physical spring easing and carries a soft ember glow.
+  - Focus glow is the only flourish. The ghost watermark may drift very slowly on the landing only.
+  - `prefers-reduced-motion` and calm mode remove all ornament (no ghost, no cobweb, no glow pulse, no gradient).
+- **Contrast:** AA minimum everywhere; AAA for board glyphs (off-white on night is about 19:1). The board must be readable from 2 meters.
+- **Icons:** Lucide line icons only. The favicon is the planchette logo mark.
+- **Copy:** warm, plain, respectful. Spooky in the story, the landing and the judge tour, never in patient-facing messages or quick phrases.
+- **Banned:** purple or blue gradients (the only gradient is ember orange), glassmorphism, emoji, sparkle icons, stock 3D blobs, cartoon mascots on the board, generic "Get started" heroes, centered single-card layouts, default component library styling.
 
 ---
 
@@ -582,7 +593,7 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 
 ### Tier 4: Benchmark, Bangla, showcase (Dec 3)
 1. Benchmark B1 to B5; publish the results table and chart in the README.
-2. Bangla C11 + S8 (if the dataset and voices verify; otherwise ship English with a documented roadmap).
+2. Stretch only: Bangla C11 + S8, and only if every English P0, the benchmark and the submission package are already done. Otherwise list it as roadmap in the README.
 3. The `board-smith` agent + the Voodoo board (V1, V2).
 4. Create the `planchette` Kiro power.
 - **Acceptance:** the benchmark prints reproducible numbers. The Voodoo board is generated from a one-page spec and works.
@@ -697,12 +708,7 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - [ ] Tier 4 Benchmark, Bangla, board-smith, power
 - [ ] Tier 5 Submission package
 
-**BLOCKED, owner action needed:**
-- The Kiro CLI account (the teammate's account, logged in on this PC) hit "The monthly usage limit has been reached" on 2026-12-01.
-- Do one of these:
-  - Redeem the 4,000-credit Kiroween code on that account (https://app.kiro.dev, account usage page), or
-  - `kiro-cli logout` then `kiro-cli login` with the owner's account (which has its own credit request).
-- Then resume with `bash research/kiro-sessions/run-kiro.sh tier1.3-signal fs_read,fs_write`. The prompt is ready.
+**Kiro account:** the CLI is logged in with the owner's Google account (switched 2026-12-01 after the teammate's account hit its monthly usage limit). If this account also runs out, the runner exits 4: stop and ask the owner.
 
 **Next tasks (prompts prepared in `research/kiro-sessions/`):**
 1. tier1.3-signal: implement the core-signal spec.

@@ -711,9 +711,10 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 **Kiro account:** the CLI is logged in with the owner's Google account (switched 2026-12-01 after the teammate's account hit its monthly usage limit). If this account also runs out, the runner exits 4: stop and ask the owner.
 
 **Next tasks (prompts prepared in `research/kiro-sessions/`):**
-1. tier1.5-seance-spec: write `.kiro/specs/seance-app/` (brand + English-only scope in the prompt).
-2. Then implement it, deploy, and smoke-test.
-3. Tier 2 note: the fetch phrase provider must abort the request (AbortController) and clear its timer on timeout; MixturePredictor.withTimeout currently only races.
+1. tier1.5b-seance-engine: Kiro implements seance-app TASK-SEA-1 to 10 (tokens, brand, engine, pure logic).
+2. tier1.5c-seance-ui: TASK-SEA-11 to 16 (board, compose, setup, settings, tour, app).
+3. tier1.5d-seance-e2e: TASK-SEA-17, then the reviewer deploys (TASK-SEA-18).
+4. Tier 2 note: the fetch phrase provider must abort the request (AbortController) and clear its timer on timeout; MixturePredictor.withTimeout currently only races.
 
 **How Kiro is run:**
 - `bash research/kiro-sessions/run-kiro.sh <task> fs_read,fs_write`. The prompt goes in `research/kiro-sessions/<task>.txt`.
@@ -729,6 +730,7 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - Kiro throttling handled by the auto-retry runner; full CLI session logs kept in `research/kiro-sessions/`.
 
 **Status log** (one line per completed task, newest first)
+- 2026-12-01: Tier 1.5a Seance spec: Kiro was throttled 3 times before writing, so Claude wrote `.kiro/specs/seance-app/` (56 EARS requirements, design with 9 correctness properties and 8 e2e scenarios, 18 tasks); disclosed in the README.
 - 2026-12-01: Tier 1.4 predictor:
   - Kiro implemented all 13 core-predictor tasks (ticked): types, NullPhraseProvider, NgramModel (interpolated Kneser-Ney back-off), WordModel (trie with personal boost), PersonalCache, MixturePredictor (1500 ms phrase timeout, privacy mode skips the network, control candidates, normalization), unit and property tests.
   - The fix run was throttled 3 times, so Claude made the minimal test-only fixes (fast-check 4 API, unused imports, async fakes); disclosed in the README. 211 tests pass; check green.

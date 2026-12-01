@@ -55,6 +55,10 @@ times in a row and Claude finished the task with minimal changes:
     `fc.string({ unit })`), removed unused test imports, and made two test fakes return promises
     instead of being `async` without `await`. No product code was changed.
 
+- Tier 1.5 Seance spec (the Kiro spec run was throttled three times before writing anything):
+  - Claude wrote `.kiro/specs/seance-app/` (requirements, design, tasks) from the plan, the brand
+    poster and the core engine APIs. Kiro implements the tasks.
+
 ## License
 
 MIT - see LICENSE.

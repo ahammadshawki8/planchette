@@ -1,15 +1,22 @@
 // apps/possession/backend/src/acp/AcpClient.ts
 
-import { spawn, type ChildProcess } from 'node:child_process';
-import { createInterface, type Interface } from 'node:readline';
-import type {
-  JsonRpcRequest,
-  JsonRpcResponse,
-  JsonRpcNotification,
-  SessionRequestPermissionParams,
-  SessionRequestPermissionResult,
-  SessionUpdateParams,
-} from './types.js';
+import { spawn } from 'node:child_process';
+import type { JsonRpcRequest, JsonRpcResponse, JsonRpcNotification } from './types.js';
+
+/** The part of a child process the client uses; injectable so tests need no real kiro-cli. */
+export interface AcpProcess {
+  stdin: { write(chunk: string, encoding: 'utf-8'): unknown } | null;
+  stdout: { on(event: 'data', listener: (chunk: Buffer | string) => void): unknown } | null;
+  stderr: { on(event: 'data', listener: (chunk: Buffer | string) => void): unknown } | null;
+  on(event: 'error', listener: (err: Error) => void): unknown;
+  on(event: 'exit', listener: (code: number | null) => void): unknown;
+  kill(): unknown;
+}
+
+export type SpawnAcp = (cliPath: string, args: string[]) => AcpProcess;
+
+const defaultSpawn: SpawnAcp = (cliPath, args) =>
+  spawn(cliPath, args, { stdio: ['pipe', 'pipe', 'pipe'] });
 
 type RequestResolver = (result: unknown) => void;
 type RequestRejecter = (error: Error) => void;
@@ -29,8 +36,8 @@ type AgentRequestHandler = (
 ) => void;
 
 export class AcpClient {
-  private process: ChildProcess | null = null;
-  private readline: Interface | null = null;
+  private process: AcpProcess | null = null;
+  private buffer = '';
   private nextId = 1;
   private pending = new Map<string | number, PendingRequest>();
   private notificationHandlers = new Map<string, NotificationHandler>();
@@ -39,7 +46,11 @@ export class AcpClient {
   private readonly cliPath: string;
   private readonly requestTimeoutMs = 30000;
 
-  constructor(cliPath = process.env['KIRO_CLI_PATH'] ?? 'kiro-cli') {
+  constructor(
+    cliPath = process.env['KIRO_CLI_PATH'] ?? 'kiro-cli',
+    private readonly spawnAcp: SpawnAcp = defaultSpawn,
+    private readonly autoRestart = true,
+  ) {
     this.cliPath = cliPath;
   }
 
@@ -48,17 +59,19 @@ export class AcpClient {
       throw new Error('AcpClient already started');
     }
 
-    this.process = spawn(this.cliPath, ['acp', '--agent-engine', 'v3'], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
+    this.process = this.spawnAcp(this.cliPath, ['acp', '--agent-engine', 'v3']);
+    this.buffer = '';
 
-    this.readline = createInterface({
-      input: this.process.stdout,
-      crlfDelay: Infinity,
-    });
-
-    this.readline.on('line', (line: string) => {
-      this.handleLine(line);
+    // Newline-delimited JSON-RPC: one object per line.
+    this.process.stdout?.on('data', (chunk) => {
+      this.buffer += chunk.toString();
+      let newline = this.buffer.indexOf('\n');
+      while (newline >= 0) {
+        const line = this.buffer.slice(0, newline).replace(/\r$/, '');
+        this.buffer = this.buffer.slice(newline + 1);
+        this.handleLine(line);
+        newline = this.buffer.indexOf('\n');
+      }
     });
 
     this.process.on('error', (err: Error) => {
@@ -71,18 +84,13 @@ export class AcpClient {
       }
     });
 
-    this.process.stderr?.on('data', (chunk: Buffer) => {
+    this.process.stderr?.on('data', (chunk) => {
       // stderr is logs only, not protocol
-      console.error('[ACP stderr]', chunk.toString('utf-8'));
+      console.error('[ACP stderr]', chunk.toString());
     });
   }
 
   stop(): void {
-    if (this.readline !== null) {
-      this.readline.close();
-      this.readline = null;
-    }
-
     if (this.process !== null) {
       this.process.kill();
       this.process = null;
@@ -95,9 +103,9 @@ export class AcpClient {
     }
   }
 
-  async request(method: string, params: unknown): Promise<unknown> {
+  request(method: string, params: unknown): Promise<unknown> {
     if (this.process === null) {
-      throw new Error('AcpClient not started');
+      return Promise.reject(new Error('AcpClient not started'));
     }
 
     const id = this.nextId++;
@@ -119,6 +127,13 @@ export class AcpClient {
     });
   }
 
+  /** Sends a JSON-RPC notification (no id, no response). */
+  notify(method: string, params: unknown): void {
+    if (this.process === null) return;
+    const message: JsonRpcNotification = { jsonrpc: '2.0', method, params };
+    this.send(message);
+  }
+
   onNotification(method: string, handler: NotificationHandler): void {
     this.notificationHandlers.set(method, handler);
   }
@@ -127,25 +142,10 @@ export class AcpClient {
     this.agentRequestHandler = handler;
   }
 
+  private crashHandlers: Array<(error: Error) => void> = [];
+
   onCrash(handler: (error: Error) => void): void {
-    this.on('crash', handler);
-  }
-
-  private eventHandlers = new Map<string, Array<(arg: unknown) => void>>();
-
-  private on(event: string, handler: (arg: unknown) => void): void {
-    const handlers = this.eventHandlers.get(event) ?? [];
-    handlers.push(handler);
-    this.eventHandlers.set(event, handlers);
-  }
-
-  private emit(event: string, arg: unknown): void {
-    const handlers = this.eventHandlers.get(event);
-    if (handlers !== undefined) {
-      for (const handler of handlers) {
-        handler(arg);
-      }
-    }
+    this.crashHandlers.push(handler);
   }
 
   private handleLine(line: string): void {
@@ -163,13 +163,13 @@ export class AcpClient {
 
     if ('id' in message && 'method' in message) {
       // Agent-to-client request
-      this.handleAgentRequest(message as JsonRpcRequest);
+      this.handleAgentRequest(message);
     } else if ('id' in message) {
       // Response to our request
-      this.handleResponse(message as JsonRpcResponse);
+      this.handleResponse(message);
     } else if ('method' in message) {
       // Notification
-      this.handleNotification(message as JsonRpcNotification);
+      this.handleNotification(message);
     } else {
       console.error('[ACP] Unknown message type:', message);
     }
@@ -186,11 +186,7 @@ export class AcpClient {
     this.pending.delete(response.id);
 
     if (response.error !== undefined) {
-      pending.reject(
-        new Error(
-          `JSON-RPC error ${response.error.code}: ${response.error.message}`,
-        ),
-      );
+      pending.reject(new Error(`JSON-RPC error ${response.error.code}: ${response.error.message}`));
     } else {
       pending.resolve(response.result);
     }
@@ -236,11 +232,12 @@ export class AcpClient {
     }
     this.crashed = true;
     console.error('[ACP] Process crashed:', error.message);
-    this.emit('crash', error);
+    for (const handler of this.crashHandlers) handler(error);
 
     // Clean up
     this.stop();
 
+    if (!this.autoRestart) return;
     // Restart after 1 second
     setTimeout(() => {
       console.log('[ACP] Restarting...');

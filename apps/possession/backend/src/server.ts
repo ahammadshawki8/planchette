@@ -1,9 +1,10 @@
 // apps/possession/backend/src/server.ts
 
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { homedir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { AcpClient } from './acp/AcpClient.js';
 import { SessionManager, type SessionEvent } from './acp/SessionManager.js';
 import { TaskParser, type Task } from './tasks/TaskParser.js';
@@ -12,6 +13,7 @@ import { verifyHmacSignature, HmacVerificationError } from './util/hmac.js';
 
 const APP_VERSION = '0.1.0';
 const DEV_MODE = process.env['POSSESSION_DEV'] === '1';
+const APP_PREFIX = '/apps/possession';
 
 interface EventEntry {
   seq: number;
@@ -27,6 +29,7 @@ class PossessionServer {
   private readonly events: EventEntry[] = [];
   private nextEventSeq = 1;
   private activeSession: string | null = null;
+  private activeProject: string | null = null;
 
   constructor() {
     this.port = this.resolvePort();
@@ -62,24 +65,56 @@ class PossessionServer {
       return envSecret;
     }
 
-    // Try reading from ~/.kiro/crew/apps/possession/.app_secret
     const secretPath = join(homedir(), '.kiro', 'crew', 'apps', 'possession', '.app_secret');
-    try {
-      // Note: This should be async, but for simplicity in constructor we'll throw
-      // In production, the env var should be set
-      throw new Error(
-        'CREW_APP_SECRET not set. Set POSSESSION_DEV=1 for development mode without HMAC.',
-      );
-    } catch {
-      throw new Error(
-        'CREW_APP_SECRET not set and ~/.kiro/crew/apps/possession/.app_secret not found',
-      );
+    if (existsSync(secretPath)) {
+      return readFileSync(secretPath, 'utf-8').trim();
     }
+    throw new Error(
+      'CREW_APP_SECRET is not set and ~/.kiro/crew/apps/possession/.app_secret was not found. ' +
+        'Set POSSESSION_DEV=1 to run standalone without HMAC.',
+    );
   }
 
-  async start(): Promise<void> {
+  /** Each allowed root that holds a .kiro folder, plus its direct children that do. */
+  private listProjects(): Array<{ name: string; path: string }> {
+    const projects: Array<{ name: string; path: string }> = [];
+    for (const root of this.allowedRoots) {
+      if (existsSync(join(root, '.kiro'))) projects.push({ name: basename(root), path: root });
+      try {
+        for (const entry of readdirSync(root, { withFileTypes: true })) {
+          const path = join(root, entry.name);
+          if (entry.isDirectory() && existsSync(join(path, '.kiro'))) {
+            projects.push({ name: entry.name, path });
+          }
+        }
+      } catch {
+        // An unreadable root simply contributes no projects.
+      }
+    }
+    return projects;
+  }
+
+  /** Open tasks from every <project>/.kiro/specs/<spec>/tasks.md. */
+  private listTasks(projectPath: string): Task[] {
+    const specsDir = join(projectPath, '.kiro', 'specs');
+    if (!existsSync(specsDir)) return [];
+    const tasks: Task[] = [];
+    for (const entry of readdirSync(specsDir, { withFileTypes: true })) {
+      const file = join(specsDir, entry.name, 'tasks.md');
+      if (entry.isDirectory() && existsSync(file)) {
+        tasks.push(...TaskParser.parse(readFileSync(file, 'utf-8'), entry.name));
+      }
+    }
+    return tasks;
+  }
+
+  start(): void {
     const server = createServer((req, res) => {
-      this.handleRequest(req, res).catch((err: Error) => {
+      this.handleRequest(req, res).catch((err: unknown) => {
+        if (err instanceof SyntaxError) {
+          this.sendError(res, 400, 'Invalid JSON body');
+          return;
+        }
         console.error('Request handler error:', err);
         this.sendError(res, 500, 'Internal server error');
       });
@@ -92,6 +127,8 @@ class PossessionServer {
 
   private async handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', `http://localhost:${this.port}`);
+    // Behind the Crew gateway the path may keep its /apps/possession prefix; accept both forms.
+    if (url.pathname.startsWith(APP_PREFIX)) url.pathname = url.pathname.slice(APP_PREFIX.length);
 
     // Health check endpoint
     if (req.method === 'GET' && url.pathname === '/health') {
@@ -125,15 +162,11 @@ class PossessionServer {
     this.sendError(res, 404, 'Not found');
   }
 
-  private async handleApiRoute(
-    req: IncomingMessage,
-    res: ServerResponse,
-    url: URL,
-  ): Promise<void> {
+  private async handleApiRoute(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
     const path = url.pathname;
 
     if (req.method === 'GET' && path === '/api/projects') {
-      this.sendJson(res, 200, { roots: this.allowedRoots });
+      this.sendJson(res, 200, { projects: this.listProjects() });
       return;
     }
 
@@ -143,6 +176,7 @@ class PossessionServer {
         validateProjectPath(body.projectPath, this.allowedRoots);
         const sessionId = await this.sessionManager.getOrCreateSession(body.projectPath);
         this.activeSession = sessionId;
+        this.activeProject = body.projectPath;
         this.sendJson(res, 200, { sessionId });
       } catch (err) {
         if (err instanceof ForbiddenPathError) {
@@ -160,9 +194,9 @@ class PossessionServer {
         return;
       }
 
-      // Parse tasks from .kiro/specs/*/tasks.md
-      // For now, return empty array (filesystem access would be needed)
-      this.sendJson(res, 200, { tasks: [] });
+      this.sendJson(res, 200, {
+        tasks: this.activeProject === null ? [] : this.listTasks(this.activeProject),
+      });
       return;
     }
 
@@ -176,7 +210,12 @@ class PossessionServer {
       let promptText: string;
 
       if (body.taskId !== undefined) {
-        promptText = `Implement ${body.taskId} from the spec exactly as written in tasks.md, then tick it`;
+        const task =
+          this.activeProject === null
+            ? undefined
+            : this.listTasks(this.activeProject).find((t) => t.taskId === body.taskId);
+        const where = task === undefined ? 'its spec' : `.kiro/specs/${task.specName}/tasks.md`;
+        promptText = `Implement ${body.taskId} from ${where} exactly as written, then tick its checkbox.`;
       } else if (body.text !== undefined) {
         promptText = body.text;
       } else {
@@ -184,21 +223,24 @@ class PossessionServer {
         return;
       }
 
-      await this.sessionManager.sendPrompt(this.activeSession, promptText);
-      this.sendJson(res, 200, { status: 'sent' });
+      // A turn can run for minutes: reply now, progress arrives through /api/events.
+      this.sessionManager.sendPrompt(this.activeSession, promptText).catch((err: unknown) => {
+        console.error('[possession] prompt failed:', err instanceof Error ? err.message : err);
+      });
+      this.sendJson(res, 202, { status: 'sent' });
       return;
     }
 
     if (req.method === 'POST' && path === '/api/permission') {
       const body = await this.readJsonBody<{ requestId: string; optionId: string }>(req);
-      await this.sessionManager.respondToPermission(body.requestId, body.optionId);
+      this.sessionManager.respondToPermission(body.requestId, body.optionId);
       this.sendJson(res, 200, { status: 'responded' });
       return;
     }
 
     if (req.method === 'POST' && path === '/api/cancel') {
       if (this.activeSession !== null) {
-        await this.sessionManager.cancel(this.activeSession);
+        this.sessionManager.cancel(this.activeSession);
       }
       this.sendJson(res, 200, { status: 'cancelled' });
       return;
@@ -239,11 +281,8 @@ class PossessionServer {
   }
 }
 
-// Start server if run directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const server = new PossessionServer();
-  server.start().catch((err: Error) => {
-    console.error('Failed to start server:', err);
-    process.exit(1);
-  });
+// Start the server when this file is run directly (works on Windows paths too).
+const entry = process.argv[1];
+if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
+  new PossessionServer().start();
 }

@@ -3,7 +3,6 @@
 import type { AcpClient } from './AcpClient.js';
 import type {
   InitializeParams,
-  InitializeResult,
   SessionNewParams,
   SessionNewResult,
   SessionPromptParams,
@@ -17,7 +16,11 @@ import type {
 interface Session {
   sessionId: string;
   projectPath: string;
-  promptQueue: Array<{ text: string; resolve: (result: unknown) => void; reject: (error: Error) => void }>;
+  promptQueue: Array<{
+    text: string;
+    resolve: (result: unknown) => void;
+    reject: (error: Error) => void;
+  }>;
   processing: boolean;
 }
 
@@ -27,7 +30,12 @@ export type SessionEvent =
   | { kind: 'session_ready'; sessionId: string }
   | { kind: 'agent_message'; sessionId: string; text: string }
   | { kind: 'tool_call'; sessionId: string; toolCallId: string; title: string; status: string }
-  | { kind: 'permission_request'; sessionId: string; requestId: string; params: SessionRequestPermissionParams }
+  | {
+      kind: 'permission_request';
+      sessionId: string;
+      requestId: string;
+      params: SessionRequestPermissionParams;
+    }
   | { kind: 'turn_complete'; sessionId: string; stopReason: string }
   | { kind: 'error'; sessionId: string; error: string };
 
@@ -55,7 +63,11 @@ export class SessionManager {
 
     this.client.onAgentRequest((method, params, respond, respondError) => {
       if (method === 'session/request_permission') {
-        this.handlePermissionRequest(params as SessionRequestPermissionParams, respond, respondError);
+        this.handlePermissionRequest(
+          params as SessionRequestPermissionParams,
+          respond,
+          respondError,
+        );
       } else {
         respondError(-32601, 'Method not found');
       }
@@ -65,7 +77,7 @@ export class SessionManager {
       this.emit({
         kind: 'error',
         sessionId: '',
-        error: (error as Error).message,
+        error: error.message,
       });
       this.initialized = false;
     });
@@ -122,24 +134,25 @@ export class SessionManager {
     return result.sessionId;
   }
 
-  async sendPrompt(sessionId: string, text: string): Promise<unknown> {
+  sendPrompt(sessionId: string, text: string): Promise<unknown> {
     const session = this.findSessionById(sessionId);
     if (session === undefined) {
-      throw new Error(`Session ${sessionId} not found`);
+      return Promise.reject(new Error(`Session ${sessionId} not found`));
     }
 
     return new Promise<unknown>((resolve, reject) => {
       session.promptQueue.push({ text, resolve, reject });
-      this.processQueue(session);
+      void this.processQueue(session);
     });
   }
 
-  async cancel(sessionId: string): Promise<void> {
+  /** session/cancel is a notification in ACP: there is no response to wait for. */
+  cancel(sessionId: string): void {
     const params: SessionCancelParams = { sessionId };
-    await this.client.request('session/cancel', params);
+    this.client.notify('session/cancel', params);
   }
 
-  async respondToPermission(requestId: string, optionId: string): Promise<void> {
+  respondToPermission(requestId: string, optionId: string): void {
     const pending = this.pendingPermissions.get(requestId);
     if (pending === undefined) {
       throw new Error(`Permission request ${requestId} not found`);
@@ -180,7 +193,7 @@ export class SessionManager {
       let result: SessionPromptResult;
       try {
         result = (await this.client.request('session/prompt', params)) as SessionPromptResult;
-      } catch (err) {
+      } catch {
         // Retry with 'content' field
         params = {
           sessionId: session.sessionId,
@@ -205,7 +218,7 @@ export class SessionManager {
       });
     } finally {
       session.processing = false;
-      this.processQueue(session);
+      void this.processQueue(session);
     }
   }
 

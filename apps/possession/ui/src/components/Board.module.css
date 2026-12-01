@@ -46,7 +46,9 @@
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+  transition:
+    border-color 120ms ease-out,
+    background-color 120ms ease-out;
 }
 
 .candidateButton:hover {

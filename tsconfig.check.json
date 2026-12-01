@@ -17,6 +17,9 @@
     "apps/seance/tests/**/*.tsx",
     "apps/possession/src/**/*.ts",
     "apps/possession/tests/**/*.ts",
+    "apps/possession/backend/src/**/*.ts",
+    "apps/possession/ui/src/**/*.ts",
+    "apps/possession/ui/src/**/*.tsx",
     "benchmark/src/**/*.ts",
     "benchmark/tests/**/*.ts"
   ]

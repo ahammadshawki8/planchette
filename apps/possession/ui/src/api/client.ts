@@ -1,7 +1,8 @@
 // apps/possession/ui/src/api/client.ts
 
 export interface Project {
-  roots: string[];
+  name: string;
+  path: string;
 }
 
 export interface SessionResponse {
@@ -50,16 +51,18 @@ export class ApiClient {
   private readonly fetchFn: typeof fetch;
 
   constructor(ctx?: { fetch?: typeof fetch }) {
-    this.fetchFn = ctx?.fetch ?? fetch;
+    // Call through a wrapper: a detached window.fetch throws "Illegal invocation" in browsers.
+    const base = ctx?.fetch ?? globalThis.fetch.bind(globalThis);
+    this.fetchFn = (input, init) => base(input, init);
   }
 
-  async getProjects(): Promise<string[]> {
+  async getProjects(): Promise<Project[]> {
     const res = await this.fetchFn('/api/projects');
     if (!res.ok) {
       throw new Error(`Failed to get projects: ${res.statusText}`);
     }
-    const data = (await res.json()) as Project;
-    return data.roots;
+    const data = (await res.json()) as { projects: Project[] };
+    return data.projects;
   }
 
   async createSession(projectPath: string): Promise<string> {

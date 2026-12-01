@@ -1,13 +1,13 @@
 // apps/possession/ui/src/App.tsx
 
-import { useState, useEffect, useRef } from 'react';
-import { ApiClient, type SessionEvent, type Task } from './api/client.js';
+import { useState, useEffect, useRef, type JSX } from 'react';
+import { ApiClient, type Project, type SessionEvent, type Task } from './api/client.js';
 import { Board } from './components/Board.js';
 import { LiveRegion } from './components/LiveRegion.js';
 import type { Candidate } from '@planchette/core';
 
 type AppState =
-  | { phase: 'NoSession'; projects: string[] }
+  | { phase: 'NoSession'; projects: Project[] }
   | { phase: 'SessionIdle'; sessionId: string; tasks: Task[] }
   | { phase: 'AgentWorking'; sessionId: string; agentText: string }
   | {
@@ -34,8 +34,8 @@ export function App({ ctx }: AppProps): JSX.Element {
 
     apiRef.current
       .getProjects()
-      .then((roots) => {
-        setState({ phase: 'NoSession', projects: roots });
+      .then((projects) => {
+        setState({ phase: 'NoSession', projects });
       })
       .catch((err: Error) => {
         setState({ phase: 'Error', error: err.message });
@@ -100,7 +100,9 @@ export function App({ ctx }: AppProps): JSX.Element {
 
   const handleSelection = (candidate: Candidate): void => {
     if (state.phase === 'NoSession') {
-      const projectPath = candidate.label;
+      const project = state.projects.find((p) => `project:${p.path}` === candidate.id);
+      if (project === undefined) return;
+      const projectPath = project.path;
       apiRef.current
         ?.createSession(projectPath)
         .then(() => {
@@ -170,9 +172,9 @@ export function App({ ctx }: AppProps): JSX.Element {
 
 function getCandidates(state: AppState): Candidate[] {
   if (state.phase === 'NoSession') {
-    return state.projects.map((path, i) => ({
-      id: `project_${i}`,
-      label: path,
+    return state.projects.map((project) => ({
+      id: `project:${project.path}`,
+      label: project.name,
       kind: 'control' as const,
       score: 1.0,
     }));

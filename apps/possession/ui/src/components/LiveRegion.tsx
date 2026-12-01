@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 // apps/possession/ui/src/components/LiveRegion.tsx
 
 export interface LiveRegionProps {

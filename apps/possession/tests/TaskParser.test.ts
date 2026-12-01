@@ -65,7 +65,13 @@ describe('TaskParser', () => {
             fc.integer({ min: 1, max: 999 }),
           )
           .map(([prefix, mid, num]) => `${prefix}-${mid}-${num}`),
-        title: fc.string({ minLength: 1, maxLength: 100 }).filter((s) => !s.includes('**')),
+        // Real task titles are one trimmed line without markdown bold markers.
+        title: fc
+          .string({ minLength: 1, maxLength: 100 })
+          .map((s) => s.trim())
+          .filter(
+            (s) => s.length > 0 && !s.includes('*') && !s.includes('\n') && !s.includes('\r'),
+          ),
       }) as fc.Arbitrary<Task>;
 
       fc.assert(

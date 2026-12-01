@@ -4,7 +4,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { EventEmitter } from 'node:events';
 import { AcpClient } from '../backend/src/acp/AcpClient.js';
 
-// Mock child_process
 class FakeProcess extends EventEmitter {
   stdin = {
     write: vi.fn(),
@@ -14,19 +13,19 @@ class FakeProcess extends EventEmitter {
   kill = vi.fn();
 }
 
-vi.mock('node:child_process', () => ({
-  spawn: vi.fn(() => new FakeProcess()),
-}));
+/** Delivers one JSON-RPC message the way kiro-cli does: one JSON object per stdout line. */
+function emitLine(proc: FakeProcess, json: string): void {
+  proc.stdout.emit('data', Buffer.from(json + '\n'));
+}
 
 describe('AcpClient', () => {
   let client: AcpClient;
   let fakeProcess: FakeProcess;
 
-  beforeEach(async () => {
-    const { spawn } = await import('node:child_process');
-    client = new AcpClient('fake-kiro-cli');
+  beforeEach(() => {
+    fakeProcess = new FakeProcess();
+    client = new AcpClient('fake-kiro-cli', () => fakeProcess, false);
     client.start();
-    fakeProcess = (spawn as ReturnType<typeof vi.fn>).mock.results[0]?.value as FakeProcess;
   });
 
   describe('request', () => {
@@ -47,7 +46,7 @@ describe('AcpClient', () => {
         id: 1,
         result: { success: true },
       });
-      fakeProcess.stdout.emit('line', responseJson);
+      emitLine(fakeProcess, responseJson);
 
       const result = await responsePromise;
       expect(result).toEqual({ success: true });
@@ -63,7 +62,7 @@ describe('AcpClient', () => {
         id: 1,
         error: { code: -32600, message: 'Invalid request' },
       });
-      fakeProcess.stdout.emit('line', errorJson);
+      emitLine(fakeProcess, errorJson);
 
       await expect(responsePromise).rejects.toThrow('Invalid request');
     });
@@ -79,7 +78,7 @@ describe('AcpClient', () => {
         method: 'test/notification',
         params: { data: 'hello' },
       });
-      fakeProcess.stdout.emit('line', notificationJson);
+      emitLine(fakeProcess, notificationJson);
 
       await new Promise((resolve) => setTimeout(resolve, 10));
 
@@ -89,7 +88,7 @@ describe('AcpClient', () => {
 
   describe('onAgentRequest', () => {
     it('calls handler and responds with result', async () => {
-      const handler = vi.fn((method, params, respond, respondError) => {
+      const handler = vi.fn((_method: string, _params: unknown, respond: (r: unknown) => void) => {
         respond({ handled: true });
       });
       client.onAgentRequest(handler);
@@ -100,7 +99,7 @@ describe('AcpClient', () => {
         method: 'agent/request',
         params: { action: 'test' },
       });
-      fakeProcess.stdout.emit('line', requestJson);
+      emitLine(fakeProcess, requestJson);
 
       await new Promise((resolve) => setTimeout(resolve, 10));
 
@@ -122,7 +121,7 @@ describe('AcpClient', () => {
         method: 'unknown/method',
         params: {},
       });
-      fakeProcess.stdout.emit('line', requestJson);
+      emitLine(fakeProcess, requestJson);
 
       await new Promise((resolve) => setTimeout(resolve, 10));
 

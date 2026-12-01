@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 // apps/possession/ui/src/components/ProgressCard.tsx
 
 import styles from './ProgressCard.module.css';

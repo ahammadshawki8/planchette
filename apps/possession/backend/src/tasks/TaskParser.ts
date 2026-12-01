@@ -22,7 +22,7 @@ export class TaskParser {
           tasks.push({
             specName,
             taskId: match[1],
-            title: match[2],
+            title: match[2].trim(),
           });
         }
       }

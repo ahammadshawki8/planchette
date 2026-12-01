@@ -89,6 +89,16 @@ times in a row and Claude finished the task with minimal changes:
     the tour; a regression test was added), the tour dwell not reaching the chooser, the tour
     overlay intro, and test stubs, timers and typings.
 
+- Tier 3 Possession review fixes:
+  - Kiro wrote the possession-crew-app spec, the ACP client and session manager, the spec task
+    parser, the HTTP API, the single-switch UI, the Crew manifest and the Familiar agent.
+  - Claude fixed the review failures: tsconfig paths that stopped the tests from loading, an
+    injectable process for ACP tests with its own line framing, the open-task endpoint (it returned
+    nothing), project discovery, a sibling-folder bypass in the project path guard, prompts that
+    held the HTTP request for a whole agent turn, `session/cancel` sent as a request instead of a
+    notification, the server never starting on Windows, the UI board's core API calls, and a
+    detached `fetch` that failed in browsers. Verified live against `kiro-cli acp`.
+
 ## License
 
 MIT - see LICENSE.

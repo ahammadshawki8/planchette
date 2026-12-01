@@ -12,7 +12,7 @@ export function mount(el: HTMLElement, ctx?: { fetch?: typeof fetch }): void {
   }
 
   root = createRoot(el);
-  root.render(<App ctx={ctx} />);
+  root.render(ctx === undefined ? <App /> : <App ctx={ctx} />);
 }
 
 export function unmount(): void {

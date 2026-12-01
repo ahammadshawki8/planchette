@@ -1,6 +1,6 @@
 // apps/possession/backend/src/util/paths.ts
 
-import { resolve } from 'node:path';
+import { isAbsolute, relative, resolve } from 'node:path';
 
 export class ForbiddenPathError extends Error {
   constructor(path: string) {
@@ -22,7 +22,9 @@ export function validateProjectPath(projectPath: string, allowedRoots: string[])
 
   for (const root of allowedRoots) {
     const resolvedRoot = resolve(root);
-    if (normalized.startsWith(resolvedRoot)) {
+    // The root itself or something inside it; a sibling such as <root>-other is not allowed.
+    const rel = relative(resolvedRoot, normalized);
+    if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) {
       return;
     }
   }
@@ -40,5 +42,8 @@ export function parseRootsEnv(env: string | undefined): string[] {
   }
 
   const separator = process.platform === 'win32' ? ';' : ':';
-  return env.split(separator).map((root) => root.trim()).filter((root) => root !== '');
+  return env
+    .split(separator)
+    .map((root) => root.trim())
+    .filter((root) => root !== '');
 }

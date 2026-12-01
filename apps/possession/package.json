@@ -8,6 +8,7 @@
     "build:backend": "tsc -p backend/tsconfig.build.json",
     "build:ui": "cd ui && vite build",
     "dev": "cross-env POSSESSION_DEV=1 node backend/dist/server.js",
+    "dev:ui": "cd ui && vite",
     "test": "vitest run"
   },
   "dependencies": {

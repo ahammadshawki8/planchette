@@ -165,6 +165,11 @@ times in a row and Claude finished the task with minimal changes:
   with fixed slots so nothing moves while scanning, a setup dialog, grouped settings, and an
   Orpheus AI voice through the Worker's `/api/speak` that falls back to the most natural device
   voice when offline, in privacy mode, or when the AI voice is unavailable.
+- Second UI pass (Claude, from the owner's review): black and ember palette, rounded planchette
+  logo, a ghost guide that gives one context tip at a time in both apps, a live camera preview with
+  a blink meter during blink input and calibration, purposeful motion (letters appearing in
+  sequence, the planchette's trail, a ripple on each choice, letters written in as they are
+  chosen), all off in calm mode and for reduced motion.
 
 ## License
 

@@ -5,27 +5,63 @@
 }
 
 .main {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: 12px;
+  gap: 22px;
   min-height: 0;
-  width: min(100%, 1680px);
+  width: min(100%, 1720px);
   margin: 0 auto;
-  padding: 12px var(--gutter) var(--gutter);
+  padding: 22px var(--gutter) 28px;
 }
 
 /* The message strip: what is being said, the partner's question, and what was just spoken. */
 .message {
   position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 96px;
+  padding: 12px 16px 12px 18px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 3%), transparent 60%), var(--velvet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow:
+    0 20px 50px rgb(0 0 0 / 60%),
+    inset 0 1px 0 rgb(255 255 255 / 4%);
+  overflow: hidden;
+  animation: enter 700ms var(--ease) 80ms backwards;
+}
+
+/* An ember seam along the bottom edge, like light under a door. */
+.message::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  opacity: 0.55;
+}
+
+.messageBody {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 76px;
-  padding: 10px 12px 10px 20px;
-  background: var(--velvet);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  overflow: hidden;
+  gap: 4px;
+  min-width: 0;
+  align-self: stretch;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
 }
 
 .toast {
@@ -34,7 +70,7 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 60;
-  padding: 10px 16px;
+  padding: 12px 18px;
   background: var(--velvet-raised);
   border: 1px solid var(--danger);
   border-radius: var(--radius-s);

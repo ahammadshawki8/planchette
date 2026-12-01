@@ -1,6 +1,6 @@
 // apps/possession/ui/src/components/Board.tsx
 
-import { useEffect, useRef, useState, type JSX } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type JSX } from 'react';
 import {
   KeyboardAdapter,
   SignalProcessor,
@@ -134,18 +134,19 @@ export function Board({
   const highlighted = chooser.groups[chooser.highlightedGroupIndex];
   const inFocus = new Set(highlighted?.candidates.map((c) => c.id) ?? []);
 
-  const option = (candidate: Candidate): JSX.Element => (
+  const option = (candidate: Candidate, index = 0): JSX.Element => (
     <button
       key={candidate.id}
       type="button"
       className={styles.option}
       data-key={candidate.label.length === 1 ? 'true' : undefined}
       data-focus={inFocus.has(candidate.id) ? 'in' : 'out'}
+      style={{ '--i': String(index) } as CSSProperties}
       onClick={() => {
         onSelect(candidate);
       }}
     >
-      {candidate.label}
+      <span className={styles.label}>{candidate.label}</span>
     </button>
   );
 
@@ -157,9 +158,9 @@ export function Board({
           <section key={group.specName} className={styles.spec}>
             <h2 className={styles.specName}>{group.specName}</h2>
             <div className={styles.list}>
-              {group.tasks.map((task) => {
+              {group.tasks.map((task, i) => {
                 const candidate = candidates.find((c) => c.id === `task_${task.taskId}`);
-                return candidate === undefined ? null : option(candidate);
+                return candidate === undefined ? null : option(candidate, i);
               })}
             </div>
           </section>

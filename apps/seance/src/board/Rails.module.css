@@ -1,22 +1,42 @@
 .column {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
   min-height: 0;
+  animation: column-in 900ms var(--ease) 500ms backwards;
 }
 
+@keyframes column-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Carved headings with a short ember rule, so each column reads as its own set. */
 .heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 0 4px;
-  color: var(--ash);
-  font-size: 0.8125rem;
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-size: 1rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
 }
 
 .rows {
   flex: 1;
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-height: 0;
 }
 
@@ -26,56 +46,104 @@
   border-radius: var(--radius-s);
 }
 
+/* A new suggestion swaps in quickly; the staggered rise only plays on the opening. */
 .card {
+  animation: swap 260ms var(--ease) backwards;
+}
+
+.rows[data-intro='true'] > .card,
+.rows[data-intro='true'] > .empty {
+  animation: card-in 600ms var(--ease) backwards;
+  animation-delay: calc(600ms + var(--i) * 55ms);
+}
+
+@keyframes swap {
+  from {
+    border-color: var(--ember);
+    background: rgb(255 122 26 / 10%);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.card {
+  position: relative;
   display: flex;
   align-items: center;
   min-width: 0;
-  padding: 0 14px;
+  padding: 0 18px;
+  overflow: hidden;
   border: 1px solid var(--line);
-  background: var(--velvet);
+  background: linear-gradient(180deg, rgb(255 255 255 / 3.5%), rgb(255 255 255 / 1%));
   color: var(--bone);
-  font-size: clamp(0.95rem, 0.9vw + 0.35rem, 1.2rem);
+  font-size: clamp(0.95rem, 0.85vw + 0.4rem, 1.2rem);
   font-weight: 500;
   text-align: left;
   transition:
-    background 140ms var(--ease),
-    border-color 140ms var(--ease),
-    box-shadow 140ms var(--ease);
+    background 220ms var(--ease),
+    border-color 220ms var(--ease),
+    box-shadow 260ms var(--ease),
+    translate 300ms var(--spring),
+    scale 300ms var(--spring);
 }
 
 .card:hover {
   border-color: var(--line-strong);
+  translate: 0 -2px;
 }
 
 .label {
+  position: relative;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .card[data-variant='word'] {
-  font-weight: 600;
+  font-weight: 650;
 }
 
 /* Words start after a small gap so phrases and words read as two sets. */
 .card[data-first='true'],
 .empty[data-first='true'] {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .empty {
-  border: 1px dashed var(--line);
-  opacity: 0.55;
+  border: 1px dashed rgb(255 255 255 / 6%);
 }
 
 .card[data-focus='in'] {
-  background: var(--ember-wash);
+  scale: 1.02;
+  background: rgb(255 122 26 / 12%);
   border-color: var(--ember);
-  box-shadow:
-    0 0 0 1px var(--ember),
-    0 0 18px var(--ember-halo);
+  box-shadow: 0 0 0 1px var(--ember);
+}
+
+/* An ember bar on the leading edge of every card in the highlighted group. */
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ember);
+  scale: 1 0;
+  transition: scale 300ms var(--spring);
+}
+
+.card[data-focus='in']::before {
+  scale: 1 1;
 }
 
 [data-mode='calm'] .card[data-focus='in'] {
+  scale: 1;
   box-shadow: 0 0 0 2px var(--ember);
 }

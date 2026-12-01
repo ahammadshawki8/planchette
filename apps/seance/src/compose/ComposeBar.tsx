@@ -20,7 +20,17 @@ export function ComposeBar({ onPartnerTranscript }: ComposeBarProps = {}): JSX.E
     <div className={styles.bar} data-confirming={confirming}>
       <div className={styles.text}>
         {displayText.length > 0 ? (
-          displayText
+          <>
+            <span className={styles.srOnly}>{displayText}</span>
+            {/* Each letter arrives like spirit writing: ember and blurred, then settles. */}
+            <span aria-hidden="true">
+              {Array.from(displayText).map((ch, i) => (
+                <span key={i} className={styles.glyph}>
+                  {ch === ' ' ? ' ' : ch}
+                </span>
+              ))}
+            </span>
+          </>
         ) : (
           <span className={styles.placeholder}>Your message</span>
         )}

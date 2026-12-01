@@ -1,10 +1,10 @@
 .board {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  width: min(100%, 1000px);
+  gap: 28px;
+  width: 100%;
   margin: 0 auto;
-  padding: 4px 0 24px;
+  padding: 4px 0 40px;
 }
 
 .empty {
@@ -16,50 +16,79 @@
 .spec {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .specName {
-  padding: 0 2px;
-  color: var(--ash);
-  font-size: 0.8125rem;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.specName::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
 .keys {
   display: grid;
   grid-template-columns: repeat(13, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 
 .option {
+  position: relative;
   display: flex;
   align-items: center;
-  min-height: 56px;
-  padding: 0 18px;
+  min-height: 60px;
+  padding: 0 22px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
-  background: var(--velvet);
+  background: linear-gradient(180deg, rgb(255 255 255 / 3.5%), rgb(255 255 255 / 1%));
   color: var(--bone);
   font-size: 1.125rem;
   font-weight: 600;
   text-align: left;
   transition:
-    background 140ms var(--ease),
-    border-color 140ms var(--ease),
-    box-shadow 140ms var(--ease);
+    background 220ms var(--ease),
+    border-color 220ms var(--ease),
+    box-shadow 260ms var(--ease),
+    translate 300ms var(--spring),
+    scale 300ms var(--spring);
+  animation: option-in 500ms var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes option-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+.label {
+  position: relative;
 }
 
 .tiles .option {
@@ -69,21 +98,29 @@
 
 .option[data-key='true'] {
   justify-content: center;
-  min-height: 52px;
+  min-height: 58px;
   padding: 0;
-  font-size: 1.375rem;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 700;
 }
 
 .option:hover {
   border-color: var(--line-strong);
+  translate: 0 -2px;
 }
 
 .option[data-focus='in'] {
-  background: var(--ember-wash);
+  scale: 1.02;
+  background: rgb(255 122 26 / 12%);
   border-color: var(--ember);
   box-shadow:
     0 0 0 1px var(--ember),
-    0 0 18px var(--ember-halo);
+    0 0 0 0 transparent;
+}
+
+.option[data-key='true'][data-focus='in'] {
+  color: var(--ember-light);
 }
 
 @media (max-width: 760px) {

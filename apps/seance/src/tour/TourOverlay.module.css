@@ -8,16 +8,28 @@
 .overlay[data-intro='true'] {
   display: grid;
   place-items: center;
-  background: rgb(10 7 14 / 88%);
-  backdrop-filter: blur(8px);
+  background: radial-gradient(50% 50% at 50% 50%, rgb(40 14 2 / 60%), rgb(0 0 0 / 94%));
+  backdrop-filter: blur(10px);
 }
 
 .brandIntro {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  animation: appear 700ms var(--ease) both;
+  gap: 18px;
+  animation: appear 900ms var(--ease) both;
+}
+
+.brandIntro svg {
+  animation: summon 1.4s var(--spring) both;
+}
+
+@keyframes summon {
+  from {
+    scale: 0.3;
+    rotate: -30deg;
+    opacity: 0;
+  }
 }
 
 @keyframes appear {
@@ -39,6 +51,8 @@
 
 .brandTagline {
   color: var(--ash);
+  font-family: var(--font-display);
+  animation: appear 900ms var(--ease) 500ms both;
   font-size: clamp(1.125rem, 1.6vw, 1.5rem);
   text-align: center;
 }
@@ -51,11 +65,11 @@
   translate: -50% 0;
   max-width: min(90vw, 680px);
   padding: 14px 24px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid rgb(255 140 60 / 35%);
   border-radius: 999px;
-  background: rgb(18 13 24 / 92%);
+  background: rgb(8 6 6 / 92%);
   backdrop-filter: blur(10px);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 45%);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 60%);
   color: var(--bone);
   font-size: clamp(1.125rem, 1.4vw, 1.375rem);
   font-weight: 600;

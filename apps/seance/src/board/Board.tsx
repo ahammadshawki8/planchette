@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type JSX } from 'react';
+import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
 import { useSeance } from '../engine/context.js';
 import { assignWordAndPhraseSlots } from './layout.js';
 import { LetterArc } from './LetterArc.js';
@@ -35,6 +35,17 @@ function SpiritBoard({ onSelectSlot }: { onSelectSlot: (id: string) => void }): 
   const calmMode = useSeance((s) => s.settings.calmMode);
 
   const boardRef = useRef<HTMLDivElement>(null);
+  // The staggered card entrance plays once, when the board first appears; later suggestions swap
+  // in quickly so a scanning user never waits for them.
+  const [intro, setIntro] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setIntro(false);
+    }, 2200);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
   const slotElements = useRef<Map<SlotId, HTMLElement>>(new Map());
   const slotPositions = useRef<Map<SlotId, { x: number; y: number }>>(new Map());
 
@@ -95,6 +106,7 @@ function SpiritBoard({ onSelectSlot }: { onSelectSlot: (id: string) => void }): 
   }, [candidates.length]);
 
   const columnProps = {
+    intro,
     candidates,
     slotMap,
     registry,

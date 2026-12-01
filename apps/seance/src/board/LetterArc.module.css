@@ -6,8 +6,18 @@
   container-type: size;
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
-  background:
-    radial-gradient(120% 90% at 50% 100%, rgb(255 160 67 / 5%), transparent 60%), var(--velvet);
+  background: linear-gradient(180deg, #0e0c0c, #070606);
+  box-shadow:
+    0 30px 80px rgb(0 0 0 / 70%),
+    inset 0 1px 0 rgb(255 255 255 / 5%);
+  animation: board-in 900ms var(--ease) 120ms backwards;
+}
+
+@keyframes board-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
 }
 
 .arcContainer {
@@ -22,36 +32,61 @@
   translate: -50% -50%;
   display: grid;
   place-items: center;
+  isolation: isolate;
   border: 0;
   background: none;
   color: var(--bone);
+  font-family: var(--font-display);
   line-height: 1;
   opacity: 0.5;
-  isolation: isolate;
   transition:
-    opacity 140ms var(--ease),
-    color 140ms var(--ease);
+    opacity 200ms var(--ease),
+    color 200ms var(--ease),
+    scale 360ms var(--spring);
 }
 
+/* The opening: letters surface one after another, like a spirit spelling the alphabet. */
 .slot {
-  width: 1.3em;
-  height: 1.3em;
-  font-size: 9.2cqh;
+  width: 1.4em;
+  height: 1.4em;
+  font-size: 9cqh;
   font-weight: 600;
+  animation: materialize 700ms var(--ease) backwards;
+  animation-delay: calc(300ms + var(--i) * 30ms);
 }
 
-/* The candle halo behind every member of the group that can be picked now. */
+.corner,
+.control {
+  padding: 0.5em 1em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  animation: materialize 700ms var(--ease) 1100ms backwards;
+}
+
+@keyframes materialize {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    translate: -50% -20%;
+  }
+}
+
+/* The group that can be picked now: ember letters on a solid tinted disc. */
 .slot::before,
 .corner::before,
 .control::before {
   content: '';
   position: absolute;
-  inset: -12%;
+  inset: 0;
   z-index: -1;
   border-radius: 999px;
-  background: radial-gradient(closest-side, var(--ember-halo), transparent);
+  background: rgb(255 122 26 / 13%);
+  box-shadow: inset 0 0 0 1.5px rgb(255 122 26 / 55%);
   opacity: 0;
-  transition: opacity 140ms var(--ease);
+  scale: 0.5;
+  transition:
+    opacity 200ms var(--ease),
+    scale 360ms var(--spring);
 }
 
 .slot[data-focus='in'],
@@ -59,12 +94,19 @@
 .control[data-focus='in'] {
   opacity: 1;
   color: var(--ember);
+  scale: 1.1;
 }
 
-.slot[data-focus='in']::before,
 .corner[data-focus='in']::before,
 .control[data-focus='in']::before {
   opacity: 1;
+  scale: 1;
+}
+
+/* Letters sit close together: they light up and grow instead of wearing a disc. */
+.slot[data-focus='in'] {
+  scale: 1.18;
+  font-weight: 700;
 }
 
 .slot:hover,
@@ -73,29 +115,22 @@
   opacity: 1;
 }
 
-.corner,
-.control {
-  padding: 0.45em 0.8em;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
 .corner {
-  font-size: 5.4cqh;
+  font-size: 5cqh;
   top: 12%;
 }
 
 .control {
-  font-size: 4.6cqh;
-  top: 89%;
+  font-size: 4.4cqh;
+  top: 88%;
 }
 
 .yes {
-  left: 9%;
+  left: 11%;
 }
 
 .no {
-  left: 91%;
+  left: 89%;
 }
 
 .space {
@@ -113,12 +148,19 @@
 .speakHint {
   position: absolute;
   left: 50%;
-  top: 95.5%;
+  top: 95%;
   translate: -50% -50%;
   color: var(--ash);
-  font-size: 2.6cqh;
+  font-size: 2.5cqh;
   white-space: nowrap;
   pointer-events: none;
+  animation: fade 900ms var(--ease) 1300ms backwards;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
 [data-mode='calm'] .slot,
@@ -131,6 +173,7 @@
 [data-mode='calm'] .corner[data-focus='in'],
 [data-mode='calm'] .control[data-focus='in'] {
   opacity: 1;
+  scale: 1;
   text-decoration: underline;
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.12em;

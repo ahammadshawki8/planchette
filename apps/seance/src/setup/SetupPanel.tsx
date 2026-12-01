@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX } from 'react';
+import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
 import {
   BlinkAdapter,
   Calibration,
@@ -6,9 +6,11 @@ import {
   SignalProcessor,
   type CalibrationState,
   type SignalAdapter,
+  type SignalSample,
 } from '@planchette/core';
 import { Camera, Check, Keyboard, X } from 'lucide-react';
-import { LogoMark } from '../brand/LogoMark.js';
+import { Ghost } from '../guide/Ghost.js';
+import { CameraView } from '../camera/CameraView.js';
 import { t } from '../i18n/t.js';
 import type { InputType } from '../engine/types.js';
 import styles from './SetupPanel.module.css';
@@ -51,6 +53,19 @@ export function SetupPanel({
   const [attempt, setAttempt] = useState(0);
   const [calm, setCalm] = useState(false);
   const stepRef = useRef<HTMLDivElement>(null);
+  // The calibrating camera, shared with the live preview.
+  const cameraRef = useRef<SignalAdapter | null>(null);
+  const sampleListeners = useRef(new Set<(sample: SignalSample) => void>());
+  const getCameraStream = useCallback(
+    () => (cameraRef.current as { mediaStream?: MediaStream | null } | null)?.mediaStream ?? null,
+    [],
+  );
+  const subscribeSamples = useCallback((listener: (sample: SignalSample) => void) => {
+    sampleListeners.current.add(listener);
+    return () => {
+      sampleListeners.current.delete(listener);
+    };
+  }, []);
 
   // Move focus into each new step so Space never re-activates the previous button.
   useEffect(() => {
@@ -76,6 +91,7 @@ export function SetupPanel({
   useEffect(() => {
     if (step !== 'camera') return undefined;
     const adapter = createBlinkAdapter();
+    cameraRef.current = adapter;
     const cal = new Calibration();
     let finished = false;
     const timer = window.setTimeout(() => {
@@ -87,6 +103,7 @@ export function SetupPanel({
       setCameraError(true);
     });
     adapter.onSample((sample) => {
+      for (const listener of sampleListeners.current) listener(sample);
       if (finished) return;
       const state = cal.processSample(sample);
       if (state.phase === 'done' || state.phase === 'error') finished = true;
@@ -96,6 +113,7 @@ export function SetupPanel({
     return () => {
       window.clearTimeout(timer);
       adapter.stop();
+      cameraRef.current = null;
     };
   }, [step, attempt, createBlinkAdapter, calibrationTimeoutMs]);
 
@@ -136,10 +154,13 @@ export function SetupPanel({
         aria-labelledby="setup-heading"
       >
         <header className={styles.head}>
-          <LogoMark size={30} />
-          <h2 id="setup-heading" className={styles.heading}>
-            {t('setupHeading')}
-          </h2>
+          <Ghost size={44} mood={step === 'camera' && !calibrationFailed ? 'thinking' : 'idle'} />
+          <div className={styles.titles}>
+            <h2 id="setup-heading" className={styles.heading}>
+              {t('setupHeading')}
+            </h2>
+            <p className={styles.greeting}>Hi, I am your guide. This takes a minute.</p>
+          </div>
           <ol className={styles.progress} aria-label={`Step ${String(stepIndex + 1)} of 3`}>
             {[0, 1, 2].map((i) => (
               <li key={i} data-state={i < stepIndex ? 'done' : i === stepIndex ? 'now' : 'next'} />
@@ -254,12 +275,20 @@ export function SetupPanel({
                   </button>
                 </>
               ) : (
-                <p className={styles.waiting}>
-                  <span className={styles.pulse} aria-hidden="true" />
-                  {calibration?.phase === 'blinks'
-                    ? t('setupCameraBlink')
-                    : t('setupCameraBaseline')}
-                </p>
+                <>
+                  <CameraView
+                    size="large"
+                    getStream={getCameraStream}
+                    subscribe={subscribeSamples}
+                    threshold={0.5}
+                  />
+                  <p className={styles.waiting}>
+                    <span className={styles.pulse} aria-hidden="true" />
+                    {calibration?.phase === 'blinks'
+                      ? t('setupCameraBlink')
+                      : t('setupCameraBaseline')}
+                  </p>
+                </>
               )}
             </>
           )}

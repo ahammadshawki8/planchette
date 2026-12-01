@@ -93,6 +93,7 @@ export class SeanceEngine {
   private confirmTicks = 0;
   private started = false;
   private blinkThreshold: number | null = null;
+  private readonly signalListeners = new Set<(sample: SignalSample) => void>();
 
   constructor(private readonly deps: EngineDeps) {
     const initialState = this.createInitialState();
@@ -202,6 +203,7 @@ export class SeanceEngine {
     });
 
     this.currentAdapter.onSample((sample: SignalSample) => {
+      for (const listener of this.signalListeners) listener(sample);
       if ((this.deps.isSwitchBlocked ?? activeElementBlocksSwitch)()) return;
       const intent = this.signalProcessor?.processSample(sample, this.deps.now());
       if (intent) {
@@ -218,6 +220,25 @@ export class SeanceEngine {
         input: { active: 'keyboard', notice: 'Input device not available. Using keyboard.' },
       }));
     });
+  }
+
+  /** Raw switch or blink samples, for the camera preview's blink meter. Returns unsubscribe. */
+  subscribeSignal(listener: (sample: SignalSample) => void): () => void {
+    this.signalListeners.add(listener);
+    return () => {
+      this.signalListeners.delete(listener);
+    };
+  }
+
+  /** The camera stream while blink input runs, otherwise null. */
+  cameraStream(): MediaStream | null {
+    const adapter = this.currentAdapter as { mediaStream?: MediaStream | null } | null;
+    return adapter?.mediaStream ?? null;
+  }
+
+  /** The score at which a blink counts as a selection. */
+  blinkThresholdValue(): number {
+    return this.blinkThreshold ?? 0.5;
   }
 
   /** Applies a blink threshold from camera calibration (REQ-2.4). */

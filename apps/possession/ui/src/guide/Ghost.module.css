@@ -1,0 +1,147 @@
+.ghost {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  aspect-ratio: 100 / 118;
+}
+
+.body {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  animation: float 3.6s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -6%;
+    rotate: -3deg;
+  }
+}
+
+.sheet {
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 50%));
+}
+
+.shadow {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 0;
+  height: 7%;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 55%);
+  filter: blur(2px);
+  animation: shadow 3.6s ease-in-out infinite;
+}
+
+@keyframes shadow {
+  50% {
+    scale: 0.8 1;
+    opacity: 0.6;
+  }
+}
+
+.eyes ellipse {
+  fill: #140c0a;
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.2s ease-in-out infinite;
+  transition: translate 400ms var(--ease, ease);
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    scale: 1 1;
+  }
+  95% {
+    scale: 1 0.1;
+  }
+}
+
+.glint {
+  fill: #fff;
+}
+
+.cheek {
+  fill: var(--ember, #ff7a1a);
+  opacity: 0.32;
+}
+
+.smile {
+  fill: none;
+  stroke: #140c0a;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.mouth {
+  fill: #140c0a;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Thinking: eyes drift up and to the side while the board narrows down. */
+.ghost[data-mood='thinking'] .eyes {
+  translate: 3px -3px;
+}
+
+/* Speaking: the mouth moves with the voice. */
+.ghost[data-mood='speaking'] .smile {
+  opacity: 0;
+}
+
+.ghost[data-mood='speaking'] .mouth {
+  opacity: 1;
+  animation: talk 280ms ease-in-out infinite alternate;
+}
+
+@keyframes talk {
+  from {
+    scale: 1 0.35;
+  }
+}
+
+.ghost[data-mood='happy'] .body {
+  animation: hop 700ms var(--spring, ease) 2;
+}
+
+@keyframes hop {
+  40% {
+    translate: 0 -16%;
+    scale: 1.04 0.98;
+  }
+}
+
+.ghost[data-mood='happy'] .cheek {
+  opacity: 0.6;
+}
+
+/* Alert: a short shiver when the guide needs your attention. */
+.ghost[data-mood='alert'] .body {
+  animation: shiver 400ms ease-in-out 2;
+}
+
+@keyframes shiver {
+  25% {
+    rotate: -6deg;
+  }
+  75% {
+    rotate: 6deg;
+  }
+}
+
+.ghost[data-mood='alert'] .smile {
+  opacity: 0;
+}
+
+.ghost[data-mood='alert'] .mouth {
+  opacity: 1;
+  scale: 0.7 0.7;
+}

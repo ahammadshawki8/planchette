@@ -1,5 +1,4 @@
 import { useEffect, useState, type JSX } from 'react';
-import { Volume2 } from 'lucide-react';
 import { useSeance } from '../engine/context.js';
 import styles from './SpokenBanner.module.css';
 
@@ -25,7 +24,13 @@ export function SpokenBanner(): JSX.Element | null {
   const spoken = speak.status === 'speaking';
   return (
     <div className={styles.banner} role="status" data-spoken={spoken}>
-      {spoken && <Volume2 className={styles.icon} size={22} aria-hidden="true" />}
+      {spoken && (
+        <span className={styles.voice} aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} className={styles.bar} />
+          ))}
+        </span>
+      )}
       <span className={styles.line}>{speak.banner}</span>
     </div>
   );

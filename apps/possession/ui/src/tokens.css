@@ -3,27 +3,32 @@
  * group that can be picked now. Scoped to the app root so nothing leaks into the Crew dashboard.
  */
 [data-possession] {
-  --ink: #120d18;
-  --velvet: #1b1524;
-  --velvet-raised: #241c2e;
-  --line: #30263a;
-  --line-strong: #463a52;
-  --bone: #ece4d4;
-  --ash: #9a90a3;
+  --ink: #000;
+  --velvet: #0b0909;
+  --velvet-raised: #151112;
+  --line: #262021;
+  --line-strong: #3b3133;
+  --bone: #f0e7d7;
+  --ash: #8f8689;
   --ember: #ff7a1a;
-  --ember-light: #ffa043;
-  --ember-wash: rgb(255 122 26 / 14%);
-  --ember-halo: rgb(255 122 26 / 28%);
-  --on-ember: #1a0e04;
+  --ember-light: #ffa64d;
+  --ember-wash: rgb(255 122 26 / 12%);
+  --ember-halo: rgb(255 122 26 / 34%);
+  --on-ember: #170b02;
   --ok: #8fdca6;
   --danger: #ff6b5e;
-  --radius-s: 8px;
-  --radius-m: 12px;
-  --radius-l: 20px;
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 24px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --font-display: 'Outfit', var(--font);
   --font: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
   --font-brand: 'Outfit', var(--font);
 
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;

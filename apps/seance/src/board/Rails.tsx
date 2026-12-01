@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type JSX } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type JSX } from 'react';
 import type { Candidate } from '@planchette/core';
 import type { SlotId } from './layout.js';
 import type { SlotRegistry } from './Board.js';
@@ -9,6 +9,8 @@ const PHRASE_ROWS = 3;
 const WORD_ROWS = 5;
 
 interface ColumnProps {
+  /** True while the board's opening sequence plays. */
+  intro: boolean;
   candidates: Candidate[];
   slotMap: Map<string, SlotId>;
   registry: SlotRegistry;
@@ -33,9 +35,17 @@ export function SavedColumn(props: ColumnProps): JSX.Element {
   return (
     <section className={styles.column} aria-label="Saved phrases">
       <h2 className={styles.heading}>Saved phrases</h2>
-      <div className={styles.rows} style={{ gridTemplateRows: `repeat(${SAVED_ROWS}, 1fr)` }}>
+      <div
+        className={styles.rows}
+        data-intro={props.intro}
+        style={{ gridTemplateRows: `repeat(${String(SAVED_ROWS)}, 1fr)` }}
+      >
         {padded(quick, SAVED_ROWS).map((c, i) =>
-          c === null ? <Empty key={`q${i}`} /> : <Card key={c.id} candidate={c} {...props} />,
+          c === null ? (
+            <Empty key={`q${String(i)}`} order={i} />
+          ) : (
+            <Card key={c.id} candidate={c} order={i} {...props} />
+          ),
         )}
       </div>
     </section>
@@ -58,20 +68,28 @@ export function SuggestedColumn(props: ColumnProps): JSX.Element {
       <h2 className={styles.heading}>Suggestions</h2>
       <div
         className={styles.rows}
-        style={{ gridTemplateRows: `repeat(${PHRASE_ROWS + WORD_ROWS}, 1fr)` }}
+        data-intro={props.intro}
+        style={{ gridTemplateRows: `repeat(${String(PHRASE_ROWS + WORD_ROWS)}, 1fr)` }}
       >
         {padded(phrases, PHRASE_ROWS).map((c, i) =>
           c === null ? (
-            <Empty key={`p${i}`} />
+            <Empty key={`p${String(i)}`} order={i} />
           ) : (
-            <Card key={c.id} candidate={c} variant="phrase" {...props} />
+            <Card key={c.id} candidate={c} variant="phrase" order={i} {...props} />
           ),
         )}
         {padded(words, WORD_ROWS).map((c, i) =>
           c === null ? (
-            <Empty key={`w${i}`} first={i === 0} />
+            <Empty key={`w${String(i)}`} first={i === 0} order={PHRASE_ROWS + i} />
           ) : (
-            <Card key={c.id} candidate={c} variant="word" first={i === 0} {...props} />
+            <Card
+              key={c.id}
+              candidate={c}
+              variant="word"
+              first={i === 0}
+              order={PHRASE_ROWS + i}
+              {...props}
+            />
           ),
         )}
       </div>
@@ -79,14 +97,20 @@ export function SuggestedColumn(props: ColumnProps): JSX.Element {
   );
 }
 
-function Empty({ first = false }: { first?: boolean }): JSX.Element {
-  return <div className={styles.empty} data-first={first} aria-hidden="true" />;
+const orderStyle = (order: number): CSSProperties => ({ '--i': String(order) }) as CSSProperties;
+
+function Empty({ first = false, order }: { first?: boolean; order: number }): JSX.Element {
+  return (
+    <div className={styles.empty} data-first={first} style={orderStyle(order)} aria-hidden="true" />
+  );
 }
 
 interface CardProps extends ColumnProps {
   candidate: Candidate;
   variant?: 'phrase' | 'word';
   first?: boolean;
+  /** Row position, for the staggered entrance. */
+  order: number;
 }
 
 function Card({
@@ -97,6 +121,7 @@ function Card({
   highlightedIds,
   variant,
   first = false,
+  order,
 }: CardProps): JSX.Element | null {
   const ref = useRef<HTMLButtonElement>(null);
   const slotId = slotMap.get(candidate.id);
@@ -111,7 +136,7 @@ function Card({
     };
   }, [slotId, registry]);
 
-  if (slotId === undefined) return <Empty first={first} />;
+  if (slotId === undefined) return <Empty first={first} order={order} />;
 
   return (
     <button
@@ -121,6 +146,7 @@ function Card({
       data-variant={variant}
       data-first={first}
       data-focus={highlightedIds.has(candidate.id) ? 'in' : 'out'}
+      style={orderStyle(order)}
       onClick={() => {
         onSelectSlot(candidate.id);
       }}

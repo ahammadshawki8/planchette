@@ -22,7 +22,7 @@ export function Header({ status, inputMode, onInputModeChange }: HeaderProps): J
   return (
     <header className={styles.header}>
       <div className={styles.brand}>
-        <LogoMark size={24} />
+        <LogoMark size={28} className={styles.logo} />
         <h1 className={styles.wordmark}>Possession</h1>
         <p className={styles.tagline}>Drive Kiro with one switch</p>
       </div>

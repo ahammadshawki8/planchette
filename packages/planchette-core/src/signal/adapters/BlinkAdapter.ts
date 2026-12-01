@@ -43,6 +43,11 @@ export class BlinkAdapter implements SignalAdapter {
     this.modelPath = modelPath;
   }
 
+  /** The live camera stream while running (for an on-screen preview), otherwise null. */
+  get mediaStream(): MediaStream | null {
+    return this.stream;
+  }
+
   onSample(handler: (sample: SignalSample) => void): void {
     this.sampleHandler = handler;
   }

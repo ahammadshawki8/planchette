@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import type { CSSProperties, JSX } from 'react';
 import { Play, Settings2 } from 'lucide-react';
 import { LogoMark } from './LogoMark.js';
 import { boards } from '../boards/index.js';
@@ -23,7 +23,7 @@ export function Header({
   return (
     <header className={styles.header}>
       <div className={styles.brand}>
-        <LogoMark size={26} />
+        <LogoMark size={30} className={styles.logo} />
         <h1 className={styles.wordmark}>{t('appName')}</h1>
         {!firstSelectionDone && (
           <p className={styles.tagline}>
@@ -37,7 +37,14 @@ export function Header({
         role="radiogroup"
         aria-label={t('boardSwitcher')}
         data-switch-ignore=""
+        style={
+          {
+            '--count': String(Object.keys(boards).length),
+            '--active': String(Math.max(0, Object.keys(boards).indexOf(activeBoard))),
+          } as CSSProperties
+        }
       >
+        <span className={styles.indicator} aria-hidden="true" />
         {Object.values(boards).map((b) => (
           <button
             key={b.id}

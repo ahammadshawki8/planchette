@@ -752,6 +752,7 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
   - [x] Seance redesign: symmetrical stage (saved phrases, board, suggestions), tilted two-arc board with candle halo on the highlighted group, message strip with confirm and spoken states, setup dialog, grouped settings, tour lower third, symmetric pain map
   - [x] Possession redesign on the same tokens, scoped so nothing leaks into the Crew dashboard
   - [x] Natural voice: Orpheus through `/api/speak` (cached per line, prepared on the first GOODBYE), device fallback ranked by naturalness
+  - [x] Second pass from owner review: black and ember, rounded logo, ghost guide, camera preview with blink meter, purposeful motion, no glows
   - [ ] Owner: accept the Orpheus model terms in the Groq console (until then the device voice is used)
   - [ ] Owner review of the UI on localhost, then Claude applies the changes
 - [ ] **Tier 5 Submission package (Dec 2)**

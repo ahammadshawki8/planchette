@@ -17,6 +17,15 @@ export async function skipSetup(page: Page): Promise<void> {
  * Fails the test if any are found, listing their rule IDs.
  */
 export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
+  // Entrance animations fade content in; measure contrast once the finite ones have settled.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter(
     (v) => v.impact === 'serious' || v.impact === 'critical',

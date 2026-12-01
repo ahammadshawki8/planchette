@@ -1,9 +1,10 @@
-import { useEffect, useState, type JSX } from 'react';
+import { useCallback, useEffect, useState, type JSX } from 'react';
 import { EngineProvider, useSeance } from './engine/context.js';
 import { Header } from './brand/Header.js';
 import { Board } from './board/Board.js';
 import { ComposeBar } from './compose/ComposeBar.js';
-import { PartnerQuestion } from './compose/PartnerQuestion.js';
+import { GuideAvatar, GuideLine } from './guide/GuideLine.js';
+import { CameraView, type CameraViewProps } from './camera/CameraView.js';
 import { SpokenBanner } from './compose/SpokenBanner.js';
 import { LiveRegion } from './compose/LiveRegion.js';
 import { SetupPanel, type SetupChoice } from './setup/SetupPanel.js';
@@ -12,6 +13,7 @@ import { TourOverlay } from './tour/TourOverlay.js';
 import type { Settings } from './engine/types.js';
 import { createBrowserEngine } from './engine/createEngine.js';
 import { parseImport } from './engine/personalData.js';
+import { Atmosphere } from './atmosphere/Atmosphere.js';
 import styles from './App.module.css';
 
 export function App(): JSX.Element {
@@ -114,9 +116,20 @@ export function App(): JSX.Element {
     setSettingsOpen(false);
   };
 
+  const getCameraStream = useCallback(() => engine.cameraStream(), [engine]);
+  const subscribeSignal = useCallback<CameraViewProps['subscribe']>(
+    (listener) => engine.subscribeSignal(listener),
+    [engine],
+  );
+
   return (
     <EngineProvider store={engine.store}>
       <AppContent
+        camera={{
+          getStream: getCameraStream,
+          subscribe: subscribeSignal,
+          threshold: engine.blinkThresholdValue(),
+        }}
         settingsOpen={settingsOpen}
         onSettingsOpen={() => {
           setSettingsOpen(true);
@@ -146,6 +159,7 @@ export function App(): JSX.Element {
 }
 
 interface AppContentProps {
+  camera: CameraViewProps;
   settingsOpen: boolean;
   onSettingsOpen: () => void;
   onSettingsClose: () => void;
@@ -164,6 +178,7 @@ interface AppContentProps {
 }
 
 function AppContent({
+  camera,
   settingsOpen,
   onSettingsOpen,
   onSettingsClose,
@@ -185,6 +200,7 @@ function AppContent({
   const calmMode = useSeance((s) => s.settings.calmMode);
   const switchKey = useSeance((s) => s.settings.switchKey);
   const activeBoard = useSeance((s) => s.activeBoard);
+  const blinkActive = useSeance((s) => s.input.active === 'blink');
 
   useEffect(() => {
     if (calmMode) {
@@ -196,6 +212,7 @@ function AppContent({
 
   return (
     <div className={styles.app}>
+      <Atmosphere />
       <Header
         firstSelectionDone={firstSelectionDone}
         activeBoard={activeBoard}
@@ -205,9 +222,13 @@ function AppContent({
       />
       <main className={styles.main}>
         <section className={styles.message} aria-label="Message">
-          <PartnerQuestion />
-          <ComposeBar onPartnerTranscript={onPartnerTranscript} />
-          <SpokenBanner />
+          <GuideAvatar />
+          <div className={styles.messageBody}>
+            <GuideLine />
+            <ComposeBar onPartnerTranscript={onPartnerTranscript} />
+            <SpokenBanner />
+          </div>
+          {blinkActive && <CameraView {...camera} />}
         </section>
         <Board onSelectSlot={onSelectSlot} />
       </main>

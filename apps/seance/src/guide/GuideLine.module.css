@@ -1,0 +1,26 @@
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+}
+
+.line {
+  color: var(--ash);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: say 420ms var(--ease) backwards;
+}
+
+.line[data-mood='alert'] {
+  color: var(--ember-light);
+  font-weight: 600;
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+    translate: -8px 0;
+  }
+}

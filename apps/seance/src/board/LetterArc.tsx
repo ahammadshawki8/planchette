@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type JSX } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type JSX } from 'react';
 import { arcPosition, arcTilt, UPPER_ARC, LOWER_ARC, type SlotId } from './layout.js';
 import { Ornament } from './Ornament.js';
 import type { SlotRegistry } from './Board.js';
@@ -40,6 +40,7 @@ export function LetterArc({
               label={letter.toUpperCase()}
               position={pos}
               tilt={tilt}
+              order={i}
               inFocus={inFocus}
               registry={registry}
               onSelect={onSelectSlot}
@@ -60,6 +61,7 @@ export function LetterArc({
               label={letter.toUpperCase()}
               position={pos}
               tilt={tilt}
+              order={i + UPPER_LETTERS.length}
               inFocus={inFocus}
               registry={registry}
               onSelect={onSelectSlot}
@@ -87,6 +89,8 @@ interface SlotProps {
   label: string;
   position: { x: number; y: number };
   tilt: number;
+  /** Position in the opening sequence, where the letters appear one after another. */
+  order: number;
   inFocus: boolean;
   registry: SlotRegistry;
   onSelect: (id: string) => void;
@@ -98,6 +102,7 @@ function Slot({
   label,
   position,
   tilt,
+  order,
   inFocus,
   registry,
   onSelect,
@@ -123,7 +128,14 @@ function Slot({
       ref={ref}
       type="button"
       className={styles.slot}
-      style={{ left: `${position.x}%`, top: `${position.y}%`, rotate: `${tilt.toFixed(1)}deg` }}
+      style={
+        {
+          left: `${position.x}%`,
+          top: `${position.y}%`,
+          rotate: `${tilt.toFixed(1)}deg`,
+          '--i': String(order),
+        } as CSSProperties
+      }
       data-focus={inFocus ? 'in' : 'out'}
       onClick={handleClick}
     >

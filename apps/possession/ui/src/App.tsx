@@ -5,6 +5,8 @@ import { ApiClient, type Project, type SessionEvent, type Task } from './api/cli
 import { Header, type StatusKind, type InputMode } from './brand/Header.js';
 import { Board } from './components/Board.js';
 import { ProgressCard } from './components/ProgressCard.js';
+import { Atmosphere } from './atmosphere/Atmosphere.js';
+import { Ghost, type GhostMood } from './guide/Ghost.js';
 import styles from './App.module.css';
 import { LiveRegion } from './components/LiveRegion.js';
 import { BlinkAdapter, KeyboardAdapter, type SignalAdapter } from '@planchette/core';
@@ -358,6 +360,7 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
 
   return (
     <div className={styles.app} data-possession="">
+      <Atmosphere />
       <Header
         status={status}
         inputMode={cameraFallback ? 'keyboard' : inputMode}
@@ -374,7 +377,12 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
           </p>
         )}
 
-        <h2 className={styles.prompt}>{promptFor(state)}</h2>
+        <div className={styles.guide}>
+          <Ghost size={56} mood={moodFor(state)} />
+          <h2 key={state.phase} className={styles.prompt}>
+            {promptFor(state)}
+          </h2>
+        </div>
 
         {state.phase === 'SpellMode' && (
           <div className={styles.message}>
@@ -437,6 +445,21 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
       <LiveRegion text={liveText} />
     </div>
   );
+}
+
+/** The guide's mood follows Kiro: thinking while it works, alert when it needs you. */
+function moodFor(state: AppState): GhostMood {
+  switch (state.phase) {
+    case 'AgentWorking':
+      return 'thinking';
+    case 'PermissionRequest':
+    case 'Error':
+      return 'alert';
+    case 'TurnComplete':
+      return 'happy';
+    default:
+      return 'idle';
+  }
 }
 
 /** One plain sentence above the options: what the person is choosing right now. */

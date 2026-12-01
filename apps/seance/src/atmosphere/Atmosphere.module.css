@@ -1,0 +1,84 @@
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fog {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 30% at 20% 30%, rgb(200 195 190 / 5%), transparent 70%),
+    radial-gradient(35% 25% at 78% 68%, rgb(200 195 190 / 4%), transparent 70%);
+}
+
+.fogA {
+  animation: drift 80s ease-in-out infinite alternate;
+}
+
+.fogB {
+  scale: 1.3;
+  opacity: 0.6;
+  animation: drift 110s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift {
+  to {
+    translate: 8% -4%;
+  }
+}
+
+/* A bat crosses the top of the sky every 45 seconds or so. */
+.bat {
+  position: absolute;
+  top: 12vh;
+  left: -80px;
+  width: 40px;
+  fill: #2a2224;
+  animation: fly 45s linear 8s infinite;
+}
+
+.wings {
+  transform-origin: 32px 16px;
+  animation: flap 200ms ease-in-out infinite alternate;
+}
+
+@keyframes flap {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+
+@keyframes fly {
+  0% {
+    transform: translate(0, 0) scale(0.7);
+  }
+  4% {
+    transform: translate(40vw, -5vh) scale(0.9);
+  }
+  8% {
+    transform: translate(75vw, 3vh) scale(0.75);
+  }
+  12%,
+  100% {
+    transform: translate(calc(100vw + 160px), -8vh) scale(0.6);
+  }
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 100% at 50% 45%, transparent 60%, rgb(0 0 0 / 80%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bat {
+    display: none;
+  }
+}
+
+:global([data-mode='calm']) .atmosphere {
+  display: none;
+}

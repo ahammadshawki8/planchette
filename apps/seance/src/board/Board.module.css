@@ -9,8 +9,8 @@
 }
 
 .grid {
-  --side: clamp(200px, 17cqw, 300px);
-  --gap: clamp(12px, 1.4cqw, 20px);
+  --side: clamp(210px, 17cqw, 320px);
+  --gap: clamp(18px, 2.2cqw, 36px);
   --board-w: min(100cqw - 2 * var(--side) - 2 * var(--gap), 200cqh);
   display: grid;
   grid-template-columns: var(--side) var(--board-w) var(--side);

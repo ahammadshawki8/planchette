@@ -10,7 +10,7 @@ import {
   type PhraseProvider,
   type Predictor,
 } from '@planchette/core';
-import { seedCorpus } from '../../../apps/seance/src/data/seedCorpus.js';
+import { trainingCorpus } from '../../../apps/seance/src/data/trainingCorpus.js';
 import { typeAlphabetical } from '../baselines/AlphabeticalBaseline.js';
 import { typeFrequency } from '../baselines/FrequencyBaseline.js';
 import { calculateMetrics, type Metrics, type RunCounts } from '../metrics/calculate.js';
@@ -24,7 +24,7 @@ export interface AblationResult {
 
 /** The chooser settings Seance ships with (SeanceEngine.buildChooserConfig). */
 export const SEANCE_CONFIG: ChooserConfig = {
-  k: 2,
+  k: 3,
   dwellMs: 1200,
   minDwellMs: 800,
   maxDwellMs: 2400,
@@ -34,12 +34,12 @@ export const SEANCE_CONFIG: ChooserConfig = {
   reducedMotion: false,
 };
 
-/** Seance's predictor (same corpus, order and weights as apps/seance/src/engine/predictor.ts). */
+/** Seance's predictor (same training corpus, order and weights as apps/seance/src/engine/predictor.ts). */
 function makePredictor(opts: { words: boolean; phrases: PhraseProvider | null }): Predictor {
   const ngram = new NgramModel();
-  ngram.load(trainNgramModel(seedCorpus, 5));
+  ngram.load(trainNgramModel(trainingCorpus, 5));
   const word = new WordModel();
-  if (opts.words) word.load(buildTrieFromCorpus(seedCorpus));
+  if (opts.words) word.load(buildTrieFromCorpus(trainingCorpus));
   const weights = opts.words
     ? { charWeight: 0.5, wordWeight: 0.3, phraseWeight: 0.2 }
     : { charWeight: 1, wordWeight: 0, phraseWeight: 0 };

@@ -132,7 +132,8 @@ export class SeanceEngine {
       settings.calmMode || (this.deps.prefersReducedMotion ?? mediaPrefersReducedMotion)();
 
     return {
-      k: 2,
+      // Three groups: fewer switch presses per character than binary halving (benchmark).
+      k: 3,
       dwellMs: settings.dwellMs,
       minDwellMs: 800,
       maxDwellMs: 2400,

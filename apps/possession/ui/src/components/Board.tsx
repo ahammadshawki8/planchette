@@ -27,7 +27,7 @@ export interface BoardProps {
 }
 
 const CONFIG: ChooserConfig = {
-  k: 2,
+  k: 3,
   dwellMs: 1200,
   minDwellMs: 800,
   maxDwellMs: 2400,

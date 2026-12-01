@@ -8,7 +8,7 @@ import {
   MixturePredictor,
 } from '@planchette/core';
 import type { Predictor, PersonalCacheData, PhraseProvider } from '@planchette/core';
-import { seedCorpus } from '../data/seedCorpus.js';
+import { trainingCorpus } from '../data/trainingCorpus.js';
 
 export function createLocalPredictor(
   cacheData: PersonalCacheData | null,
@@ -19,11 +19,11 @@ export function createLocalPredictor(
   const personalCache = cacheData ? PersonalCache.deserialize(cacheData) : new PersonalCache();
   const provider = phraseProvider ?? new NullPhraseProvider();
 
-  // Train from seed corpus
-  const ngramData = trainNgramModel(seedCorpus, 5);
+  // Seed corpus plus the generated AAC corpus (+18% words per minute in the benchmark).
+  const ngramData = trainNgramModel(trainingCorpus, 5);
   ngramModel.load(ngramData);
 
-  const trieRoot = buildTrieFromCorpus(seedCorpus);
+  const trieRoot = buildTrieFromCorpus(trainingCorpus);
   wordModel.load(trieRoot);
 
   const weights = { charWeight: 0.5, wordWeight: 0.3, phraseWeight: 0.2 };

@@ -69,6 +69,17 @@ times in a row and Claude finished the task with minimal changes:
     announcements, holding predictions during a confirmation, and typing in tests. Claude also
     replaced two placeholder property tests (P-SEA-7, P-SEA-8) with real ones.
 
+- Tier 1.5c Seance UI review fixes:
+  - Kiro wrote the board, letter arcs, rails, planchette, ornament, compose bar, spoken banner,
+    history, live region, setup panel, settings drawer, quick-phrase editor, tour overlay and the
+    app assembly.
+  - Claude fixed the review failures: the board box collapsing to zero height (letters piled in
+    one row), crossing letter arcs (a geometry error in the Claude-written spec), the planchette
+    not reaching its first target and covering the letter it points at, the setup switch test
+    and camera calibration (wired to the real core `Calibration` and adapters), restarting the
+    input adapter when the input type or switch key changes, camera-failure fallback to the
+    keyboard, the spoken banner timer, and the app smoke test.
+
 ## License
 
 MIT - see LICENSE.

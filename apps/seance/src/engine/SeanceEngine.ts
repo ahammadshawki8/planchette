@@ -67,6 +67,8 @@ export class SeanceEngine {
   private signalProcessor: SignalProcessor | null = null;
   private currentAdapter: SignalAdapter | null = null;
   private confirmTicks = 0;
+  private started = false;
+  private blinkThreshold: number | null = null;
 
   constructor(private readonly deps: EngineDeps) {
     const initialState = this.createInitialState();
@@ -124,6 +126,8 @@ export class SeanceEngine {
   }
 
   start(): void {
+    if (this.started) return;
+    this.started = true;
     const state = this.store.getSnapshot();
     this.startAdapter(state.settings.inputType);
     this.requestPrediction();
@@ -137,6 +141,7 @@ export class SeanceEngine {
   }
 
   stop(): void {
+    this.started = false;
     this.timerDriver?.stop();
     this.timerDriver = null;
     this.signalProcessor?.reset();
@@ -147,8 +152,26 @@ export class SeanceEngine {
 
   private startAdapter(type: InputType | 'scripted'): void {
     this.currentAdapter?.stop();
-    this.currentAdapter = this.deps.createAdapter(type);
-    this.signalProcessor = new SignalProcessor();
+    const adapter = this.deps.createAdapter(type);
+    this.currentAdapter = adapter;
+    this.signalProcessor =
+      this.blinkThreshold !== null && type === 'blink'
+        ? new SignalProcessor({ threshold: this.blinkThreshold })
+        : new SignalProcessor();
+    this.updateState((s) => ({ ...s, input: { active: s.settings.inputType, notice: null } }));
+
+    // A failing camera falls back to the keyboard switch with a visible notice (REQ-2.6).
+    adapter.onError((err) => {
+      console.error('Input adapter error:', err);
+      if (this.currentAdapter !== adapter) return;
+      if (type === 'blink') {
+        this.startAdapter('keyboard');
+        this.updateState((s) => ({
+          ...s,
+          input: { active: 'keyboard', notice: 'Camera not available. Using the keyboard switch.' },
+        }));
+      }
+    });
 
     this.currentAdapter.onSample((sample: SignalSample) => {
       if ((this.deps.isSwitchBlocked ?? activeElementBlocksSwitch)()) return;
@@ -158,13 +181,23 @@ export class SeanceEngine {
       }
     });
 
-    this.currentAdapter.start().catch((err) => {
+    adapter.start().catch((err: unknown) => {
       console.error('Adapter failed to start:', err);
+      if (this.currentAdapter !== adapter || type === 'keyboard') return;
+      this.startAdapter('keyboard');
       this.updateState((s) => ({
         ...s,
         input: { active: 'keyboard', notice: 'Input device not available. Using keyboard.' },
       }));
     });
+  }
+
+  /** Applies a blink threshold from camera calibration (REQ-2.4). */
+  setBlinkThreshold(threshold: number): void {
+    this.blinkThreshold = threshold;
+    if (this.started && this.store.getSnapshot().settings.inputType === 'blink') {
+      this.startAdapter('blink');
+    }
   }
 
   private onIntent(intent: IntentEvent): void {
@@ -364,6 +397,12 @@ export class SeanceEngine {
     const newSettings = validateSettings({ ...state.settings, ...patch });
     this.deps.storage.save(newSettings);
     this.updateState((s) => ({ ...s, settings: newSettings }));
+    const inputChanged =
+      newSettings.inputType !== state.settings.inputType ||
+      newSettings.switchKey !== state.settings.switchKey;
+    if (this.started && inputChanged) {
+      this.startAdapter(newSettings.inputType);
+    }
   }
 
   startTour(): void {

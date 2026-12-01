@@ -275,11 +275,11 @@ is given in percent of the board box, so the layout scales with the viewport.
 
 | Element                           | Position (percent of board box)                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Upper arc A..M                    | `cx 50, cy 78, rx 40, ry 56, startDeg 160, endDeg 20`                                                        |
-| Lower arc N..Z                    | `cx 50, cy 78, rx 29, ry 38, startDeg 155, endDeg 25`                                                        |
+| Upper arc A..M                    | `cx 50, cy 95, rx 42, ry 70, startDeg 155, endDeg 25`                                                        |
+| Lower arc N..Z                    | `cx 50, cy 95, rx 34, ry 42, startDeg 148, endDeg 32`                                                        |
 | YES / NO                          | `(9, 10)` / `(91, 10)`                                                                                       |
-| SPACE / BACK                      | `(33, 74)` / `(67, 74)`                                                                                      |
-| GOODBYE                           | `(50, 90)`                                                                                                   |
+| SPACE / BACK                      | `(28, 84)` / `(72, 84)`                                                                                      |
+| GOODBYE                           | `(50, 88)`                                                                                                   |
 | Word rail, phrase rail, quick row | HTML rows in a band below the board box, inside the board area; their slot centers come from DOM measurement |
 
 `slotFor(candidate): SlotId` maps a candidate id to its slot (`letter:a`, `control:SPACE`,

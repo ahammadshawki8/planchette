@@ -1,0 +1,13 @@
+.banner {
+  position: fixed;
+  bottom: 72px;
+  left: 0;
+  right: 0;
+  padding: 2rem;
+  background: var(--color-surface);
+  border-top: 2px solid var(--color-ember);
+  font-size: 2.5rem;
+  line-height: 1.4;
+  text-align: center;
+  z-index: 11;
+}

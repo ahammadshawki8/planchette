@@ -1,0 +1,128 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(8 6 10 / 60%);
+  z-index: 30;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.heading {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 1.75rem;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  color: var(--color-text);
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.closeButton:hover {
+  color: var(--color-ember);
+}
+
+.content {
+  padding: 2rem;
+  flex: 1;
+}
+
+.notice {
+  padding: 1rem;
+  background: rgb(254 122 34 / 10%);
+  border: 1px solid var(--color-ember);
+  color: var(--color-ember);
+  border-radius: 4px;
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
+}
+
+.field {
+  margin-bottom: 1.5rem;
+}
+
+.label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.input,
+.select {
+  width: 100%;
+  padding: 0.75rem;
+  background: var(--color-night);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 1rem;
+  border-radius: 4px;
+}
+
+.input:focus,
+.select:focus {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 1px;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.restoreButton {
+  width: 100%;
+  padding: 1rem;
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-mauve);
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 4px;
+  margin-top: 2rem;
+}
+
+.restoreButton:hover {
+  border-color: var(--color-ember);
+  color: var(--color-ember);
+}
+
+@media (max-width: 768px) {
+  .drawer {
+    width: 100%;
+    left: 0;
+  }
+}

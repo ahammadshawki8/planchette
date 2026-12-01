@@ -36,6 +36,8 @@ export const en = {
   setupDone: 'Done',
   setupTryAgain: 'Try again',
   setupUseKeyboard: 'Use the keyboard switch',
+  setupNext: 'Next',
+  setupWaiting: 'Waiting for your switch...',
 
   // Settings
   settingsHeading: 'Settings',

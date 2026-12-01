@@ -1,0 +1,103 @@
+import { useCallback, useEffect, useRef, type JSX } from 'react';
+import { useSeance } from '../engine/context.js';
+import { assignWordAndPhraseSlots } from './layout.js';
+import { LetterArc } from './LetterArc.js';
+import { Rails } from './Rails.js';
+import { Planchette } from './Planchette.js';
+import { Ornament } from './Ornament.js';
+import type { SlotId } from './layout.js';
+import styles from './Board.module.css';
+
+export interface SlotRegistry {
+  register(id: SlotId, element: HTMLElement): void;
+  unregister(id: SlotId): void;
+  getPosition(id: SlotId): { x: number; y: number } | null;
+}
+
+export function Board({ onSelectSlot }: { onSelectSlot: (id: string) => void }): JSX.Element {
+  const candidatesMap = useSeance((s) => s.candidates);
+  const highlightedGroupIndex = useSeance((s) => s.chooser.highlightedGroupIndex);
+  const groups = useSeance((s) => s.chooser.groups);
+  const calmMode = useSeance((s) => s.settings.calmMode);
+
+  const boardRef = useRef<HTMLDivElement>(null);
+  const slotElements = useRef<Map<SlotId, HTMLElement>>(new Map());
+  const slotPositions = useRef<Map<SlotId, { x: number; y: number }>>(new Map());
+
+  const candidates = Array.from(candidatesMap.values());
+  const slotMap = assignWordAndPhraseSlots(candidates);
+
+  const highlightedGroup = groups[highlightedGroupIndex];
+  const highlightedIds = new Set(highlightedGroup?.candidates.map((c) => c.id) ?? []);
+
+  const registry: SlotRegistry = {
+    register: useCallback((id: SlotId, element: HTMLElement) => {
+      slotElements.current.set(id, element);
+    }, []),
+    unregister: useCallback((id: SlotId) => {
+      slotElements.current.delete(id);
+    }, []),
+    // Measured on demand so rail cards that change size or wrap are always current.
+    getPosition: useCallback((id: SlotId) => {
+      const board = boardRef.current;
+      const element = slotElements.current.get(id);
+      if (!board || !element) return slotPositions.current.get(id) ?? null;
+      const boardRect = board.getBoundingClientRect();
+      const rect = element.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2 - boardRect.left,
+        y: rect.top + rect.height / 2 - boardRect.top,
+      };
+    }, []),
+  };
+
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+
+    const updatePositions = (): void => {
+      const boardRect = board.getBoundingClientRect();
+      slotPositions.current.clear();
+
+      for (const [id, element] of slotElements.current) {
+        const rect = element.getBoundingClientRect();
+        const x = rect.left + rect.width / 2 - boardRect.left;
+        const y = rect.top + rect.height / 2 - boardRect.top;
+        slotPositions.current.set(id, { x, y });
+      }
+    };
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updatePositions);
+      observer.observe(board);
+      updatePositions();
+      return () => {
+        observer.disconnect();
+      };
+    } else {
+      updatePositions();
+      return undefined;
+    }
+  }, [candidates.length]);
+
+  return (
+    <div ref={boardRef} className={styles.board}>
+      {!calmMode && <Ornament />}
+      <LetterArc registry={registry} onSelectSlot={onSelectSlot} highlightedIds={highlightedIds} />
+      <Rails
+        candidates={candidates}
+        slotMap={slotMap}
+        registry={registry}
+        onSelectSlot={onSelectSlot}
+        highlightedIds={highlightedIds}
+      />
+      <Planchette
+        candidates={candidates}
+        groups={groups}
+        highlightedGroupIndex={highlightedGroupIndex}
+        slotMap={slotMap}
+        registry={registry}
+      />
+    </div>
+  );
+}

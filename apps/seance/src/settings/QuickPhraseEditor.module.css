@@ -1,0 +1,98 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.limit {
+  font-size: 0.875rem;
+  color: var(--color-mauve);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.item {
+  padding: 0.75rem;
+  background: var(--color-night);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.itemRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.phraseText {
+  flex: 1;
+}
+
+.itemButtons {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.iconButton {
+  background: none;
+  border: none;
+  color: var(--color-mauve);
+  cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.iconButton:hover:not(:disabled) {
+  color: var(--color-ember);
+}
+
+.iconButton:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.editRow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.editInput {
+  flex: 1;
+  padding: 0.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-ember);
+  color: var(--color-text);
+  font-size: 1rem;
+  border-radius: 4px;
+}
+
+.editInput:focus {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 1px;
+}
+
+.addButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: 1px dashed var(--color-border);
+  color: var(--color-mauve);
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 0.9375rem;
+}
+
+.addButton:hover {
+  border-color: var(--color-ember);
+  color: var(--color-ember);
+}

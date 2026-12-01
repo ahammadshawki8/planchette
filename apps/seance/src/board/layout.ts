@@ -53,22 +53,24 @@ export interface Position {
   y: number;
 }
 
+// Two concentric arcs sharing one center below the box: A..M on the outer arc, N..Z on the inner.
+// The inner arc's ends sit inside and below the outer arc's ends, so the rows never cross.
 export const UPPER_ARC: ArcConfig = {
   cx: 50,
-  cy: 78,
-  rx: 40,
-  ry: 56,
-  startDeg: 160,
-  endDeg: 20,
+  cy: 95,
+  rx: 42,
+  ry: 70,
+  startDeg: 155,
+  endDeg: 25,
 };
 
 export const LOWER_ARC: ArcConfig = {
   cx: 50,
-  cy: 78,
-  rx: 29,
-  ry: 38,
-  startDeg: 155,
-  endDeg: 25,
+  cy: 95,
+  rx: 34,
+  ry: 42,
+  startDeg: 148,
+  endDeg: 32,
 };
 
 export function arcPosition(index: number, count: number, arc: ArcConfig): Position {

@@ -1,0 +1,32 @@
+.ornament {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+}
+
+.ghost {
+  position: absolute;
+  bottom: 10%;
+  right: 8%;
+  width: 150px;
+  height: auto;
+}
+
+.cobweb {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  width: 100px;
+  height: auto;
+}
+
+[data-mode='calm'] .ornament {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornament {
+    display: none;
+  }
+}

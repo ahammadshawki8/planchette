@@ -80,7 +80,7 @@ live in `apps/seance/e2e/`.
       Satisfies: REQ-1.6, REQ-1.7, REQ-2.7, REQ-2.8, REQ-3.2, REQ-3.3, REQ-3.4, REQ-3.5, REQ-3.7,
       REQ-9.1, REQ-9.2, REQ-9.3, REQ-11.2.
 
-- [ ] **TASK-SEA-11: Board UI and planchette**
+- [x] **TASK-SEA-11: Board UI and planchette**
       Create `board/Board.tsx`, `LetterArc.tsx`, `Rails.tsx`, `Planchette.tsx` and
       `Ornament.tsx` with the slot registry, ResizeObserver measurement, focus flags and the
       planchette transform in a layout effect. Slots are buttons (direct activation calls
@@ -89,19 +89,19 @@ live in `apps/seance/e2e/`.
       in calm mode.
       Satisfies: REQ-1.1, REQ-1.2, REQ-1.4, REQ-1.5, REQ-1.7, REQ-5.2, REQ-8.3, REQ-10.2.
 
-- [ ] **TASK-SEA-12: Compose bar, spoken banner, history, live region**
+- [x] **TASK-SEA-12: Compose bar, spoken banner, history, live region**
       Create `compose/ComposeBar.tsx`, `SpokenBanner.tsx`, `History.tsx` and the polite live
       region. Component tests: confirming state shows "Select again to speak", the banner shows
       the spoken line, empty history text, announcements are made for applied candidates only.
       Satisfies: REQ-3.1, REQ-3.2, REQ-3.4, REQ-3.5, REQ-3.7, REQ-10.3.
 
-- [ ] **TASK-SEA-13: Setup panel**
+- [x] **TASK-SEA-13: Setup panel**
       Create `setup/SetupPanel.tsx` with the steps in design.md, wired to the KeyboardAdapter,
       BlinkAdapter and core Calibration, with the fallbacks from the error table. Component tests
       with a fake adapter: switch test success, skip setup, camera denied falls back to keyboard.
       Satisfies: REQ-2.1, REQ-2.2, REQ-2.3, REQ-2.4, REQ-2.5, REQ-2.6, REQ-5.1.
 
-- [ ] **TASK-SEA-14: Settings drawer and quick-phrase editor**
+- [x] **TASK-SEA-14: Settings drawer and quick-phrase editor**
       Create `settings/SettingsDrawer.tsx` and `QuickPhraseEditor.tsx` with every setting in
       REQ-6.1, immediate apply and persistence, the storage notice, and Escape to close.
       Component tests: dwell clamps, voice list English only, add, edit, delete and reorder with
@@ -115,7 +115,7 @@ live in `apps/seance/e2e/`.
       through the real engine with fake timers, within 35 s of simulated time.
       Satisfies: REQ-7.1, REQ-7.2, REQ-7.3, REQ-7.4, REQ-7.5, REQ-8.1.
 
-- [ ] **TASK-SEA-16: App assembly**
+- [x] **TASK-SEA-16: App assembly**
       Rewrite `App.tsx` to create the engine once, provide it by context, and compose Header,
       Board, ComposeBar, SpokenBanner, History, SetupPanel (first run), SettingsDrawer and
       TourOverlay. Replace the placeholder `App.test.tsx` with a smoke test of the assembled app.

@@ -157,4 +157,13 @@ export class ApiClient {
       running = false;
     };
   }
+
+  async getFamiliarSummary(): Promise<string> {
+    const res = await this.fetchFn('/api/familiar/summary');
+    if (!res.ok) {
+      throw new Error(`Failed to get familiar summary: ${res.statusText}`);
+    }
+    const data = (await res.json()) as { summary: string };
+    return data.summary;
+  }
 }

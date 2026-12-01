@@ -255,6 +255,97 @@ class PossessionServer {
       return;
     }
 
+    if (req.method === 'POST' && path === '/api/familiar/import') {
+      const body = await this.readBody(req);
+      if (body.length > 1024 * 1024) {
+        this.sendError(res, 413, 'Payload too large (max 1 MB)');
+        return;
+      }
+
+      try {
+        const data = JSON.parse(body) as { history?: Array<{ text?: string; atMs?: number }> };
+        if (
+          data.history === undefined ||
+          !Array.isArray(data.history) ||
+          data.history.some(
+            (entry) =>
+              typeof entry !== 'object' ||
+              entry === null ||
+              typeof entry.text !== 'string' ||
+              typeof entry.atMs !== 'number',
+          )
+        ) {
+          this.sendError(res, 400, 'Invalid history format');
+          return;
+        }
+
+        const dataDir =
+          process.env['POSSESSION_DATA_DIR'] ?? join(homedir(), '.planchette', 'possession');
+        if (!existsSync(dataDir)) {
+          await import('node:fs/promises').then((fs) => fs.mkdir(dataDir, { recursive: true }));
+        }
+
+        const importPath = join(dataDir, 'seance-import.json');
+        await import('node:fs/promises').then((fs) =>
+          fs.writeFile(importPath, JSON.stringify(data, null, 2), 'utf-8'),
+        );
+
+        this.sendJson(res, 200, { status: 'imported', count: data.history.length });
+      } catch (err) {
+        if (err instanceof SyntaxError) {
+          this.sendError(res, 400, 'Invalid JSON');
+        } else {
+          throw err;
+        }
+      }
+      return;
+    }
+
+    if (req.method === 'GET' && path === '/api/familiar/summary') {
+      const dataDir =
+        process.env['POSSESSION_DATA_DIR'] ?? join(homedir(), '.planchette', 'possession');
+      const importPath = join(dataDir, 'seance-import.json');
+
+      if (!existsSync(importPath)) {
+        this.sendJson(res, 200, { summary: 'No communication history imported yet.' });
+        return;
+      }
+
+      try {
+        const content = readFileSync(importPath, 'utf-8');
+        const data = JSON.parse(content) as { history: Array<{ text: string; atMs: number }> };
+
+        const yesterday = Date.now() - 24 * 60 * 60 * 1000;
+        const recentHistory = data.history.filter((entry) => entry.atMs > yesterday);
+
+        if (recentHistory.length === 0) {
+          this.sendJson(res, 200, { summary: 'No communication recorded in the last 24 hours.' });
+          return;
+        }
+
+        const phrases = new Map<string, number>();
+        for (const entry of recentHistory) {
+          const normalized = entry.text.toLowerCase().trim();
+          if (normalized !== '') {
+            phrases.set(normalized, (phrases.get(normalized) ?? 0) + 1);
+          }
+        }
+
+        const topPhrases = Array.from(phrases.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(([phrase, count]) => `${phrase} (${count}x)`)
+          .join(', ');
+
+        const summary = `${recentHistory.length} communications in the last 24 hours. Frequent: ${topPhrases}`;
+
+        this.sendJson(res, 200, { summary: summary.slice(0, 600) });
+      } catch (err) {
+        this.sendJson(res, 200, { summary: 'Failed to read communication history.' });
+      }
+      return;
+    }
+
     this.sendError(res, 404, 'API endpoint not found');
   }
 

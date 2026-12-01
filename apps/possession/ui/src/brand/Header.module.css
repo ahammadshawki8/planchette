@@ -1,0 +1,78 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  gap: 2rem;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wordmark {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.tagline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-left: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.taglineLine1 {
+  color: var(--color-mauve);
+}
+
+.taglineLine2 {
+  background: var(--gradient-ember);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 600;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.statusPill {
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background-color: var(--color-ghost);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  transition: background-color 180ms ease-out;
+}
+
+.statusPill[data-status='working'] {
+  background-color: var(--color-ember);
+  color: var(--color-on-ember);
+  border-color: var(--color-ember-light);
+}
+
+.statusPill[data-status='waiting'] {
+  background-color: color-mix(in srgb, var(--color-ember) 20%, var(--color-surface));
+  border-color: var(--color-ember);
+}
+
+@media (max-width: 768px) {
+  .tagline {
+    display: none;
+  }
+}

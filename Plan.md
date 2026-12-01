@@ -25,16 +25,18 @@ This file is the persistent memory of the project. Any agent or human starting a
    - Do not create summary, report, changelog or "what I did" files after tasks.
    - The only docs are: `Plan.md`, `README.md`, `LICENSE`, files under `.kiro/`, and inline code comments where they add real value.
    - Progress goes in Section 21 of this file only.
-5. **Kiro writes all product code.**
+5. **Kiro builds every feature task; Claude fixes review failures.**
    - The organizer ruled that work done through another AI coding tool does not count as using Kiro.
-   - Claude (senior agent) plans, writes Kiro prompts, reviews, tests and verifies. Claude does not edit product code.
-   - Every fix Claude finds goes back to Kiro as a prompt.
+   - Claude (senior agent) plans, writes Kiro prompts, reviews, tests and verifies.
+   - Workflow (owner decision, 2026-12-01): give Kiro one task, review it when done, fix the review failures directly (no Kiro fix rounds, they waste credits and time), commit, then give Kiro the next task.
+   - Every Claude fix is listed in the README tooling disclosure.
    - The README honestly discloses that Claude was used for planning and review.
    - **Rate-limit fallback (owner instruction):** if Kiro is throttled, politely ask it to continue up to 2 more times, 3 minutes apart (`research/kiro-sessions/run-kiro.sh` automates this).
      - If all 3 attempts are throttled, Claude completes that task itself, keeps the change minimal, and logs it in Section 21.
      - The README tooling disclosure must list any such task. The next task goes back to Kiro.
 6. **Never break submission compliance.**
    - The repo is public with an OSI license detected in the GitHub About sidebar.
+     - Owner decision 2026-12-01: the repo is PRIVATE during development. Make it public again (`gh repo edit ahammadshawki8/planchette --visibility public --accept-visibility-change-consequences`) before pressing Submit on Devpost, so judges never hit a 404. This is a hard gate on the submission checklist.
    - `/.kiro` stays at the root and is never gitignored.
    - The two apps live in two separate folders.
    - All code is created after Oct 30, 2026.
@@ -185,7 +187,7 @@ A third board, **Voodoo** (an ICU pain map: where does it hurt, how much), is ge
 - Stage One is pass/fail on theme fit and sufficient Kiro use. Insufficient Kiro use means disqualification.
 
 **Hard compliance checklist:**
-- [ ] Public GitHub repo, OSI license visible in the About sidebar
+- [ ] Public GitHub repo (flip it back from private first), OSI license visible in the About sidebar
 - [ ] `/.kiro` at the root, not gitignored (specs, hooks, steering, agents, settings)
 - [ ] Two separate app folders: `apps/seance`, `apps/possession`
 - [ ] Working app URL (Seance hosted); test instructions in the private judges field
@@ -711,9 +713,8 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 **Kiro account:** the CLI is logged in with the owner's Google account (switched 2026-12-01 after the teammate's account hit its monthly usage limit). If this account also runs out, the runner exits 4: stop and ask the owner.
 
 **Next tasks (prompts prepared in `research/kiro-sessions/`):**
-1. tier1.5b-seance-engine: Kiro implements seance-app TASK-SEA-1 to 10 (tokens, brand, engine, pure logic).
-2. tier1.5c-seance-ui: TASK-SEA-11 to 16 (board, compose, setup, settings, tour, app).
-3. tier1.5d-seance-e2e: TASK-SEA-17, then the reviewer deploys (TASK-SEA-18).
+1. tier1.5c-seance-ui: TASK-SEA-11 to 16 (board, compose, setup, settings, tour, app).
+2. tier1.5d-seance-e2e: TASK-SEA-17, then the reviewer deploys (TASK-SEA-18).
 4. Tier 2 note: the fetch phrase provider must abort the request (AbortController) and clear its timer on timeout; MixturePredictor.withTimeout currently only races.
 
 **How Kiro is run:**
@@ -730,6 +731,9 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - Kiro throttling handled by the auto-retry runner; full CLI session logs kept in `research/kiro-sessions/`.
 
 **Status log** (one line per completed task, newest first)
+- 2026-12-01: Tier 1.5b Seance engine (SEA-1 to 10): Kiro wrote all of it across 2 accounts (owner's Google account hit its monthly limit; continued on the owner's GitHub login with `--model claude-sonnet-4.5`, since `auto` was throttled). 297 tests green across the repo.
+  - Claude's review fixes (disclosed in the README): core API misuse in the engine and predictor factory, `prepareCandidates` dropping the predictor's control scores and accepting multi-char labels (found by P-SEA-3), the 3-tick speak timeout counting the wrong events, a leaked keydown listener replaced by an injected switch guard (REQ-2.8), live-region announcements added to engine state, predictions held during a speak confirmation, real P-SEA-7/P-SEA-8 property tests replacing placeholders, test typing and jsdom stubs.
+  - Follow-up: the seed corpus has about 200 lines (target about 300); extend it in the benchmark tier.
 - 2026-12-01: Tier 1.5a Seance spec: Kiro was throttled 3 times before writing, so Claude wrote `.kiro/specs/seance-app/` (56 EARS requirements, design with 9 correctness properties and 8 e2e scenarios, 18 tasks); disclosed in the README.
 - 2026-12-01: Tier 1.4 predictor:
   - Kiro implemented all 13 core-predictor tasks (ticked): types, NullPhraseProvider, NgramModel (interpolated Kneser-Ney back-off), WordModel (trie with personal boost), PersonalCache, MixturePredictor (1500 ms phrase timeout, privacy mode skips the network, control candidates, normalization), unit and property tests.

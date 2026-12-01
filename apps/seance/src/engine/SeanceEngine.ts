@@ -1,0 +1,382 @@
+import {
+  transition,
+  TimerDriver,
+  SignalProcessor,
+  type Candidate,
+  type ChooserState,
+  type ChooserConfig,
+  type ChooserEvent,
+  type ChooserOutput,
+  type IntentEvent,
+  type SignalAdapter,
+  type SignalSample,
+  type Predictor,
+} from '@planchette/core';
+import { EngineStore } from './store.js';
+import { prepareCandidates } from './candidates.js';
+import { applyCandidate, undoCompose, currentPrefix } from './compose.js';
+import type { Speaker } from './Speaker.js';
+import { validateSettings, type SettingsStorage } from './settings.js';
+import { DEFAULT_SETTINGS } from '../data/defaults.js';
+import type { EngineState, Settings, InputType } from './types.js';
+
+export interface EngineDeps {
+  predictor: Predictor;
+  speaker: Speaker;
+  storage: SettingsStorage;
+  createAdapter: (type: InputType | 'scripted') => SignalAdapter;
+  now: () => number;
+  setTimeout: (fn: () => void, ms: number) => number;
+  clearTimeout: (id: number) => void;
+  /** Optional; defaults to the prefers-reduced-motion media query when matchMedia exists. */
+  prefersReducedMotion?: () => boolean;
+  /** Optional; defaults to checking document.activeElement (REQ-2.8). */
+  isSwitchBlocked?: () => boolean;
+}
+
+/** True when focus is in a text field or a `[data-switch-ignore]` region (REQ-2.8). */
+export function isSwitchIgnoredTarget(el: Element | null): boolean {
+  if (el === null) return false;
+  const tag = el.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  return el.closest('[data-switch-ignore]') !== null;
+}
+
+function activeElementBlocksSwitch(): boolean {
+  return typeof document !== 'undefined' && isSwitchIgnoredTarget(document.activeElement);
+}
+
+function mediaPrefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+interface PendingPrediction {
+  requestId: number;
+  candidates: Candidate[];
+}
+
+export class SeanceEngine {
+  public readonly store: EngineStore;
+  private nextRequestId = 1;
+  private pendingPrediction: PendingPrediction | null = null;
+  private timerDriver: TimerDriver | null = null;
+  private signalProcessor: SignalProcessor | null = null;
+  private currentAdapter: SignalAdapter | null = null;
+  private confirmTicks = 0;
+
+  constructor(private readonly deps: EngineDeps) {
+    const initialState = this.createInitialState();
+    this.store = new EngineStore(initialState);
+  }
+
+  private createInitialState(): EngineState {
+    const settings = this.deps.storage.load() ?? DEFAULT_SETTINGS;
+    const quickPhrases = settings.quickPhrases;
+    const rawCandidates: Candidate[] = [];
+    const prepared = prepareCandidates(rawCandidates, quickPhrases);
+
+    const config = this.buildChooserConfig(settings);
+    const placeholderState: ChooserState = {
+      phase: 'scanning',
+      groups: [],
+      highlightedGroupIndex: 0,
+      dwellMs: config.dwellMs,
+      missedCycles: 0,
+      history: [],
+      chosen: null,
+    };
+    const output = transition(placeholderState, { kind: 'RESET', candidates: prepared }, config);
+    const chooser = output.state;
+
+    return {
+      chooser,
+      candidates: new Map(prepared.map((c) => [c.id, c])),
+      compose: { text: '', undo: [] },
+      speak: { status: 'idle', banner: null },
+      history: [],
+      settings,
+      input: { active: settings.inputType, notice: null },
+      tour: { running: false, caption: null },
+      firstSelectionDone: false,
+      storageAvailable: this.deps.storage.available,
+      announcement: null,
+    };
+  }
+
+  private buildChooserConfig(settings: Settings): ChooserConfig {
+    const reducedMotion =
+      settings.calmMode || (this.deps.prefersReducedMotion ?? mediaPrefersReducedMotion)();
+
+    return {
+      k: 2,
+      dwellMs: settings.dwellMs,
+      minDwellMs: 800,
+      maxDwellMs: 2400,
+      dwellDecayMs: 50,
+      missedCycleBoostMs: 200,
+      controlFloorScore: 0.02,
+      reducedMotion,
+    };
+  }
+
+  start(): void {
+    const state = this.store.getSnapshot();
+    this.startAdapter(state.settings.inputType);
+    this.requestPrediction();
+    this.timerDriver = new TimerDriver(
+      (event) => {
+        this.onTimerEvent(event);
+      },
+      () => this.store.getSnapshot().chooser.dwellMs,
+    );
+    this.timerDriver.start();
+  }
+
+  stop(): void {
+    this.timerDriver?.stop();
+    this.timerDriver = null;
+    this.signalProcessor?.reset();
+    this.signalProcessor = null;
+    this.currentAdapter?.stop();
+    this.currentAdapter = null;
+  }
+
+  private startAdapter(type: InputType | 'scripted'): void {
+    this.currentAdapter?.stop();
+    this.currentAdapter = this.deps.createAdapter(type);
+    this.signalProcessor = new SignalProcessor();
+
+    this.currentAdapter.onSample((sample: SignalSample) => {
+      if ((this.deps.isSwitchBlocked ?? activeElementBlocksSwitch)()) return;
+      const intent = this.signalProcessor?.processSample(sample, this.deps.now());
+      if (intent) {
+        this.onIntent(intent);
+      }
+    });
+
+    this.currentAdapter.start().catch((err) => {
+      console.error('Adapter failed to start:', err);
+      this.updateState((s) => ({
+        ...s,
+        input: { active: 'keyboard', notice: 'Input device not available. Using keyboard.' },
+      }));
+    });
+  }
+
+  private onIntent(intent: IntentEvent): void {
+    if (intent.kind === 'SELECT') {
+      this.dispatch({ kind: 'SELECT', confirmedIntentional: true });
+      this.updateState((s) => ({ ...s, firstSelectionDone: true }));
+    } else if (intent.kind === 'UNDO') {
+      const state = this.store.getSnapshot();
+      if (state.speak.status === 'confirming') {
+        this.cancelConfirmation();
+      } else {
+        this.dispatch({ kind: 'UNDO' });
+        this.updateState((s) => ({ ...s, compose: undoCompose(s.compose) }));
+        this.pendingPrediction = null;
+      }
+    }
+  }
+
+  private dispatch(event: ChooserEvent): void {
+    const state = this.store.getSnapshot();
+    const config = this.buildChooserConfig(state.settings);
+    const prevPhase = state.chooser.phase;
+    const output = transition(state.chooser, event, config);
+
+    this.handleOutput(output, prevPhase);
+  }
+
+  private handleOutput(output: ChooserOutput, prevPhase: string): void {
+    if (output.kind === 'STATE_CHANGED') {
+      const newPhase = output.state.phase;
+      this.updateState((s) => ({ ...s, chooser: output.state }));
+
+      if (newPhase === 'confirming' && prevPhase !== 'confirming') {
+        this.confirmTicks = 0;
+        this.updateState((s) => ({ ...s, speak: { status: 'confirming', banner: null } }));
+      }
+
+      if (prevPhase === 'undo_window' && newPhase === 'scanning' && this.pendingPrediction) {
+        const pending = this.pendingPrediction;
+        this.pendingPrediction = null;
+        this.applyPrepared(pending.candidates);
+      }
+    } else if (output.kind === 'CHOSEN') {
+      this.updateState((s) => ({ ...s, chooser: output.state }));
+      this.handleChosen(output.candidate);
+    }
+  }
+
+  private handleChosen(candidate: Candidate): void {
+    if (candidate.id === 'control:SPEAK') {
+      this.confirmTicks = 0;
+      const state = this.store.getSnapshot();
+      if (state.compose.text.trim().length === 0) {
+        this.updateState((s) => ({
+          ...s,
+          speak: { status: 'idle', banner: 'Nothing to say yet' },
+        }));
+        this.requestPrediction();
+      } else {
+        const displayText = this.capitalizeFirst(state.compose.text);
+        void this.deps.speaker
+          .speak(displayText, {
+            voiceURI: state.settings.voiceURI,
+            rate: state.settings.speechRate,
+          })
+          .then(() => {
+            // Speech completed
+          })
+          .catch((err) => {
+            console.error('Speech failed:', err);
+          });
+        this.updateState((s) => ({
+          ...s,
+          speak: { status: 'speaking', banner: displayText },
+          history: [{ text: displayText, atMs: this.deps.now() }, ...s.history].slice(0, 20),
+          compose: { text: '', undo: [] },
+        }));
+        this.requestPrediction();
+      }
+    } else {
+      const state = this.store.getSnapshot();
+      const newCompose = applyCandidate(state.compose, candidate);
+      this.updateState((s) => ({ ...s, compose: newCompose }));
+      this.announceCandidate(candidate);
+      this.requestPrediction();
+    }
+  }
+
+  private capitalizeFirst(text: string): string {
+    const sentences = text.split('. ');
+    return sentences
+      .map((s) => {
+        const trimmed = s.trim();
+        if (trimmed.length === 0) return '';
+        return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+      })
+      .join('. ');
+  }
+
+  private announceCandidate(candidate: Candidate): void {
+    const text = candidate.label === ' ' ? 'SPACE' : candidate.label;
+    this.updateState((s) => ({
+      ...s,
+      announcement: { text, seq: (s.announcement?.seq ?? 0) + 1 },
+    }));
+  }
+
+  /** Timer events: counts DWELL_TICKs during the speak confirmation (REQ-3.3). */
+  private onTimerEvent(event: ChooserEvent): void {
+    if (event.kind === 'DWELL_TICK' && this.store.getSnapshot().speak.status === 'confirming') {
+      this.confirmTicks++;
+      if (this.confirmTicks >= 3) {
+        this.cancelConfirmation();
+        return;
+      }
+    }
+    this.dispatch(event);
+  }
+
+  private cancelConfirmation(): void {
+    this.confirmTicks = 0;
+    const state = this.store.getSnapshot();
+    const pending = this.pendingPrediction;
+    this.pendingPrediction = null;
+    this.updateState((s) => ({ ...s, speak: { status: 'idle', banner: null } }));
+    if (pending) {
+      this.applyPrepared(pending.candidates);
+    } else if (state.chooser.phase === 'confirming') {
+      this.dispatch({ kind: 'CANDIDATES', candidates: Array.from(state.candidates.values()) });
+    }
+  }
+
+  /**
+   * Never dispatches CANDIDATES during the undo window or a speak confirmation (P-SEA-8):
+   * the result waits as pending and is applied when that window ends.
+   */
+  private deliverPrediction(requestId: number, prepared: Candidate[]): void {
+    const state = this.store.getSnapshot();
+    if (state.chooser.phase === 'undo_window' || state.speak.status === 'confirming') {
+      this.pendingPrediction = { requestId, candidates: prepared };
+      return;
+    }
+    this.pendingPrediction = null;
+    this.applyPrepared(prepared);
+  }
+
+  /** Puts a prepared distribution on the board and rescans it. */
+  private applyPrepared(prepared: Candidate[]): void {
+    this.updateState((s) => ({ ...s, candidates: new Map(prepared.map((c) => [c.id, c])) }));
+    this.dispatch({ kind: 'CANDIDATES', candidates: prepared });
+  }
+
+  private requestPrediction(): void {
+    const state = this.store.getSnapshot();
+    const prefix = currentPrefix(state.compose.text);
+    const requestId = this.nextRequestId++;
+
+    this.deps.predictor
+      .predict({
+        prefix,
+        sentenceSoFar: state.compose.text,
+        partnerUtterance: '',
+        hourOfDay: new Date().getHours(),
+        privacy: state.settings.privacyMode,
+      })
+      .then((raw) => {
+        if (requestId < this.nextRequestId - 1) {
+          return;
+        }
+        this.deliverPrediction(requestId, prepareCandidates(raw, state.settings.quickPhrases));
+      })
+      .catch((err: unknown) => {
+        console.error('Prediction failed:', err);
+        this.deliverPrediction(requestId, prepareCandidates([], state.settings.quickPhrases));
+      });
+  }
+
+  selectSlot(id: string): void {
+    const state = this.store.getSnapshot();
+    const candidate = state.candidates.get(id);
+    if (!candidate) return;
+    if (id !== 'control:SPEAK' && state.speak.status === 'confirming') {
+      // Choosing anything else abandons the pending speak confirmation.
+      this.cancelConfirmation();
+    }
+
+    if (id === 'control:SPEAK' && state.speak.status !== 'confirming') {
+      this.confirmTicks = 0;
+      this.updateState((s) => ({ ...s, speak: { status: 'confirming', banner: null } }));
+    } else {
+      this.handleChosen(candidate);
+    }
+  }
+
+  setSettings(patch: Partial<Settings>): void {
+    const state = this.store.getSnapshot();
+    const newSettings = validateSettings({ ...state.settings, ...patch });
+    this.deps.storage.save(newSettings);
+    this.updateState((s) => ({ ...s, settings: newSettings }));
+  }
+
+  startTour(): void {
+    this.updateState((s) => ({ ...s, tour: { running: true, caption: null } }));
+  }
+
+  endTour(): void {
+    this.updateState((s) => ({ ...s, tour: { running: false, caption: null } }));
+  }
+
+  private updateState(updater: (s: EngineState) => EngineState): void {
+    const current = this.store.getSnapshot();
+    const next = updater(current);
+    this.store.set(next);
+  }
+}

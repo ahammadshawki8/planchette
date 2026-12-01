@@ -59,6 +59,16 @@ times in a row and Claude finished the task with minimal changes:
   - Claude wrote `.kiro/specs/seance-app/` (requirements, design, tasks) from the plan, the brand
     poster and the core engine APIs. Kiro implements the tasks.
 
+- Tier 1.5b Seance engine review fixes (workflow from here on: Kiro builds each task, Claude fixes
+  what the review finds):
+  - Kiro wrote the Seance tokens, brand mark, header, settings, candidate preparation, compose
+    rules, board geometry, seed corpus, speaker, store and engine, with their tests.
+  - Claude fixed the review failures: calls to the core predictor and signal APIs, two bugs in
+    `prepareCandidates` (dropped control scores, multi-character labels, the second found by a
+    property test), the speak-confirmation timeout, the switch-key guard, live-region
+    announcements, holding predictions during a confirmation, and typing in tests. Claude also
+    replaced two placeholder property tests (P-SEA-7, P-SEA-8) with real ones.
+
 ## License
 
 MIT - see LICENSE.

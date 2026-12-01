@@ -18,6 +18,7 @@ export default defineConfig({
           root: './apps/seance',
           include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}', 'worker/**/*.test.ts'],
           environment: 'jsdom',
+          setupFiles: ['./tests/setup.ts'],
         },
       },
       {

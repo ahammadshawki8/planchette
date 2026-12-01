@@ -7,7 +7,7 @@ live in `apps/seance/e2e/`.
 
 ---
 
-- [ ] **TASK-SEA-1: Dependencies, tokens, fonts, string table**
+- [x] **TASK-SEA-1: Dependencies, tokens, fonts, string table**
       Add `lucide-react` and `@fontsource/outfit` to dependencies and `@playwright/test` and
       `@axe-core/playwright` to devDependencies of `apps/seance/package.json`. Replace
       `src/index.css` with the tokens and calm overrides copied from design-language.md, base
@@ -18,7 +18,7 @@ live in `apps/seance/e2e/`.
       only), keeping them out of `tsconfig.build.json`.
       Satisfies: REQ-5.2, REQ-5.3, REQ-10.1, REQ-11.4.
 
-- [ ] **TASK-SEA-2: Brand mark, favicon, header**
+- [x] **TASK-SEA-2: Brand mark, favicon, header**
       Create `brand/LogoMark.tsx` and replace `public/favicon.svg` with the mark defined in
       design.md. Update `index.html` (title "Planchette", theme-color `#08060a`). Create
       `brand/Header.tsx` with the mark, wordmark, two-line tagline (collapses after the first
@@ -26,31 +26,31 @@ live in `apps/seance/e2e/`.
       buttons have accessible names, the tagline hides when `firstSelectionDone` is true.
       Satisfies: REQ-8.1, REQ-8.2, REQ-10.2.
 
-- [ ] **TASK-SEA-3: Engine types, defaults, settings validation**
+- [x] **TASK-SEA-3: Engine types, defaults, settings validation**
       Create `engine/types.ts`, `data/defaults.ts` (default settings and the six quick phrases),
       and `engine/settings.ts` with `validateSettings`, `loadSettings`, `saveSettings` over a
       `SettingsStorage` wrapper that detects an unavailable localStorage. Unit tests plus the
       P-SEA-9 property test.
       Satisfies: REQ-4.1, REQ-6.1, REQ-6.3, REQ-6.5.
 
-- [ ] **TASK-SEA-4: prepareCandidates**
+- [x] **TASK-SEA-4: prepareCandidates**
       Create `engine/candidates.ts` exactly as specified in design.md. Unit tests (NEWLINE dropped,
       SPACE merged, top 5 words and top 3 phrases kept, floors applied, NaN handled) and property
       tests P-SEA-1 and P-SEA-2.
       Satisfies: REQ-1.3, REQ-4.2, REQ-9.4.
 
-- [ ] **TASK-SEA-5: Compose rules**
+- [x] **TASK-SEA-5: Compose rules**
       Create `engine/compose.ts` with `applyCandidate`, `undoCompose`, `currentPrefix` and the
       display capitalization helper. Unit tests for every row of the compose table and property
       test P-SEA-6.
       Satisfies: REQ-1.6, REQ-9.3.
 
-- [ ] **TASK-SEA-6: Board layout geometry**
+- [x] **TASK-SEA-6: Board layout geometry**
       Create `board/layout.ts` with `arcPosition`, `slotFor`, `targetSlot` and the constants from
       design.md. Unit tests and property tests P-SEA-3, P-SEA-4 and P-SEA-5.
       Satisfies: REQ-1.1, REQ-1.3, REQ-1.4.
 
-- [ ] **TASK-SEA-7: Seed corpus and local predictor factory**
+- [x] **TASK-SEA-7: Seed corpus and local predictor factory**
       Create `data/seedCorpus.ts`: about 300 short original English lines in the voice of a person
       communicating needs, feelings, answers and small talk (no copyrighted text, no medical
       claims). Create `engine/predictor.ts` exporting `createLocalPredictor(cache)` that trains
@@ -59,19 +59,19 @@ live in `apps/seance/e2e/`.
       a normalized distribution.
       Satisfies: REQ-6.4, REQ-11.3.
 
-- [ ] **TASK-SEA-8: Speaker**
+- [x] **TASK-SEA-8: Speaker**
       Create `engine/Speaker.ts` with the `Speaker` interface, `WebSpeaker` and `FakeSpeaker`, as
       specified. Unit tests with a stubbed `speechSynthesis` (voices filtered to English,
       `voiceschanged` refresh, cancel before speak, error resolves, unavailable API).
       Satisfies: REQ-3.4, REQ-3.6.
 
-- [ ] **TASK-SEA-9: EngineStore and useEngine**
+- [x] **TASK-SEA-9: EngineStore and useEngine**
       Create `engine/store.ts` with `EngineStore` and `useEngine(selector)` over
       `useSyncExternalStore`. Test: a component using one slice does not re-render when another
       slice changes.
       Satisfies: REQ-11.1.
 
-- [ ] **TASK-SEA-10: SeanceEngine**
+- [x] **TASK-SEA-10: SeanceEngine**
       Create `engine/SeanceEngine.ts` implementing the event handling in design.md: intents,
       ticks, the pending-prediction rule, the speak confirmation with its 3-tick timeout, UNDO
       across chooser and composition, `selectSlot`, the switch-key guard, live-region

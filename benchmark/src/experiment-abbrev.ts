@@ -88,25 +88,32 @@ async function expand(abbrev: string): Promise<string[]> {
   const key = process.env['GROQ_API_KEY'];
   if (key === undefined || key === '') return [];
   for (let attempt = 0; attempt < 5; attempt++) {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'openai/gpt-oss-20b',
-        temperature: 0,
-        reasoning_effort: 'low',
-        max_tokens: 800,
-        response_format: { type: 'json_object' },
-        messages: [
-          {
-            role: 'system',
-            content:
-              'A person who cannot speak typed only the first letter of each word of a short everyday message. Give the 5 most likely full messages, most likely first, each with exactly one word per letter in order. Return JSON {"expansions": ["..."]}.',
-          },
-          { role: 'user', content: `Letters: ${abbrev.split('').join(' ')}` },
-        ],
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-20b',
+          temperature: 0,
+          reasoning_effort: 'low',
+          max_tokens: 800,
+          response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content:
+                'A person who cannot speak typed only the first letter of each word of a short everyday message. Give the 5 most likely full messages, most likely first, each with exactly one word per letter in order. Return JSON {"expansions": ["..."]}.',
+            },
+            { role: 'user', content: `Letters: ${abbrev.split('').join(' ')}` },
+          ],
+        }),
+      });
+    } catch {
+      // A dropped connection: wait and retry.
+      await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+      continue;
+    }
     if (res.status === 429) {
       await new Promise((r) => setTimeout(r, 4000 * (attempt + 1)));
       continue;
@@ -121,6 +128,7 @@ async function expand(abbrev: string): Promise<string[]> {
         ? parsed.expansions.filter((e): e is string => typeof e === 'string').slice(0, 5)
         : [];
       cache[abbrev] = list;
+      writeFileSync(CACHE, JSON.stringify(cache, null, 1), 'utf-8');
       return list;
     } catch {
       return [];

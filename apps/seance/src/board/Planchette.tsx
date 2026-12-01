@@ -33,7 +33,14 @@ export function Planchette({
       return;
     }
 
-    const slot = targetSlot(highlightedGroup, slotMap);
+    // A distribution in transit (for example while switching boards) may not be on screen yet:
+    // keep the planchette where it is instead of failing.
+    let slot: SlotId;
+    try {
+      slot = targetSlot(highlightedGroup, slotMap);
+    } catch {
+      return;
+    }
     const position = registry.getPosition(slot);
 
     if (position) {

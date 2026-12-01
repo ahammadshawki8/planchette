@@ -44,6 +44,19 @@ export function isSwitchIgnoredTarget(el: Element | null): boolean {
   return el.closest('[data-switch-ignore]') !== null;
 }
 
+/** A custom board's slots as a normalized candidate distribution. */
+function boardCandidates(id: string): Candidate[] {
+  const board = getBoard(id);
+  const raw = board.slots.map((slot) => ({
+    id: slot.candidateId,
+    label: slot.label,
+    kind: slot.kind,
+    score: board.defaultScores?.[slot.candidateId] ?? 1,
+  }));
+  const sum = raw.reduce((acc, c) => acc + c.score, 0);
+  return raw.map((c) => ({ ...c, score: c.score / sum }));
+}
+
 function activeElementBlocksSwitch(): boolean {
   return typeof document !== 'undefined' && isSwitchIgnoredTarget(document.activeElement);
 }
@@ -296,21 +309,21 @@ export class SeanceEngine {
           boardSelections: [],
           partnerUtterance: '',
         }));
-        if (!isCustomBoard) {
-          this.requestPrediction();
-        }
+        this.requestPrediction();
       }
     } else if (candidate.id === 'control:BACKSPACE' && isCustomBoard) {
       const newSelections = [...state.boardSelections];
       newSelections.pop();
       this.updateState((s) => ({ ...s, boardSelections: newSelections }));
       this.announceCandidate(candidate);
+      this.requestPrediction();
     } else if (isCustomBoard) {
       this.updateState((s) => ({
         ...s,
         boardSelections: [...s.boardSelections, candidate.id],
       }));
       this.announceCandidate(candidate);
+      this.requestPrediction();
     } else {
       const newCompose = applyCandidate(state.compose, candidate);
       this.updateState((s) => ({ ...s, compose: newCompose }));
@@ -380,6 +393,9 @@ export class SeanceEngine {
    */
   private deliverPrediction(requestId: number, prepared: Candidate[]): void {
     const state = this.store.getSnapshot();
+    // A letter prediction that lands after the user switched to a custom board is dropped.
+    const forCustom = prepared.every((c) => !c.id.startsWith('char:'));
+    if ((state.activeBoard !== 'spirit') !== forCustom) return;
     if (state.chooser.phase === 'undo_window' || state.speak.status === 'confirming') {
       this.pendingPrediction = { requestId, candidates: prepared };
       return;
@@ -396,6 +412,11 @@ export class SeanceEngine {
 
   private requestPrediction(): void {
     const state = this.store.getSnapshot();
+    if (state.activeBoard !== 'spirit') {
+      // Custom boards have fixed slots: rescan them instead of predicting letters.
+      this.deliverPrediction(this.nextRequestId++, boardCandidates(state.activeBoard));
+      return;
+    }
     const prefix = currentPrefix(state.compose.text);
     const requestId = this.nextRequestId++;
 
@@ -476,16 +497,9 @@ export class SeanceEngine {
       compose: { text: '', undo: [] },
     }));
 
+    this.pendingPrediction = null;
     if (board.id !== 'spirit') {
-      const candidates = board.slots.map((slot) => ({
-        id: slot.candidateId,
-        label: slot.label,
-        kind: slot.kind,
-        score: board.defaultScores?.[slot.candidateId] ?? 1.0,
-      }));
-      const sum = candidates.reduce((acc, c) => acc + c.score, 0);
-      const normalized = candidates.map((c) => ({ ...c, score: c.score / sum }));
-      this.applyPrepared(normalized);
+      this.applyPrepared(boardCandidates(board.id));
     } else {
       this.requestPrediction();
     }

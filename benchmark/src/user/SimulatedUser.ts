@@ -6,7 +6,8 @@ import {
   type Predictor,
 } from '@planchette/core';
 import { prepareCandidates } from '../../../apps/seance/src/engine/candidates.js';
-import { applyCandidate } from '../../../apps/seance/src/engine/compose.js';
+import { applyCandidate, undoCompose } from '../../../apps/seance/src/engine/compose.js';
+import { seedRandom } from '../util/prng.js';
 import type { ComposeState } from '../../../apps/seance/src/engine/types.js';
 
 export interface SimulationResult {
@@ -22,10 +23,23 @@ export interface SimulationResult {
   chars: number;
   /** Candidates the user selected that were words or phrases. */
   wordOrPhraseSelections: number;
+  /** UNDO long holds the user needed to recover from noise. */
+  undos: number;
   completed: boolean;
 }
 
 export const HOLD_MS = 400;
+/** A long hold (UNDO) lasts past the SignalProcessor's 1000 ms long-hold threshold. */
+export const UNDO_HOLD_MS = 1100;
+
+/** Switch noise (B4): accidental and missed activations, reproducible with a seed. */
+export interface NoiseModel {
+  /** Chance per scan step that the switch fires by accident. */
+  falseRate: number;
+  /** Chance that an intended press does not register. */
+  missRate: number;
+  seed: number;
+}
 const MAX_TICKS = 20_000;
 
 const EMPTY_STATE: ChooserState = {
@@ -142,6 +156,7 @@ export class SimulatedUser {
     rawTarget: string,
     partnerUtterance = '',
     acceptIntent = false,
+    noise: NoiseModel | null = null,
   ): Promise<SimulationResult> {
     const target = normalizeText(rawTarget).trim();
     let compose: ComposeState = { text: '', undo: [] };
@@ -169,6 +184,9 @@ export class SimulatedUser {
     let byId = new Map(prepared.map((c) => [c.id, c]));
     let state = transition(EMPTY_STATE, { kind: 'RESET', candidates: prepared }, this.config).state;
 
+    const rng = seedRandom(noise?.seed ?? 1);
+    let undos = 0;
+
     while (scanSteps < MAX_TICKS) {
       const targetId = nextTargetId(compose.text, target, byId, acceptIntent);
       if (targetId === null) break;
@@ -187,12 +205,45 @@ export class SimulatedUser {
       if (!inGroup) {
         scanSteps++;
         timeMs += state.dwellMs;
+        if (noise !== null && rng() < noise.falseRate) {
+          // An accidental activation selects the wrong group; the user undoes it with a long hold.
+          const wrong = transition(
+            state,
+            { kind: 'SELECT', confirmedIntentional: false },
+            this.config,
+          );
+          state = wrong.state;
+          activations++;
+          undos++;
+          timeMs += UNDO_HOLD_MS;
+          if (wrong.kind === 'CHOSEN') {
+            state = transition(state, { kind: 'UNDO' }, this.config).state;
+            compose = undoCompose(compose);
+            prepared = await predict();
+            byId = new Map(prepared.map((c) => [c.id, c]));
+            state = transition(
+              state,
+              { kind: 'CANDIDATES', candidates: prepared },
+              this.config,
+            ).state;
+          } else {
+            state = transition(state, { kind: 'UNDO' }, this.config).state;
+          }
+          continue;
+        }
         state = transition(state, { kind: 'DWELL_TICK' }, this.config).state;
         continue;
       }
 
       activations++;
       timeMs += HOLD_MS;
+      if (noise !== null && rng() < noise.missRate) {
+        // The press did not register: the highlight moves on and the user waits for it again.
+        scanSteps++;
+        timeMs += state.dwellMs;
+        state = transition(state, { kind: 'DWELL_TICK' }, this.config).state;
+        continue;
+      }
       const out = transition(state, { kind: 'SELECT', confirmedIntentional: true }, this.config);
       state = out.state;
       if (out.kind === 'CHOSEN') {
@@ -215,6 +266,7 @@ export class SimulatedUser {
       timeMs,
       chars: target.length,
       wordOrPhraseSelections,
+      undos,
       completed: done,
     };
   }

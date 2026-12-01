@@ -14,11 +14,11 @@ import { trainingCorpus } from '../../../apps/seance/src/data/trainingCorpus.js'
 import { typeAlphabetical } from '../baselines/AlphabeticalBaseline.js';
 import { typeFrequency } from '../baselines/FrequencyBaseline.js';
 import { calculateMetrics, type Metrics, type RunCounts } from '../metrics/calculate.js';
-import { SimulatedUser } from '../user/SimulatedUser.js';
+import { SimulatedUser, type NoiseModel } from '../user/SimulatedUser.js';
 
 export interface AblationResult {
   /** Which test set the row belongs to. */
-  set: 'main' | 'partner';
+  set: 'main' | 'partner' | 'noise';
   metrics: Metrics;
 }
 
@@ -57,11 +57,13 @@ async function simulate(
   targets: readonly string[],
   partners: readonly string[] = [],
   acceptIntent = false,
+  noise: NoiseModel | null = null,
 ): Promise<RunCounts[]> {
   const user = new SimulatedUser(predictor, SEANCE_CONFIG);
   const runs: RunCounts[] = [];
   for (const [i, target] of targets.entries()) {
-    runs.push(await user.typeTarget(target, partners[i] ?? '', acceptIntent));
+    const sentenceNoise = noise === null ? null : { ...noise, seed: noise.seed + i };
+    runs.push(await user.typeTarget(target, partners[i] ?? '', acceptIntent, sentenceNoise));
   }
   return runs;
 }
@@ -142,6 +144,20 @@ export async function runAblations(
     baselineRuns(answers, typeAlphabetical),
     null,
   ).activationsPerChar;
+
+  // B4: switch noise. Accidental presses per scan step and missed presses, recovered with UNDO.
+  for (const rate of [0.02, 0.05, 0.1]) {
+    log(`noise ${String(rate * 100)}%`);
+    const noise: NoiseModel = { falseRate: rate, missRate: rate, seed: 7 };
+    rows.push({
+      set: 'noise',
+      metrics: calculateMetrics(
+        `Planchette with ${String(rate * 100)}% false and missed presses`,
+        await simulate(makePredictor({ words: true, phrases: null }), mainSet, [], false, noise),
+        base,
+      ),
+    });
+  }
 
   log('partner set: AI phrases without the question');
   rows.push({

@@ -10,13 +10,22 @@ import {
 import type { Predictor, PersonalCacheData, PhraseProvider } from '@planchette/core';
 import { trainingCorpus } from '../data/trainingCorpus.js';
 
+/**
+ * The local predictor. Pass the engine's PersonalCache instance so lines recorded during a session
+ * boost predictions immediately (saved data alone would only take effect after a reload).
+ */
 export function createLocalPredictor(
-  cacheData: PersonalCacheData | null,
+  cache: PersonalCache | PersonalCacheData | null,
   phraseProvider?: PhraseProvider,
 ): Predictor {
   const ngramModel = new NgramModel();
   const wordModel = new WordModel();
-  const personalCache = cacheData ? PersonalCache.deserialize(cacheData) : new PersonalCache();
+  const personalCache =
+    cache instanceof PersonalCache
+      ? cache
+      : cache !== null
+        ? PersonalCache.deserialize(cache)
+        : new PersonalCache();
   const provider = phraseProvider ?? new NullPhraseProvider();
 
   // Seed corpus plus the generated AAC corpus (+18% words per minute in the benchmark).

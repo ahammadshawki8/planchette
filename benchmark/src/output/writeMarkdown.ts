@@ -31,6 +31,7 @@ export function writeMarkdown(
       : `${String(info.mainSentences)} sentences from the original fallback test set (COMM2 not present)`;
   const main = results.filter((r) => r.set === 'main').map((r) => r.metrics);
   const partner = results.filter((r) => r.set === 'partner').map((r) => r.metrics);
+  const noisy = results.filter((r) => r.set === 'noise').map((r) => r.metrics);
 
   const md = `# Planchette benchmark results
 
@@ -47,6 +48,14 @@ Test set: ${source}.
 
 ${table(main, 'Fewer activations than row-column')}
 
+## With switch noise
+
+The same Planchette setup (letters and word cards) when the switch also fires by accident and
+misses presses at the given rate per scan step and per press. The user recovers every accidental
+selection with UNDO (a 1.1 s long hold), so every message still comes out exactly right.
+
+${table(noisy, 'Fewer activations than row-column')}
+
 ## Answering a partner's question
 
 ${String(info.partnerPairs)} partner questions with an expected short answer (original set). The
@@ -58,7 +67,7 @@ ${table(partner, 'Fewer activations than row-column')}
 
 AI phrases come from \`${info.phraseModel}\` on Groq with the Seance Worker's prompt, requested at
 word boundaries only, and every answer is cached in \`benchmark/results/llm-cache.json\` so the run is
-reproducible. Not modelled yet: false or missed activations (noise and recovery cost).
+reproducible.
 `;
   writeFileSync(path, md, 'utf8');
 }

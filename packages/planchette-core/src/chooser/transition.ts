@@ -50,6 +50,28 @@ function pushSnapshot(history: ChooserSnapshot[], snap: ChooserSnapshot): Choose
   return [...history, snap].slice(-10);
 }
 
+/** Drops the trailing descent snapshots of the selection in progress. */
+function withoutDescents(history: ChooserSnapshot[]): ChooserSnapshot[] {
+  let end = history.length;
+  while (end > 0 && history[end - 1]?.descent === true) end--;
+  return history.slice(0, end);
+}
+
+/**
+ * The snapshot that undoing a choice returns to: the top level of the distribution the choice was
+ * made from (the first descent of this selection), or the current groups if there was no descent.
+ */
+function choiceSnapshot(state: ChooserState): ChooserSnapshot {
+  let i = state.history.length;
+  while (i > 0 && state.history[i - 1]?.descent === true) i--;
+  const top = state.history[i];
+  return {
+    groups: top?.descent === true ? top.groups : state.groups,
+    dwellMs: state.dwellMs,
+    chosen: state.chosen,
+  };
+}
+
 /**
  * Handles a SELECT event when the highlighted group has exactly one candidate.
  * Returns a CHOSEN output (or transitions to confirming for SPEAK).
@@ -74,12 +96,7 @@ function selectSingleCandidate(
     };
   }
 
-  const snapshot: ChooserSnapshot = {
-    groups: state.groups,
-    dwellMs: state.dwellMs,
-    chosen: state.chosen,
-  };
-  const newHistory = pushSnapshot(state.history, snapshot);
+  const newHistory = pushSnapshot(withoutDescents(state.history), choiceSnapshot(state));
   const newDwell = applyDecay(state.dwellMs, event.confirmedIntentional, config);
 
   return {
@@ -126,6 +143,12 @@ function handleSelect(
     state: {
       ...state,
       phase: 'descending',
+      history: pushSnapshot(state.history, {
+        groups: state.groups,
+        dwellMs: state.dwellMs,
+        chosen: state.chosen,
+        descent: true,
+      }),
       groups: subGroups,
       highlightedGroupIndex: 0,
       missedCycles: 0,
@@ -196,12 +219,7 @@ export function transition(
         if (candidate === undefined) {
           return { kind: 'STATE_CHANGED', state };
         }
-        const snapshot: ChooserSnapshot = {
-          groups: state.groups,
-          dwellMs: state.dwellMs,
-          chosen: state.chosen,
-        };
-        const newHistory = pushSnapshot(state.history, snapshot);
+        const newHistory = pushSnapshot(withoutDescents(state.history), choiceSnapshot(state));
         const newDwell = applyDecay(state.dwellMs, event.confirmedIntentional, config);
         return {
           kind: 'CHOSEN',
@@ -242,15 +260,20 @@ export function transition(
       if (snap === undefined) {
         return { kind: 'STATE_CHANGED', state };
       }
+      const rest = state.history.slice(0, -1);
       return {
         kind: 'STATE_CHANGED',
         state: {
-          phase: 'scanning',
+          // Undoing a descent steps back up one level; undoing a choice returns to scanning.
+          phase:
+            snap.descent === true && rest[rest.length - 1]?.descent === true
+              ? 'descending'
+              : 'scanning',
           groups: snap.groups,
           highlightedGroupIndex: 0,
           dwellMs: snap.dwellMs,
           missedCycles: 0,
-          history: state.history.slice(0, -1),
+          history: rest,
           chosen: snap.chosen,
         },
       };
@@ -267,14 +290,15 @@ export function transition(
       const newGroups = partition(withFloors, config.k);
 
       // If there was a chosen candidate when CANDIDATES arrives, snapshot it.
-      let newHistory = state.history;
+      // A new distribution ends any selection in progress: its descents are stale.
+      let newHistory = withoutDescents(state.history);
       if (state.chosen !== null) {
         const snap: ChooserSnapshot = {
           groups: state.groups,
           dwellMs: state.dwellMs,
           chosen: state.chosen,
         };
-        newHistory = pushSnapshot(state.history, snap);
+        newHistory = pushSnapshot(newHistory, snap);
       }
 
       return {

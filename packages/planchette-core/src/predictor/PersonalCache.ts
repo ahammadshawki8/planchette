@@ -22,6 +22,18 @@ export class PersonalCache {
     this.halfLifeMs = halfLifeMs;
   }
 
+  /** Forgets everything (the user deleted their personal data). */
+  clear(): void {
+    this.entries = [];
+  }
+
+  /** Replaces the contents in place with imported data (callers keep their reference). */
+  restore(data: PersonalCacheData): void {
+    const loaded = PersonalCache.deserialize(data);
+    this.entries = loaded.entries;
+    this.halfLifeMs = loaded.halfLifeMs;
+  }
+
   /**
    * Records a chosen candidate. Evicts the oldest entry when the buffer reaches
    * MAX_ENTRIES.

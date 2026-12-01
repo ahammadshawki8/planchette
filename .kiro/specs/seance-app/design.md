@@ -468,3 +468,53 @@ The scenarios use a short dwell (set through settings before the test) so the su
 - Board render on a highlight change: only the slots whose focus flag changed re-render (each slot
   subscribes to its own `data-focus` via a selector).
 - Initial JS bundle: under 250 KB gzip, excluding MediaPipe, which loads only for blink input.
+
+---
+
+## Personal adaptation (C8, S9)
+
+The core `PersonalCache` records every chosen candidate with a timestamp. Each entry is
+`{ candidateId, label, kind, selectedAtMs }`. The cache boosts candidates by recency: a just-chosen
+item gets a 2x multiplier; the boost decays toward 1 as the item ages (exponential decay with a
+24-hour half-life). The multiplier is always >= 1, so scores are never reduced below the predictor's
+base value (REQ-5.5 from core).
+
+```ts
+// engine/personalData.ts
+export interface DataExport {
+  version: 1;
+  settings: Settings;
+  quickPhrases: string[];
+  history: SpokenLine[];
+  personal: PersonalCacheData;
+}
+
+export function buildExport(state: EngineState, cache: PersonalCache): DataExport;
+export function parseImport(
+  text: string,
+): { ok: true; data: DataExport } | { ok: false; error: string };
+```
+
+**After every spoken line,** the engine calls `predictor.recordSelection(c)` for each word candidate
+(splitting the spoken text by space) and once for the whole line as a phrase candidate, then saves
+the cache to `localStorage.planchette:v1:personal` using `PersonalCache.serialize()`. Corrupt stored
+data is logged and ignored; the engine continues with an empty cache.
+
+The tour never saves: `!state.tour.running` guards the localStorage write (REQ-13.4).
+
+**Export** builds a JSON object from the engine state and the predictor's serialized cache.
+**Import** parses and validates: `version: 1`, all required keys present, settings valid
+(`validateSettings`), quick phrases 0..8 items x 60 chars max, history is an array of
+`{ text, atMs }`, and `personal` is a PersonalCacheData object (the core format). Max 1 MB. Invalid
+imports show an error; valid ones are applied immediately.
+
+**Delete my data** shows "Press again to confirm", then on a second button press clears every
+`planchette:v1:*` key with `localStorage.removeItem`.
+
+**Property test:** `parseImport(JSON.stringify(buildExport(x, cache))) === x` for any valid engine
+state; `parseImport` never throws on any string input (bad JSON, missing keys, out-of-range values
+are all caught).
+
+---
+
+## E2E scenarios (Playwright, Chromium)

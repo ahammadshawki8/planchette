@@ -1,4 +1,4 @@
-import { useEffect, type JSX, type ChangeEvent } from 'react';
+import { useEffect, useState, useRef, type JSX, type ChangeEvent } from 'react';
 import { useSeance } from '../engine/context.js';
 import { DEFAULT_SETTINGS } from '../data/defaults.js';
 import { t } from '../i18n/t.js';
@@ -10,15 +10,23 @@ interface SettingsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onSettingsChange: (patch: Partial<import('../engine/types.js').Settings>) => void;
+  onExportData: () => void;
+  onImportData: (file: File) => void;
+  onDeleteData: () => void;
 }
 
 export function SettingsDrawer({
   isOpen,
   onClose,
   onSettingsChange,
+  onExportData,
+  onImportData,
+  onDeleteData,
 }: SettingsDrawerProps): JSX.Element | null {
   const settings = useSeance((s) => s.settings);
   const storageAvailable = useSeance((s) => s.storageAvailable);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent): void => {
@@ -70,6 +78,32 @@ export function SettingsDrawer({
 
   const handleRestoreDefaults = (): void => {
     onSettingsChange(DEFAULT_SETTINGS);
+  };
+
+  const handleExportClick = (): void => {
+    onExportData();
+  };
+
+  const handleImportClick = (): void => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    const file = e.target.files?.[0];
+    if (file) {
+      onImportData(file);
+      // Reset so the same file can be re-imported
+      e.target.value = '';
+    }
+  };
+
+  const handleDeleteClick = (): void => {
+    if (deleteConfirm) {
+      onDeleteData();
+      setDeleteConfirm(false);
+    } else {
+      setDeleteConfirm(true);
+    }
   };
 
   const voices = getEnglishVoices();
@@ -202,6 +236,32 @@ export function SettingsDrawer({
               phrases={settings.quickPhrases}
               onChange={handleQuickPhrasesChange}
             />
+          </div>
+
+          <div className={styles.dataSection}>
+            <div className={styles.label}>Data Portability</div>
+            <div className={styles.dataButtons}>
+              <button type="button" className={styles.dataButton} onClick={handleExportClick}>
+                Export my data
+              </button>
+              <button type="button" className={styles.dataButton} onClick={handleImportClick}>
+                Import data
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleFileChange}
+                style={{ display: 'none' }}
+              />
+              <button
+                type="button"
+                className={`${styles.dataButton} ${deleteConfirm ? styles.dangerConfirm : styles.danger}`}
+                onClick={handleDeleteClick}
+              >
+                {deleteConfirm ? 'Press again to confirm' : 'Delete my data'}
+              </button>
+            </div>
           </div>
 
           <button type="button" className={styles.restoreButton} onClick={handleRestoreDefaults}>

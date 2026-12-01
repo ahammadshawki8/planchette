@@ -2,6 +2,7 @@ import {
   transition,
   TimerDriver,
   SignalProcessor,
+  PersonalCache,
   type Candidate,
   type ChooserState,
   type ChooserConfig,
@@ -19,6 +20,7 @@ import type { Speaker } from './Speaker.js';
 import { validateSettings, type SettingsStorage } from './settings.js';
 import { DEFAULT_SETTINGS } from '../data/defaults.js';
 import { getBoard } from '../boards/index.js';
+import { buildExport, type DataExport } from './personalData.js';
 import type { ComposeState, EngineState, Settings, InputType } from './types.js';
 import { createTourDriver } from './tourScript.js';
 
@@ -34,6 +36,10 @@ export interface EngineDeps {
   prefersReducedMotion?: () => boolean;
   /** Optional; defaults to checking document.activeElement (REQ-2.8). */
   isSwitchBlocked?: () => boolean;
+  /** Optional hook for saving the personal cache after a spoken line (createEngine provides this). */
+  savePersonalCache?: () => void;
+  /** The predictor's personal cache: spoken lines are recorded into it (C8). */
+  personalCache?: PersonalCache;
 }
 
 /** True when focus is in a text field or a `[data-switch-ignore]` region (REQ-2.8). */
@@ -227,6 +233,10 @@ export class SeanceEngine {
       const state = this.store.getSnapshot();
       if (state.speak.status === 'confirming') {
         this.cancelConfirmation();
+      } else if (state.chooser.phase === 'descending') {
+        // Backing out of a group (for example after an accidental press) steps up one level and
+        // leaves the text alone.
+        this.dispatch({ kind: 'UNDO' });
       } else {
         this.dispatch({ kind: 'UNDO' });
         this.updateState((s) => ({ ...s, compose: undoCompose(s.compose) }));
@@ -310,6 +320,30 @@ export class SeanceEngine {
           boardSelections: [],
           partnerUtterance: '',
         }));
+
+        // Record the spoken line into the personal cache (C8)
+        if (!state.tour.running) {
+          const cache = this.deps.personalCache;
+          if (cache) {
+            const words = displayText.split(/\s+/).filter((w) => w.length > 0);
+            words.forEach((word) => {
+              cache.record({
+                id: `word:${word.toLowerCase()}`,
+                label: word,
+                kind: 'word',
+                score: 1,
+              });
+            });
+            cache.record({
+              id: `phrase:${displayText}`,
+              label: displayText,
+              kind: 'phrase',
+              score: 1,
+            });
+            this.deps.savePersonalCache?.();
+          }
+        }
+
         this.requestPrediction();
       }
     } else if (candidate.id === 'control:BACKSPACE' && isCustomBoard) {
@@ -480,6 +514,28 @@ export class SeanceEngine {
     if (this.started && inputChanged) {
       this.startAdapter(newSettings.inputType);
     }
+  }
+
+  /** The user's data for "Export my data" (S9). */
+  exportPersonalData(): DataExport {
+    const cache = this.deps.personalCache ?? new PersonalCache();
+    return buildExport(this.store.getSnapshot(), cache.serialize());
+  }
+
+  /** Restores an import (already validated by parseImport): settings, history and adaptation. */
+  importPersonalData(data: DataExport): void {
+    this.setSettings({ ...data.settings, quickPhrases: data.quickPhrases });
+    this.updateState((s) => ({ ...s, history: data.history.slice(0, 20) }));
+    this.deps.personalCache?.restore(data.personal);
+    this.deps.savePersonalCache?.();
+  }
+
+  /** "Delete my data": forget spoken history and personal adaptation, restore default settings. */
+  resetPersonalData(): void {
+    this.deps.personalCache?.clear();
+    this.deps.savePersonalCache?.();
+    this.setSettings(DEFAULT_SETTINGS);
+    this.updateState((s) => ({ ...s, history: [] }));
   }
 
   setPartnerUtterance(text: string): void {

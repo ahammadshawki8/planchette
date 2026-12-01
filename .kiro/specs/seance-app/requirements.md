@@ -232,3 +232,47 @@ second language can be added later without touching components.
 
 **REQ-12.1** THE SYSTEM SHALL build with `npm run check` green and deploy to the existing
 Cloudflare Worker, with `/api/health` and the board both reachable on the live URL.
+
+---
+
+## 13. Personal adaptation (C8)
+
+**REQ-13.1** AFTER every spoken line, THE SYSTEM SHALL record each word and the whole line into
+the predictor's PersonalCache (from core) and persist the cache to localStorage.
+
+**REQ-13.2** WHEN the app starts, THE SYSTEM SHALL load the saved PersonalCache data and pass it
+to the predictor, so frequent words and lines rank higher in future sessions.
+
+**REQ-13.3** WHEN the cache cannot be persisted or loaded (storage unavailable or corrupt data),
+THE SYSTEM SHALL log the error and fall back to an empty cache without blocking the app.
+
+**REQ-13.4** WHILE the tour is running, THE SYSTEM SHALL NOT persist the cache to avoid tour
+selections polluting the user's real data.
+
+---
+
+## 14. Data portability (S9)
+
+**REQ-14.1** THE SYSTEM SHALL provide an "Export my data" action in the settings drawer that
+downloads `planchette-data.json` containing version, settings, quick phrases, spoken history and
+the PersonalCache data.
+
+**REQ-14.2** THE SYSTEM SHALL provide an "Import data" action that accepts a JSON file (max 1 MB)
+in the export format and restores settings, quick phrases, history and the PersonalCache.
+
+**REQ-14.3** WHEN imported data is invalid or corrupt, THE SYSTEM SHALL show a clear error message
+and leave the existing state unchanged.
+
+**REQ-14.4** THE SYSTEM SHALL provide a "Delete my data" action with a two-button confirmation that
+clears all planchette:v1:* localStorage keys.
+
+---
+
+## 15. E2E verification
+
+**REQ-15.1** THE SYSTEM SHALL pass e2e tests covering first run, composing by switch, undo, speak
+confirmation, quick phrases, calm mode, settings persistence, the tour, keyboard navigation, and
+axe-core audits with no serious or critical violations.
+
+**REQ-15.2** THE SYSTEM SHALL include a Playwright e2e suite in `apps/seance/e2e/` running against
+`vite preview` on port 4173, invoked by `npm run e2e`.

@@ -129,6 +129,44 @@ live in `apps/seance/e2e/`.
       the suite. Exclude `e2e/` from the Vitest project.
       Satisfies: REQ-10.2, REQ-10.4, and the scenarios' requirements.
 
+- [ ] **TASK-SEA-19: Personal adaptation (C8)**
+      After every spoken line, record the spoken words and line into the predictor's PersonalCache
+      (record each word candidate and the line as a phrase candidate) so frequent words and lines
+      rank higher next time. Persist the cache with `PersonalCache.serialize()` to localStorage key
+      `planchette:v1:personal` after each spoken line (skip when storage is unavailable or during
+      the tour), and pass the saved data to `createLocalPredictor(cacheData)` at startup
+      (`createEngine.ts`). Corrupt data falls back to an empty cache. Unit tests with fake storage:
+      a line spoken twice ranks its words higher afterwards; corrupt storage is ignored; the tour
+      never writes.
+      Satisfies: REQ-13.1, REQ-13.2, REQ-13.3, REQ-13.4.
+
+- [ ] **TASK-SEA-20: Export, import, delete (S9)**
+      In the Settings drawer, "Export my data" downloads `planchette-data.json` = { version: 1,
+      settings, quickPhrases, history: [{ text, atMs }], personal: <PersonalCacheData> } (history
+      is the spoken history, the same shape Familiar imports). "Import data" reads such a file
+      (validate everything, max 1 MB, clear error message on bad files) and restores settings,
+      quick phrases, history and the personal cache. "Delete my data" clears all planchette:v1:*
+      keys after a confirm step that is a second button press (no window.confirm). Pure functions
+      `buildExport(state, cache)` and `parseImport(text)` in `engine/personalData.ts` with unit
+      tests and a fast-check property: `parseImport(JSON.stringify(buildExport(x))) round-trips for
+      any valid state; parseImport never throws on any string.
+      Satisfies: REQ-14.1, REQ-14.2, REQ-14.3, REQ-14.4.
+
+- [ ] **TASK-SEA-21: Playwright e2e and axe**
+      Create `apps/seance/playwright.config.ts` (Chromium, webServer `npm run build && npx vite
+preview --port 4173 --strictPort` with cwd apps/seance, baseURL http://localhost:4173).
+      `apps/seance/e2e/*.spec.ts`: (1) first run shows setup; Skip setup hides it; (2) click
+      letters H, I then GOODBYE twice: the spoken banner shows "Hi"; (3) the Space key held 400 ms
+      selects the highlighted group (use page.keyboard.down/up with waits) and the board responds;
+      (4) settings drawer opens, Escape closes; (5) ?tour=1 starts the tour and End tour ends it;
+      (6) ?board=voodoo renders the pain map and composes "My chest hurts, 7 out of 10, sharp." by
+      clicks; (7) export data downloads a JSON file. Each spec runs an `@axe-core/playwright` check
+      on the page with no violations of impact serious or critical. Add an `e2e` script to
+      `apps/seance/package.json` (`playwright test`) and a root `e2e` script. Exclude `e2e/` from
+      the Vitest project (vitest.config.ts seance include already lists src and tests only: keep it
+      that way).
+      Satisfies: REQ-15.1, REQ-15.2.
+
 - [ ] **TASK-SEA-18: Deploy and smoke test (reviewer)**
       The reviewer runs `npm run check`, `npm run e2e`, then `npm run deploy -w @planchette/seance`,
       and verifies on https://planchette.planchette-seance.workers.dev that `/api/health` returns

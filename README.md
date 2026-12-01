@@ -139,6 +139,16 @@ times in a row and Claude finished the task with minimal changes:
   messages written by an LLM, in the spirit of Vertanen and Kristensson's crowdsourced AAC corpus)
   and wrote the speed experiments in `benchmark/src/experiments.ts` and `experiment-abbrev.ts`.
 
+- Accidental-press recovery (found by Claude's benchmark noise model): stepping down into a group
+  saved no undo snapshot, so a long-hold UNDO after an accidental press jumped back to the previous
+  letter's choices and also deleted a correct letter. Claude fixed the core chooser (UNDO now steps
+  back up one level) and the Seance engine (only undoing a choice removes text), with property
+  tests. At 2% false and missed presses the simulated speed went from 0.92 to 3.17 wpm.
+- Tier 2b personal data (Kiro: persistent personal adaptation, export, import and delete of
+  personal data, with tests): Claude made the engine and predictor share one personal cache (spoken
+  lines only improved predictions after a reload), replaced type-cast access with engine methods
+  so "Delete my data" and import really reset and restore it, and fixed test generators and fakes.
+
 ## License
 
 MIT - see LICENSE.

@@ -11,9 +11,11 @@ import { SettingsDrawer } from './settings/SettingsDrawer.js';
 import { TourOverlay } from './tour/TourOverlay.js';
 import type { Settings } from './engine/types.js';
 import { createBrowserEngine } from './engine/createEngine.js';
+import { parseImport } from './engine/personalData.js';
 
 export function App(): JSX.Element {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   // Created once per mount; the engine owns its store, predictor, speaker and input adapters.
   const [engine] = useState(createBrowserEngine);
 
@@ -66,6 +68,51 @@ export function App(): JSX.Element {
     engine.setBoard(boardId);
   };
 
+  const handleExportData = (): void => {
+    const data = engine.exportPersonalData();
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'planchette-data.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportData = (file: File): void => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = reader.result as string;
+      const result = parseImport(text);
+      if (result.ok) {
+        engine.importPersonalData(result.data);
+        setImportError(null);
+        setSettingsOpen(false);
+      } else {
+        setImportError(result.error);
+      }
+    };
+    reader.onerror = () => {
+      setImportError('Failed to read file');
+    };
+    reader.readAsText(file);
+  };
+
+  const handleDeleteData = (): void => {
+    // Clear all planchette:v1:* keys
+    const keys = Object.keys(localStorage);
+    keys.forEach((key) => {
+      if (key.startsWith('planchette:v1:')) {
+        localStorage.removeItem(key);
+      }
+    });
+
+    engine.resetPersonalData();
+
+    setSettingsOpen(false);
+  };
+
   return (
     <EngineProvider store={engine.store}>
       <AppContent
@@ -85,6 +132,10 @@ export function App(): JSX.Element {
         onPartnerTranscript={(text) => {
           engine.setPartnerUtterance(text);
         }}
+        onExportData={handleExportData}
+        onImportData={handleImportData}
+        onDeleteData={handleDeleteData}
+        importError={importError}
       />
     </EngineProvider>
   );
@@ -101,6 +152,10 @@ interface AppContentProps {
   onSelectSlot: (id: string) => void;
   onBoardChange: (boardId: string) => void;
   onPartnerTranscript: (text: string) => void;
+  onExportData: () => void;
+  onImportData: (file: File) => void;
+  onDeleteData: () => void;
+  importError: string | null;
 }
 
 function AppContent({
@@ -114,6 +169,10 @@ function AppContent({
   onSelectSlot,
   onBoardChange,
   onPartnerTranscript,
+  onExportData,
+  onImportData,
+  onDeleteData,
+  importError,
 }: AppContentProps): JSX.Element {
   const setupDone = useSeance((s) => s.settings.setupDone);
   const firstSelectionDone = useSeance((s) => s.firstSelectionDone);
@@ -148,7 +207,25 @@ function AppContent({
         isOpen={settingsOpen}
         onClose={onSettingsClose}
         onSettingsChange={onSettingsChange}
+        onExportData={onExportData}
+        onImportData={onImportData}
+        onDeleteData={onDeleteData}
       />
+      {importError && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 20,
+            right: 20,
+            background: 'var(--color-danger)',
+            color: 'white',
+            padding: '1rem',
+            borderRadius: '4px',
+          }}
+        >
+          {importError}
+        </div>
+      )}
       <TourOverlay onEnd={onTourEnd} />
     </>
   );

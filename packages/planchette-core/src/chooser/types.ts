@@ -39,6 +39,8 @@ export interface ChooserSnapshot {
   groups: CandidateGroup[];
   dwellMs: number;
   chosen: Candidate | null;
+  /** True for the level the user stepped down from while descending (UNDO steps back up). */
+  descent?: boolean;
 }
 
 export type ChooserEventKind =

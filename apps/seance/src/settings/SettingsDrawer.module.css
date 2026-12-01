@@ -120,6 +120,54 @@
   color: var(--color-ember);
 }
 
+.dataSection {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.dataButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.dataButton {
+  padding: 0.75rem 1rem;
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  border-radius: 4px;
+  text-align: left;
+}
+
+.dataButton:hover {
+  border-color: var(--color-ember);
+  color: var(--color-ember);
+}
+
+.danger {
+  color: var(--color-danger, #ef4444);
+  border-color: var(--color-danger, #ef4444);
+}
+
+.danger:hover {
+  background: rgb(239 68 68 / 10%);
+}
+
+.dangerConfirm {
+  color: white;
+  background: var(--color-danger, #ef4444);
+  border-color: var(--color-danger, #ef4444);
+}
+
+.dangerConfirm:hover {
+  background: rgb(239 68 68 / 90%);
+}
+
 @media (max-width: 768px) {
   .drawer {
     width: 100%;

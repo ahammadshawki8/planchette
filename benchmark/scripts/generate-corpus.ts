@@ -40,30 +40,44 @@ natural, the way people really talk. Vary length from 2 to 14 words. No emojis, 
 alternatives, no medical diagnosis or advice, no names of real public figures. Return JSON:
 { "messages": ["...", "..."] }`;
 
+// Second style, like COMM2's collection method: for a concrete situation, what the person would
+// say and what they would ask.
+const SITUATIONS_SYSTEM = `You imagine short everyday situations for a person who cannot speak and
+uses an AAC board, then write what they would type: statements and questions mixed, first person,
+plain everyday English, 2 to 14 words each, no emojis, no medical diagnosis or advice, no names of
+real public figures. Return JSON: { "messages": ["...", "..."] }`;
+
 type Cache = Record<string, string[]>;
 
-async function ask(key: string, topic: string, n: number): Promise<string[]> {
+async function ask(key: string, topic: string, n: number, system = SYSTEM): Promise<string[]> {
   const apiKey = process.env['GROQ_API_KEY'];
   if (apiKey === undefined || apiKey === '') throw new Error('GROQ_API_KEY is not set');
   for (let attempt = 0; attempt < 5; attempt++) {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: MODEL,
-        temperature: 1,
-        reasoning_effort: 'low',
-        max_tokens: 3000,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: SYSTEM },
-          {
-            role: 'user',
-            content: `Topic: ${topic}. Write ${String(n)} different messages. Batch ${key}.`,
-          },
-        ],
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: MODEL,
+          temperature: 1,
+          reasoning_effort: 'low',
+          max_tokens: 3000,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: system },
+            {
+              role: 'user',
+              content: `Topic: ${topic}. Write ${String(n)} different messages. Batch ${key}.`,
+            },
+          ],
+        }),
+      });
+    } catch {
+      // A dropped connection: wait and retry.
+      await new Promise((r) => setTimeout(r, 4000 * (attempt + 1)));
+      continue;
+    }
     if (res.status === 429) {
       await new Promise((r) => setTimeout(r, 4000 * (attempt + 1)));
       continue;
@@ -100,6 +114,21 @@ async function main(): Promise<void> {
       const key = `${String(round)}-${String(i)}`;
       if (cache[key] !== undefined) continue;
       cache[key] = await ask(key, topic, 50);
+      writeFileSync(CACHE, JSON.stringify(cache) + '\n', 'utf-8');
+      console.log(`${key} ${String(cache[key].length)} messages`);
+    }
+  }
+  const situationRounds = Number(process.env['SITUATION_ROUNDS'] ?? 0);
+  for (let round = 0; round < situationRounds; round++) {
+    for (const [i, topic] of TOPICS.entries()) {
+      const key = `s${String(round)}-${String(i)}`;
+      if (cache[key] !== undefined) continue;
+      cache[key] = await ask(
+        key,
+        `situations about ${topic}; write 3 to 4 messages for each of 12 different situations`,
+        45,
+        SITUATIONS_SYSTEM,
+      );
       writeFileSync(CACHE, JSON.stringify(cache) + '\n', 'utf-8');
       console.log(`${key} ${String(cache[key].length)} messages`);
     }

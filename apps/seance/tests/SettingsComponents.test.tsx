@@ -81,7 +81,14 @@ describe('SettingsDrawer', () => {
 
     render(
       <EngineProvider store={engine.store}>
-        <SettingsDrawer isOpen={true} onClose={onClose} onSettingsChange={onSettingsChange} />
+        <SettingsDrawer
+          isOpen={true}
+          onClose={onClose}
+          onSettingsChange={onSettingsChange}
+          onExportData={vi.fn()}
+          onImportData={vi.fn()}
+          onDeleteData={vi.fn()}
+        />
       </EngineProvider>,
     );
 
@@ -105,7 +112,14 @@ describe('SettingsDrawer', () => {
 
     render(
       <EngineProvider store={engine.store}>
-        <SettingsDrawer isOpen={true} onClose={onClose} onSettingsChange={onSettingsChange} />
+        <SettingsDrawer
+          isOpen={true}
+          onClose={onClose}
+          onSettingsChange={onSettingsChange}
+          onExportData={vi.fn()}
+          onImportData={vi.fn()}
+          onDeleteData={vi.fn()}
+        />
       </EngineProvider>,
     );
 
@@ -133,7 +147,14 @@ describe('SettingsDrawer', () => {
 
     render(
       <EngineProvider store={engine.store}>
-        <SettingsDrawer isOpen={true} onClose={onClose} onSettingsChange={onSettingsChange} />
+        <SettingsDrawer
+          isOpen={true}
+          onClose={onClose}
+          onSettingsChange={onSettingsChange}
+          onExportData={vi.fn()}
+          onImportData={vi.fn()}
+          onDeleteData={vi.fn()}
+        />
       </EngineProvider>,
     );
 
@@ -154,7 +175,14 @@ describe('SettingsDrawer', () => {
 
     render(
       <EngineProvider store={engine.store}>
-        <SettingsDrawer isOpen={true} onClose={onClose} onSettingsChange={onSettingsChange} />
+        <SettingsDrawer
+          isOpen={true}
+          onClose={onClose}
+          onSettingsChange={onSettingsChange}
+          onExportData={vi.fn()}
+          onImportData={vi.fn()}
+          onDeleteData={vi.fn()}
+        />
       </EngineProvider>,
     );
 

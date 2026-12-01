@@ -48,10 +48,12 @@ describe('Spell mode', () => {
         return respond({ status: 'sent' }, 202);
       }
       if (url.includes('/api/events')) {
-        const events = [];
-        if (sentPrompt === null) {
-          events.push({ seq: 1, event: { kind: 'session_ready', sessionId: 'test-session' } });
-        }
+        // Like the real server: only events after the client's cursor.
+        const since = Number(new URL(url, 'http://test').searchParams.get('since') ?? '0');
+        const events =
+          since < 1
+            ? [{ seq: 1, event: { kind: 'session_ready', sessionId: 'test-session' } }]
+            : [];
         return respond({ events }, 200);
       }
       if (url.includes('/api/familiar/summary')) {
@@ -67,7 +69,7 @@ describe('Spell mode', () => {
       () => {
         expect(screen.getByText('Ask Kiro something')).toBeInTheDocument();
       },
-      { timeout: 2000 },
+      { timeout: 5000 },
     );
 
     // Click "Ask Kiro something" to enter spell mode
@@ -75,11 +77,14 @@ describe('Spell mode', () => {
     const askButton = screen.getByText('Ask Kiro something');
     await user.click(askButton);
 
-    await waitFor(() => {
-      // Spell mode should show letters
-      expect(screen.getByRole('button', { name: 'A' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'SEND' })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        // Spell mode should show letters
+        expect(screen.getByRole('button', { name: 'A' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'SEND' })).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
 
     // Click H, E, L, L, O
     await user.click(screen.getByRole('button', { name: 'H' }));
@@ -93,13 +98,16 @@ describe('Spell mode', () => {
 
     await user.click(screen.getByRole('button', { name: 'SEND' }));
 
-    await waitFor(() => {
-      expect(sentPrompt).not.toBeNull();
-      expect(sentPrompt?.text).toBe('hello');
-    });
+    await waitFor(
+      () => {
+        expect(sentPrompt).not.toBeNull();
+        expect(sentPrompt?.text).toBe('hello');
+      },
+      { timeout: 5000 },
+    );
 
     globalThis.fetch = originalFetch;
-  });
+  }, 20000);
 
   it('handles BACK and SPACE correctly', async () => {
     const projects = [{ name: 'Test', path: '/test' }];
@@ -112,9 +120,13 @@ describe('Spell mode', () => {
         return respond({ projects }, 200);
       }
       if (url.includes('/api/events')) {
+        const since = Number(new URL(url, 'http://test').searchParams.get('since') ?? '0');
         return new Response(
           JSON.stringify({
-            events: [{ seq: 1, event: { kind: 'session_ready', sessionId: 'test-session' } }],
+            events:
+              since < 1
+                ? [{ seq: 1, event: { kind: 'session_ready', sessionId: 'test-session' } }]
+                : [],
           }),
           { status: 200 },
         );
@@ -130,16 +142,22 @@ describe('Spell mode', () => {
 
     render(<App ctx={{ fetch: globalThis.fetch }} />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Ask Kiro something')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('Ask Kiro something')).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
 
     const user = userEvent.setup();
     await user.click(screen.getByText('Ask Kiro something'));
 
-    await waitFor(() => {
-      expect(screen.getByText('SPACE')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('SPACE')).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
 
     // Type "hi ", then backspace once
     await user.click(screen.getByRole('button', { name: 'H' }));

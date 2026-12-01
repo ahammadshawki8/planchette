@@ -5,7 +5,7 @@ Requirement references are to core-predictor/requirements.md.
 
 ---
 
-- [ ] **TASK-PRE-1: Define predictor types**
+- [x] **TASK-PRE-1: Define predictor types**
       Create `packages/planchette-core/src/predictor/types.ts` exporting `PredictorContext`,
       `NgramModelData`, `TrieNode`, `PersonalCacheEntry`, `PersonalCache`, `MixtureWeights`,
       `Predictor`, `PhraseProvider`, `NgramModel`, and `WordModel` exactly as specified in
@@ -13,14 +13,14 @@ Requirement references are to core-predictor/requirements.md.
       Write a compile-only test importing every exported type.
       Satisfies: REQ-1.1, REQ-1.2, REQ-4.1.
 
-- [ ] **TASK-PRE-2: Implement NullPhraseProvider**
+- [x] **TASK-PRE-2: Implement NullPhraseProvider**
       Create `packages/planchette-core/src/predictor/NullPhraseProvider.ts`.
       Export class `NullPhraseProvider` implementing `PhraseProvider` that always resolves
       with an empty array.
       Write a one-line unit test verifying it resolves with [].
       Satisfies: REQ-4.5.
 
-- [ ] **TASK-PRE-3: Implement NgramModel**
+- [x] **TASK-PRE-3: Implement NgramModel**
       Create `packages/planchette-core/src/predictor/NgramModel.ts`.
       Export class `NgramModel` implementing the `NgramModel` interface from types.ts.
       `load(data: NgramModelData)` deserializes counts from the JSON artifact.
@@ -29,7 +29,7 @@ Requirement references are to core-predictor/requirements.md.
       Returns uniform distribution if model is not loaded yet.
       Satisfies: REQ-2.1, REQ-2.4, REQ-2.5.
 
-- [ ] **TASK-PRE-4: Unit and property tests for NgramModel**
+- [x] **TASK-PRE-4: Unit and property tests for NgramModel**
       Create `packages/planchette-core/tests/predictor/NgramModel.test.ts` and
       `NgramModel.property.test.ts`.
       Bundle the small inline corpus (at minimum 500 characters) directly in the test file.
@@ -40,7 +40,7 @@ Requirement references are to core-predictor/requirements.md.
       fast-check.
       Satisfies: REQ-2.1, REQ-2.5, REQ-2.6.
 
-- [ ] **TASK-PRE-5: Implement WordModel**
+- [x] **TASK-PRE-5: Implement WordModel**
       Create `packages/planchette-core/src/predictor/WordModel.ts`.
       Export class `WordModel` implementing the `WordModel` interface from types.ts.
       `load(root: TrieNode)` stores the trie root.
@@ -49,7 +49,7 @@ Requirement references are to core-predictor/requirements.md.
       `addPersonalWord(word, boostFactor)` inserts the word into the trie without rebuilding.
       Satisfies: REQ-3.1, REQ-3.2, REQ-3.3, REQ-3.4, REQ-3.5, REQ-3.6.
 
-- [ ] **TASK-PRE-6: Unit tests for WordModel**
+- [x] **TASK-PRE-6: Unit tests for WordModel**
       Create `packages/planchette-core/tests/predictor/WordModel.test.ts`.
       Build a small in-memory trie fixture (10 to 20 words).
       Cover: prefix matching returns correct completions; bigram scoring ranks words correctly;
@@ -58,7 +58,7 @@ Requirement references are to core-predictor/requirements.md.
       next query.
       Satisfies: REQ-3.2, REQ-3.3, REQ-3.4, REQ-3.5.
 
-- [ ] **TASK-PRE-7: Implement PersonalCache**
+- [x] **TASK-PRE-7: Implement PersonalCache**
       Create `packages/planchette-core/src/predictor/PersonalCache.ts`.
       Export class `PersonalCache` with methods: `record(candidate)`, `boost(candidates)`,
       `serialize(): object`, `static deserialize(data: object): PersonalCache`.
@@ -67,7 +67,7 @@ Requirement references are to core-predictor/requirements.md.
       score below its pre-boost value.
       Satisfies: REQ-5.3, REQ-5.4, REQ-5.5, REQ-5.6.
 
-- [ ] **TASK-PRE-8: Unit and property tests for PersonalCache**
+- [x] **TASK-PRE-8: Unit and property tests for PersonalCache**
       Create `packages/planchette-core/tests/predictor/PersonalCache.test.ts` and
       `PersonalCache.property.test.ts`.
       Unit: boost increases score of a recently recorded candidate; boost factor decays with
@@ -76,7 +76,7 @@ Requirement references are to core-predictor/requirements.md.
       fast-check over arbitrary candidate lists and cache states.
       Satisfies: REQ-5.4, REQ-5.5, REQ-5.6.
 
-- [ ] **TASK-PRE-9: Implement MixturePredictor**
+- [x] **TASK-PRE-9: Implement MixturePredictor**
       Create `packages/planchette-core/src/predictor/MixturePredictor.ts`.
       Export class `MixturePredictor` implementing `Predictor`.
       Constructor: `(ngram, word, phrase, cache, weights, controlFloorScore)`.
@@ -87,7 +87,7 @@ Requirement references are to core-predictor/requirements.md.
       Satisfies: REQ-1.1, REQ-1.3, REQ-1.4, REQ-1.5, REQ-4.2, REQ-4.3, REQ-4.4, REQ-5.1,
       REQ-5.2, REQ-6.1, REQ-6.2, REQ-6.3.
 
-- [ ] **TASK-PRE-10: Unit tests for MixturePredictor**
+- [x] **TASK-PRE-10: Unit tests for MixturePredictor**
       Create `packages/planchette-core/tests/predictor/MixturePredictor.test.ts`.
       Cover: scores sum to 1; no negative scores; phrase provider rejection returns valid
       distribution; phrase timeout (fake timers, 1500 ms) returns valid distribution;
@@ -96,13 +96,13 @@ Requirement references are to core-predictor/requirements.md.
       Satisfies: REQ-1.1, REQ-1.3, REQ-1.4, REQ-1.5, REQ-4.2, REQ-4.3, REQ-4.4,
       REQ-6.1, REQ-6.2, REQ-6.3.
 
-- [ ] **TASK-PRE-11: Property-based tests for MixturePredictor**
+- [x] **TASK-PRE-11: Property-based tests for MixturePredictor**
       Create `packages/planchette-core/tests/predictor/MixturePredictor.property.test.ts`.
       Verify P-PRE-1, P-PRE-2, P-PRE-4, P-PRE-6 from design.md using fast-check arbitraries
       over PredictorContext values and mixture weight combinations.
       Satisfies: REQ-1.4, REQ-1.5, REQ-6.1.
 
-- [ ] **TASK-PRE-12: Document build script contract**
+- [x] **TASK-PRE-12: Document build script contract**
       Create `packages/planchette-core/src/predictor/data/README.md` (the only doc file
       permitted in this path) describing the interface contract for `scripts/train-ngram.mjs`:
       accepted flags (`--corpus`, `--order`, `--out`), input format, output `NgramModelData`
@@ -111,7 +111,7 @@ Requirement references are to core-predictor/requirements.md.
       implement it.
       Satisfies: REQ-2.3.
 
-- [ ] **TASK-PRE-13: Export public API**
+- [x] **TASK-PRE-13: Export public API**
       Create `packages/planchette-core/src/predictor/index.ts` re-exporting
       `MixturePredictor`, `NgramModel`, `WordModel`, `PersonalCache`, `NullPhraseProvider`,
       and all types from `types.ts`.

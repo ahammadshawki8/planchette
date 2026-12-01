@@ -700,8 +700,8 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - [ ] Tier 1 Core engine + Seance MVP
   - [x] 1.1 Specs: `core-signal`, `core-chooser`, `core-predictor`
   - [x] 1.2 Implement `core-chooser` (82 tests green)
-  - [ ] 1.3 Implement `core-signal`
-  - [ ] 1.4 Implement `core-predictor`
+  - [x] 1.3 Implement `core-signal`
+  - [x] 1.4 Implement `core-predictor` (211 tests green across core)
   - [ ] 1.5 Seance MVP board UI and deploy
 - [ ] Tier 2 Prediction stack + partner context
 - [ ] Tier 3 Possession Crew app + Familiar
@@ -711,8 +711,9 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 **Kiro account:** the CLI is logged in with the owner's Google account (switched 2026-12-01 after the teammate's account hit its monthly usage limit). If this account also runs out, the runner exits 4: stop and ask the owner.
 
 **Next tasks (prompts prepared in `research/kiro-sessions/`):**
-1. tier1.4-predictor: implement the core-predictor spec.
-2. tier1.5-seance: the Seance spec, then the MVP board UI.
+1. tier1.5-seance-spec: write `.kiro/specs/seance-app/` (brand + English-only scope in the prompt).
+2. Then implement it, deploy, and smoke-test.
+3. Tier 2 note: the fetch phrase provider must abort the request (AbortController) and clear its timer on timeout; MixturePredictor.withTimeout currently only races.
 
 **How Kiro is run:**
 - `bash research/kiro-sessions/run-kiro.sh <task> fs_read,fs_write`. The prompt goes in `research/kiro-sessions/<task>.txt`.
@@ -728,6 +729,10 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - Kiro throttling handled by the auto-retry runner; full CLI session logs kept in `research/kiro-sessions/`.
 
 **Status log** (one line per completed task, newest first)
+- 2026-12-01: Tier 1.4 predictor:
+  - Kiro implemented all 13 core-predictor tasks (ticked): types, NullPhraseProvider, NgramModel (interpolated Kneser-Ney back-off), WordModel (trie with personal boost), PersonalCache, MixturePredictor (1500 ms phrase timeout, privacy mode skips the network, control candidates, normalization), unit and property tests.
+  - The fix run was throttled 3 times, so Claude made the minimal test-only fixes (fast-check 4 API, unused imports, async fakes); disclosed in the README. 211 tests pass; check green.
+  - Lesson: a resumed headless session can drift off-scope (it wrote an unrequested seance-mvp spec and edited Plan.md). Both were discarded; the stray spec is kept in research/kiro-sessions/discarded/. The runner now flags busy sessions and non-throttle failures.
 - 2026-12-01: Tier 1.3 signal:
   - Kiro implemented all 11 core-signal tasks (ticked): SignalProcessor (hold, refractory, long-hold UNDO), Calibration, KeyboardAdapter (always-available fallback), BlinkAdapter (MediaPipe 1.2.3, lazy dynamic import, type-only static import).
   - Two Kiro review passes fixed a missing dependency, an async interface mismatch, DOM-only test globals, a wrong test expectation, and lint findings. 133 tests pass; check green.

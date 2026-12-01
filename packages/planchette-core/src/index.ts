@@ -32,3 +32,24 @@ export type {
   CalibrationPhase,
   CalibrationState,
 } from './signal/index.js';
+
+export {
+  NgramModel,
+  trainNgramModel,
+  WordModel,
+  buildTrieFromCorpus,
+  PersonalCache,
+  NullPhraseProvider,
+  MixturePredictor,
+} from './predictor/index.js';
+
+export type {
+  PredictorContext,
+  NgramModelData,
+  TrieNode,
+  PersonalCacheEntry,
+  PersonalCacheData,
+  MixtureWeights,
+  Predictor,
+  PhraseProvider,
+} from './predictor/index.js';

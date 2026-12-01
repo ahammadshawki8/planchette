@@ -48,6 +48,13 @@ times in a row and Claude finished the task with minimal changes:
     greedy pass. Claude also added the regression tests, fixed two test typing issues and removed an
     unused variable.
 
+- Tier 1.4 predictor test fixes (the Kiro fix run was throttled three times):
+  - Kiro implemented the whole predictor spec: n-gram, word, personal cache and mixture models, with
+    unit and property tests.
+  - Claude ported one property-test generator to the fast-check 4 API (`fc.stringOf` to
+    `fc.string({ unit })`), removed unused test imports, and made two test fakes return promises
+    instead of being `async` without `await`. No product code was changed.
+
 ## License
 
 MIT - see LICENSE.

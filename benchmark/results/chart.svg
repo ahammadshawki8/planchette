@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="386" viewBox="0 0 900 386" role="img" aria-labelledby="t d" font-family="Outfit, Segoe UI, sans-serif">
+  <title id="t">Single-switch typing speed: words per minute</title>
+  <desc id="d">Simulated single-switch users typing COMM2 messages. Row-column scanning (alphabetical): 1.50 words per minute. Linear scanning (frequency order): 0.86 words per minute. Planchette: letters only: 3.13 words per minute. Planchette: + word cards: 3.18 words per minute. Planchette: + AI phrases: 3.21 words per minute.</desc>
+  <rect width="100%" height="100%" rx="16" fill="#08060a"/>
+  <text x="28" y="42" fill="#fcfbfc" font-size="22" font-weight="700">Words per minute with one switch</text>
+  <text x="284" y="102" text-anchor="end" fill="#fcfbfc" font-size="16">Row-column scanning (alphabetical)</text>
+  <rect x="300" y="84" width="237.8" height="28" rx="6" fill="#2c212e" stroke="#a795a7" stroke-width="1"/>
+  <text x="547.8" y="103" fill="#a795a7" font-size="16">1.50</text>
+  <text x="284" y="158" text-anchor="end" fill="#fcfbfc" font-size="16">Linear scanning (frequency order)</text>
+  <rect x="300" y="140" width="135.7" height="28" rx="6" fill="#2c212e" stroke="#a795a7" stroke-width="1"/>
+  <text x="445.7" y="159" fill="#a795a7" font-size="16">0.86</text>
+  <text x="284" y="214" text-anchor="end" fill="#fcfbfc" font-size="16">Planchette: letters only</text>
+  <rect x="300" y="196" width="497.5" height="28" rx="6" fill="#fe7a22" stroke="#ffa23a" stroke-width="1"/>
+  <text x="807.5" y="215" fill="#a795a7" font-size="16">3.13</text>
+  <text x="284" y="270" text-anchor="end" fill="#fcfbfc" font-size="16">Planchette: + word cards</text>
+  <rect x="300" y="252" width="505.6" height="28" rx="6" fill="#fe7a22" stroke="#ffa23a" stroke-width="1"/>
+  <text x="815.6" y="271" fill="#a795a7" font-size="16">3.18</text>
+  <text x="284" y="326" text-anchor="end" fill="#fcfbfc" font-size="16">Planchette: + AI phrases</text>
+  <rect x="300" y="308" width="510.0" height="28" rx="6" fill="#fe7a22" stroke="#ffa23a" stroke-width="1"/>
+  <text x="820.0" y="327" fill="#a795a7" font-size="16">3.21</text>
+</svg>

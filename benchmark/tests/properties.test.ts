@@ -13,7 +13,12 @@ import {
   type Predictor,
 } from '@planchette/core';
 import { SEANCE_CONFIG } from '../src/runner/runAblations.js';
-import { nextTargetId, normalizeText, SimulatedUser } from '../src/user/SimulatedUser.js';
+import {
+  nextTargetId,
+  normalizeText,
+  sameIntent,
+  SimulatedUser,
+} from '../src/user/SimulatedUser.js';
 import { typeAlphabetical } from '../src/baselines/AlphabeticalBaseline.js';
 
 const CORPUS = 'i want water\nplease help me\nthank you\nwhere is my family\n';
@@ -47,6 +52,17 @@ const targetArb = fc
 describe('normalizeText', () => {
   it('keeps lowercase letters and single spaces only', () => {
     expect(normalizeText("I'll  have WATER, please.")).toBe('i ll have water please ');
+  });
+});
+
+describe('sameIntent', () => {
+  it('accepts a reply that says the same thing politely, rejects a different or negated one', () => {
+    expect(sameIntent('Water, thanks.', 'water please')).toBe(true);
+    expect(sameIntent('Just water, thank you.', 'water please')).toBe(true);
+    expect(sameIntent('Tea, please.', 'water please')).toBe(false);
+    expect(sameIntent('No water, thanks.', 'water please')).toBe(false);
+    expect(sameIntent('Yes, please.', 'yes please')).toBe(true);
+    expect(sameIntent('Please', 'yes please')).toBe(false);
   });
 });
 

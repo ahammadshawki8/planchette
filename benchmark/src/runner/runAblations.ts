@@ -56,11 +56,12 @@ async function simulate(
   predictor: Predictor,
   targets: readonly string[],
   partners: readonly string[] = [],
+  acceptIntent = false,
 ): Promise<RunCounts[]> {
   const user = new SimulatedUser(predictor, SEANCE_CONFIG);
   const runs: RunCounts[] = [];
   for (const [i, target] of targets.entries()) {
-    runs.push(await user.typeTarget(target, partners[i] ?? ''));
+    runs.push(await user.typeTarget(target, partners[i] ?? '', acceptIntent));
   }
   return runs;
 }
@@ -147,7 +148,7 @@ export async function runAblations(
     set: 'partner',
     metrics: calculateMetrics(
       'AI phrases, no partner context',
-      await simulate(makePredictor({ words: true, phrases }), answers),
+      await simulate(makePredictor({ words: true, phrases }), answers, [], true),
       partnerBase,
     ),
   });
@@ -157,7 +158,7 @@ export async function runAblations(
     set: 'partner',
     metrics: calculateMetrics(
       'AI phrases + partner question',
-      await simulate(makePredictor({ words: true, phrases }), answers, questions),
+      await simulate(makePredictor({ words: true, phrases }), answers, questions, true),
       partnerBase,
     ),
   });

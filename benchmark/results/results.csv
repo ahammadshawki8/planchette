@@ -1,0 +1,8 @@
+set,condition,sentences,completion_rate,activations_per_char,scan_steps_per_char,chars_per_min,words_per_min,activation_savings_vs_row_column
+main,"Row-column scanning (alphabetical)",100,1.000,2.000,6.009,7.49,1.50,0.000
+main,"Linear scanning (frequency order)",100,1.000,1.000,11.362,4.28,0.86,0.500
+main,"Planchette: letters only",100,1.000,3.808,2.722,15.67,3.13,-0.904
+main,"Planchette: + word cards",100,1.000,3.619,2.685,15.92,3.18,-0.810
+main,"Planchette: + AI phrases",100,1.000,3.642,2.646,16.06,3.21,-0.821
+partner,"AI phrases, no partner context",30,1.000,2.084,1.339,26.94,5.39,-0.042
+partner,"AI phrases + partner question",30,1.000,1.860,1.257,29.22,5.84,0.070

@@ -50,7 +50,9 @@ ${table(main, 'Fewer activations than row-column')}
 ## Answering a partner's question
 
 ${String(info.partnerPairs)} partner questions with an expected short answer (original set). The
-same engine with AI phrases, without and with the partner's question as context.
+same engine with AI phrases, without and with the partner's question as context. Here the user
+accepts an AI card that means the same as the expected answer: it holds every content word of the
+answer, adds at most three, and adds no negation (so "Water, thanks." answers "water please").
 
 ${table(partner, 'Fewer activations than row-column')}
 

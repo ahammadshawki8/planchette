@@ -47,6 +47,39 @@ export function normalizeText(text: string): string {
     .replace(/^ /, '');
 }
 
+const FILLER = new Set(
+  'please thanks thank you i im am a an the would like just be great id d ll will some very really so it is s me my that'.split(
+    ' ',
+  ),
+);
+const NEGATION = new Set(['no', 'not', 'dont', 'don', 't', 'never']);
+
+function contentWords(text: string): Set<string> {
+  return new Set(
+    normalizeText(text)
+      .split(' ')
+      .filter((w) => w !== '' && !FILLER.has(w)),
+  );
+}
+
+/**
+ * True when a phrase says what the target means: it holds every content word of the target, adds
+ * at most three, and adds no negation the target lacks ("Water, thanks." answers "water please").
+ */
+export function sameIntent(phrase: string, target: string): boolean {
+  const want = contentWords(target);
+  const got = contentWords(phrase);
+  if (want.size === 0) return false;
+  for (const w of want) if (!got.has(w)) return false;
+  let extra = 0;
+  for (const w of got) {
+    if (want.has(w)) continue;
+    if (NEGATION.has(w)) return false;
+    extra++;
+  }
+  return extra <= 3;
+}
+
 /**
  * The best next candidate for a user who knows the target: a model phrase that matches the rest
  * of the target at a word boundary, else the next word card, else the next letter (SPACE between
@@ -56,9 +89,19 @@ export function nextTargetId(
   typed: string,
   target: string,
   candidates: ReadonlyMap<string, Candidate>,
+  acceptIntent = false,
 ): string | null {
   const text = normalizeText(typed);
   if (text.trim() === target) return null;
+  if (acceptIntent && text.trim() !== '' && sameIntent(text, target)) return null;
+  if (acceptIntent && text === '') {
+    // Answering a question: any card that says what the user means will do.
+    for (const c of candidates.values()) {
+      if (c.kind === 'phrase' && c.id.startsWith('phrase:') && sameIntent(c.label, target)) {
+        return c.id;
+      }
+    }
+  }
   if (!`${target} `.startsWith(text)) return 'control:BACKSPACE';
 
   const atBoundary = text === '' || text.endsWith(' ');
@@ -95,7 +138,11 @@ export class SimulatedUser {
     private readonly config: ChooserConfig,
   ) {}
 
-  async typeTarget(rawTarget: string, partnerUtterance = ''): Promise<SimulationResult> {
+  async typeTarget(
+    rawTarget: string,
+    partnerUtterance = '',
+    acceptIntent = false,
+  ): Promise<SimulationResult> {
     const target = normalizeText(rawTarget).trim();
     let compose: ComposeState = { text: '', undo: [] };
     let activations = 0;
@@ -121,7 +168,7 @@ export class SimulatedUser {
     let state = transition(EMPTY_STATE, { kind: 'RESET', candidates: prepared }, this.config).state;
 
     while (scanSteps < MAX_TICKS) {
-      const targetId = nextTargetId(compose.text, target, byId);
+      const targetId = nextTargetId(compose.text, target, byId, acceptIntent);
       if (targetId === null) break;
 
       if (state.phase === 'undo_window') {
@@ -157,6 +204,7 @@ export class SimulatedUser {
     }
 
     const typed = normalizeText(compose.text).trim();
+    const done = typed === target || (acceptIntent && typed !== '' && sameIntent(typed, target));
     return {
       target,
       typed,
@@ -165,7 +213,7 @@ export class SimulatedUser {
       timeMs,
       chars: target.length,
       wordOrPhraseSelections,
-      completed: typed === target,
+      completed: done,
     };
   }
 }

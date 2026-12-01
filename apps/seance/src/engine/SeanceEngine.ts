@@ -16,7 +16,7 @@ import {
 import { EngineStore } from './store.js';
 import { prepareCandidates } from './candidates.js';
 import { applyCandidate, undoCompose, currentPrefix } from './compose.js';
-import type { Speaker } from './Speaker.js';
+import type { SpeakOptions, Speaker } from './Speaker.js';
 import { validateSettings, type SettingsStorage } from './settings.js';
 import { DEFAULT_SETTINGS } from '../data/defaults.js';
 import { getBoard } from '../boards/index.js';
@@ -270,6 +270,7 @@ export class SeanceEngine {
       if (newPhase === 'confirming' && prevPhase !== 'confirming') {
         this.confirmTicks = 0;
         this.updateState((s) => ({ ...s, speak: { status: 'confirming', banner: null } }));
+        this.prepareSpeech();
       }
 
       if (prevPhase === 'undo_window' && newPhase === 'scanning' && this.pendingPrediction) {
@@ -305,10 +306,7 @@ export class SeanceEngine {
       } else {
         const displayText = this.capitalizeFirst(textToSpeak);
         void this.deps.speaker
-          .speak(displayText, {
-            voiceURI: state.settings.voiceURI,
-            rate: state.settings.speechRate,
-          })
+          .speak(displayText, this.speakOptions())
           .then(() => {
             // Speech completed
           })
@@ -494,6 +492,7 @@ export class SeanceEngine {
     if (id === 'control:SPEAK' && state.speak.status !== 'confirming') {
       this.confirmTicks = 0;
       this.updateState((s) => ({ ...s, speak: { status: 'confirming', banner: null } }));
+      this.prepareSpeech();
     } else {
       this.handleChosen(candidate);
     }
@@ -575,6 +574,34 @@ export class SeanceEngine {
   } | null = null;
 
   private tourCleanup: (() => void) | null = null;
+
+  private speakOptions(): SpeakOptions {
+    const { settings } = this.store.getSnapshot();
+    return {
+      voiceURI: settings.voiceURI,
+      rate: settings.speechRate,
+      privacy: settings.privacyMode,
+    };
+  }
+
+  /** The first GOODBYE: start getting the voice ready so the second one speaks at once. */
+  private prepareSpeech(): void {
+    const state = this.store.getSnapshot();
+    const text =
+      state.activeBoard !== 'spirit'
+        ? getBoard(state.activeBoard).compose(state.boardSelections)
+        : state.compose.text;
+    if (text.trim().length > 0) {
+      this.deps.speaker.prepare?.(this.capitalizeFirst(text), this.speakOptions());
+    }
+  }
+
+  /** Speaks a short sample with the current voice settings (the Test button in Settings). */
+  testVoice(): void {
+    void this.deps.speaker
+      .speak('Hello. This is how my voice sounds.', this.speakOptions())
+      .catch(() => undefined);
+  }
 
   startTour(): void {
     if (this.store.getSnapshot().tour.running) return;

@@ -12,9 +12,9 @@ describe('WebSpeaker', () => {
   beforeEach(() => {
     mockSpeechSynthesis = {
       getVoices: vi.fn(() => [
-        { lang: 'en-US', voiceURI: 'en-US-1' } as SpeechSynthesisVoice,
-        { lang: 'en-GB', voiceURI: 'en-GB-1' } as SpeechSynthesisVoice,
-        { lang: 'fr-FR', voiceURI: 'fr-FR-1' } as SpeechSynthesisVoice,
+        { lang: 'en-US', name: 'Voice A', voiceURI: 'en-US-1' } as SpeechSynthesisVoice,
+        { lang: 'en-GB', name: 'Voice B', voiceURI: 'en-GB-1' } as SpeechSynthesisVoice,
+        { lang: 'fr-FR', name: 'Voix C', voiceURI: 'fr-FR-1' } as SpeechSynthesisVoice,
       ]),
       addEventListener: vi.fn(),
       cancel: vi.fn(),

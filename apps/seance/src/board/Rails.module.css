@@ -1,43 +1,81 @@
-.rails {
+.column {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 0;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
 }
 
-.rail {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  justify-content: center;
+.heading {
+  padding: 0 4px;
+  color: var(--ash);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.rows {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  min-height: 0;
+}
+
+.card,
+.empty {
+  min-height: 40px;
+  border-radius: var(--radius-s);
 }
 
 .card {
-  min-width: 100px;
-  padding: 0.75rem 1.25rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: 'Atkinson Hyperlegible', sans-serif;
-  font-size: 1.25rem;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--velvet);
+  color: var(--bone);
+  font-size: clamp(0.95rem, 0.9vw + 0.35rem, 1.2rem);
+  font-weight: 500;
+  text-align: left;
   transition:
-    border-color 120ms ease-out,
-    box-shadow 120ms ease-out;
-  border-radius: 4px;
+    background 140ms var(--ease),
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease);
+}
+
+.card:hover {
+  border-color: var(--line-strong);
+}
+
+.label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card[data-variant='word'] {
+  font-weight: 600;
+}
+
+/* Words start after a small gap so phrases and words read as two sets. */
+.card[data-first='true'],
+.empty[data-first='true'] {
+  margin-top: 8px;
+}
+
+.empty {
+  border: 1px dashed var(--line);
+  opacity: 0.55;
 }
 
 .card[data-focus='in'] {
-  border-color: var(--color-ember);
-  box-shadow: var(--glow-ember);
+  background: var(--ember-wash);
+  border-color: var(--ember);
+  box-shadow:
+    0 0 0 1px var(--ember),
+    0 0 18px var(--ember-halo);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    transition: none;
-  }
-}
-
-[data-mode='calm'] .card {
-  transition: none;
+[data-mode='calm'] .card[data-focus='in'] {
+  box-shadow: 0 0 0 2px var(--ember);
 }

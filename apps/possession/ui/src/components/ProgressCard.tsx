@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { Check, Circle, LoaderCircle, MessageSquareText, X } from 'lucide-react';
 import styles from './ProgressCard.module.css';
 
 export interface ProgressCardProps {
@@ -8,45 +9,34 @@ export interface ProgressCardProps {
   kind?: 'agent_text' | 'tool_call' | 'done';
 }
 
-const STATUS_INDICATOR: Record<string, string> = {
-  pending: '○',
-  in_progress: '◐',
-  completed: '✓',
-  failed: '✗',
-};
+const TOOL_ICON = {
+  pending: Circle,
+  in_progress: LoaderCircle,
+  completed: Check,
+  failed: X,
+} as const;
 
+/** One step in Kiro's turn: what it said, a tool it ran, or the end of the turn. */
 export function ProgressCard({
   text,
   title,
   status = 'in_progress',
   kind = 'agent_text',
 }: ProgressCardProps): JSX.Element {
+  const Icon =
+    kind === 'agent_text' ? MessageSquareText : kind === 'done' ? Check : TOOL_ICON[status];
   return (
-    <div className={`${styles.card} ${styles[status]} ${styles[kind]}`}>
-      {kind === 'tool_call' && (
-        <div className={styles.toolTitle}>
-          <div className={styles.indicator} aria-hidden="true">
-            {STATUS_INDICATOR[status] ?? '◐'}
-          </div>
-          <div className={styles.toolTitleText}>{title ?? 'Tool'}</div>
-        </div>
-      )}
-      {kind === 'agent_text' && (
-        <>
-          <div className={styles.indicator} aria-hidden="true">
-            {STATUS_INDICATOR[status] ?? '◐'}
-          </div>
-          <div className={styles.text}>{text}</div>
-        </>
-      )}
-      {kind === 'done' && (
-        <>
-          <div className={styles.indicator} aria-hidden="true">
-            ✓
-          </div>
-          <div className={styles.text}>{text}</div>
-        </>
-      )}
+    <div className={styles.card} data-kind={kind} data-status={status}>
+      <span className={styles.icon} aria-hidden="true">
+        <Icon size={16} />
+      </span>
+      <div className={styles.body}>
+        {kind === 'tool_call' ? (
+          <span className={styles.toolTitleText}>{title ?? 'Tool'}</span>
+        ) : (
+          <span className={styles.text}>{text}</span>
+        )}
+      </div>
     </div>
   );
 }

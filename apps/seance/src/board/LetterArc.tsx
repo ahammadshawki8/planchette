@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type JSX } from 'react';
-import { arcPosition, UPPER_ARC, LOWER_ARC, type SlotId } from './layout.js';
+import { arcPosition, arcTilt, UPPER_ARC, LOWER_ARC, type SlotId } from './layout.js';
+import { Ornament } from './Ornament.js';
 import type { SlotRegistry } from './Board.js';
 import { t } from '../i18n/t.js';
 import styles from './LetterArc.module.css';
@@ -11,14 +12,23 @@ interface LetterArcProps {
   registry: SlotRegistry;
   onSelectSlot: (id: string) => void;
   highlightedIds: Set<string>;
+  /** The engraved frame and sun and moon marks; off in calm mode. */
+  ornament?: boolean;
 }
 
-export function LetterArc({ registry, onSelectSlot, highlightedIds }: LetterArcProps): JSX.Element {
+export function LetterArc({
+  registry,
+  onSelectSlot,
+  highlightedIds,
+  ornament = true,
+}: LetterArcProps): JSX.Element {
   return (
     <div className={styles.boardBox}>
+      {ornament && <Ornament />}
       <div className={styles.arcContainer}>
         {UPPER_LETTERS.map((letter, i) => {
           const pos = arcPosition(i, UPPER_LETTERS.length, UPPER_ARC);
+          const tilt = arcTilt(i, UPPER_LETTERS.length, UPPER_ARC);
           const candidateId = `char:${letter}`;
           const slotId: SlotId = `letter:${letter as 'a'}`;
           const inFocus = highlightedIds.has(candidateId);
@@ -29,6 +39,7 @@ export function LetterArc({ registry, onSelectSlot, highlightedIds }: LetterArcP
               candidateId={candidateId}
               label={letter.toUpperCase()}
               position={pos}
+              tilt={tilt}
               inFocus={inFocus}
               registry={registry}
               onSelect={onSelectSlot}
@@ -37,6 +48,7 @@ export function LetterArc({ registry, onSelectSlot, highlightedIds }: LetterArcP
         })}
         {LOWER_LETTERS.map((letter, i) => {
           const pos = arcPosition(i, LOWER_LETTERS.length, LOWER_ARC);
+          const tilt = arcTilt(i, LOWER_LETTERS.length, LOWER_ARC);
           const candidateId = `char:${letter}`;
           const slotId: SlotId = `letter:${letter as 'a'}`;
           const inFocus = highlightedIds.has(candidateId);
@@ -47,6 +59,7 @@ export function LetterArc({ registry, onSelectSlot, highlightedIds }: LetterArcP
               candidateId={candidateId}
               label={letter.toUpperCase()}
               position={pos}
+              tilt={tilt}
               inFocus={inFocus}
               registry={registry}
               onSelect={onSelectSlot}
@@ -73,6 +86,7 @@ interface SlotProps {
   candidateId: string;
   label: string;
   position: { x: number; y: number };
+  tilt: number;
   inFocus: boolean;
   registry: SlotRegistry;
   onSelect: (id: string) => void;
@@ -83,6 +97,7 @@ function Slot({
   candidateId,
   label,
   position,
+  tilt,
   inFocus,
   registry,
   onSelect,
@@ -108,7 +123,7 @@ function Slot({
       ref={ref}
       type="button"
       className={styles.slot}
-      style={{ left: `${position.x}%`, top: `${position.y}%` }}
+      style={{ left: `${position.x}%`, top: `${position.y}%`, rotate: `${tilt.toFixed(1)}deg` }}
       data-focus={inFocus ? 'in' : 'out'}
       onClick={handleClick}
     >
@@ -219,6 +234,9 @@ function ControlSlots({
       >
         {t('controlSpeak').toUpperCase()}
       </button>
+      <span className={styles.speakHint} aria-hidden="true">
+        speaks your message
+      </span>
     </>
   );
 }

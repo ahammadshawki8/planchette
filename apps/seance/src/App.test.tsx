@@ -30,13 +30,13 @@ describe('App', () => {
         screen.getByRole('button', { name: new RegExp(`^${letter}$`, 'i') }),
       ).toBeInTheDocument();
     }
-    expect(screen.getByRole('heading', { name: /setup/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /set up planchette/i })).toBeInTheDocument();
   });
 
   it('skipping setup hides the panel and remembers it', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /skip setup/i }));
-    expect(screen.queryByRole('heading', { name: /setup/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /set up planchette/i })).not.toBeInTheDocument();
     expect(localStorage.length).toBeGreaterThan(0);
   });
 

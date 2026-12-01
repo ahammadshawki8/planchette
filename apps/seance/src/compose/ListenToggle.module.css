@@ -1,38 +1,38 @@
 .button {
-  display: flex;
+  flex: none;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  color: var(--color-text);
-  cursor: pointer;
-  transition: border-color 120ms ease-out;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--velvet-raised);
+  color: var(--bone);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: border-color 160ms var(--ease);
 }
 
 .button:hover {
-  border-color: var(--color-ember);
+  border-color: var(--line-strong);
 }
 
 .button[data-active='true'] {
-  border-color: var(--color-ember);
-  color: var(--color-ember);
+  border-color: var(--ember);
+  color: var(--ember-light);
 }
 
 .indicator {
   width: 8px;
   height: 8px;
-  background: var(--color-ember);
   border-radius: 50%;
+  background: var(--ember);
+  animation: pulse 1.2s var(--ease) infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .button {
-    transition: none;
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
   }
-}
-
-[data-mode='calm'] .button {
-  transition: none;
 }

@@ -5,8 +5,8 @@ import type { SlotRegistry } from './Board.js';
 import { LogoMark } from '../brand/LogoMark.js';
 import styles from './Planchette.module.css';
 
-const POINTER_GAP_PX = 22;
-const MARK_SIZE_PX = 64;
+const POINTER_GAP_PX = 20;
+const MARK_SIZE_PX = 52;
 
 interface PlanchetteProps {
   candidates: Candidate[];

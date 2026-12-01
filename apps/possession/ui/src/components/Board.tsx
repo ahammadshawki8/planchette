@@ -134,88 +134,49 @@ export function Board({
   const highlighted = chooser.groups[chooser.highlightedGroupIndex];
   const inFocus = new Set(highlighted?.candidates.map((c) => c.id) ?? []);
 
+  const option = (candidate: Candidate): JSX.Element => (
+    <button
+      key={candidate.id}
+      type="button"
+      className={styles.option}
+      data-key={candidate.label.length === 1 ? 'true' : undefined}
+      data-focus={inFocus.has(candidate.id) ? 'in' : 'out'}
+      onClick={() => {
+        onSelect(candidate);
+      }}
+    >
+      {candidate.label}
+    </button>
+  );
+
   if (specGroups !== undefined && specGroups.length > 0) {
-    const actionCandidates = candidates.filter(
-      (c) => c.id === 'ask_something' || c.id === 'cancel_turn',
-    );
+    const actions = candidates.filter((c) => c.id === 'ask_something' || c.id === 'cancel_turn');
     return (
       <div className={styles.board} role="group" aria-label="Options">
-        {specGroups.map((group, groupIndex) => (
-          <div
-            key={group.specName}
-            style={{ marginBottom: groupIndex < specGroups.length - 1 ? '2rem' : '1.5rem' }}
-          >
-            <h2
-              style={{
-                fontFamily: 'Outfit, system-ui, sans-serif',
-                fontSize: '1rem',
-                fontWeight: 600,
-                color: 'var(--color-mauve)',
-                marginBottom: '0.75rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                margin: '0 0 0.75rem 0',
-              }}
-            >
-              {group.specName}
-            </h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+        {specGroups.map((group) => (
+          <section key={group.specName} className={styles.spec}>
+            <h2 className={styles.specName}>{group.specName}</h2>
+            <div className={styles.list}>
               {group.tasks.map((task) => {
                 const candidate = candidates.find((c) => c.id === `task_${task.taskId}`);
-                if (candidate === undefined) return null;
-                return (
-                  <button
-                    key={candidate.id}
-                    type="button"
-                    className={`${styles.candidateButton} ${inFocus.has(candidate.id) ? styles.highlighted : ''}`}
-                    data-focus={inFocus.has(candidate.id) ? 'in' : 'out'}
-                    onClick={() => {
-                      onSelect(candidate);
-                    }}
-                  >
-                    {candidate.label}
-                  </button>
-                );
+                return candidate === undefined ? null : option(candidate);
               })}
             </div>
-          </div>
+          </section>
         ))}
-        {actionCandidates.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {actionCandidates.map((candidate) => (
-              <button
-                key={candidate.id}
-                type="button"
-                className={`${styles.candidateButton} ${inFocus.has(candidate.id) ? styles.highlighted : ''}`}
-                data-focus={inFocus.has(candidate.id) ? 'in' : 'out'}
-                onClick={() => {
-                  onSelect(candidate);
-                }}
-              >
-                {candidate.label}
-              </button>
-            ))}
-          </div>
-        )}
+        {actions.length > 0 && <div className={styles.tiles}>{actions.map(option)}</div>}
       </div>
     );
   }
 
+  // Single letters form a keyboard; everything else is a row of tiles.
+  const keys = candidates.filter((c) => c.label.length === 1);
+  const tiles = candidates.filter((c) => c.label.length !== 1);
+
   return (
     <div className={styles.board} role="group" aria-label="Options">
-      {candidates.map((candidate) => (
-        <button
-          key={candidate.id}
-          type="button"
-          className={`${styles.candidateButton} ${inFocus.has(candidate.id) ? styles.highlighted : ''}`}
-          data-focus={inFocus.has(candidate.id) ? 'in' : 'out'}
-          onClick={() => {
-            onSelect(candidate);
-          }}
-        >
-          {candidate.label}
-        </button>
-      ))}
+      {keys.length > 0 && <div className={styles.keys}>{keys.map(option)}</div>}
+      {tiles.length > 0 && <div className={styles.tiles}>{tiles.map(option)}</div>}
     </div>
   );
 }

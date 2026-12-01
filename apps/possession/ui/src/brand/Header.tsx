@@ -21,39 +21,32 @@ const STATUS_LABEL: Record<StatusKind, string> = {
 export function Header({ status, inputMode, onInputModeChange }: HeaderProps): JSX.Element {
   return (
     <header className={styles.header}>
-      <div className={styles.left}>
-        <LogoMark size={28} />
+      <div className={styles.brand}>
+        <LogoMark size={24} />
         <h1 className={styles.wordmark}>Possession</h1>
-        <div className={styles.tagline}>
-          <span className={styles.taglineLine1}>Where Every Blink</span>
-          <span className={styles.taglineLine2}>Becomes a Conversation.</span>
-        </div>
+        <p className={styles.tagline}>Drive Kiro with one switch</p>
       </div>
-      <div className={styles.right}>
+
+      <div className={styles.status} data-status={status} role="status">
+        <span className={styles.dot} aria-hidden="true" />
+        {STATUS_LABEL[status]}
+      </div>
+
+      <div className={styles.end}>
         <div className={styles.toggle} role="group" aria-label="Input method">
-          <button
-            type="button"
-            className={`${styles.toggleButton} ${inputMode === 'keyboard' ? styles.active : ''}`}
-            onClick={() => {
-              onInputModeChange('keyboard');
-            }}
-            aria-pressed={inputMode === 'keyboard'}
-          >
-            Keyboard
-          </button>
-          <button
-            type="button"
-            className={`${styles.toggleButton} ${inputMode === 'camera' ? styles.active : ''}`}
-            onClick={() => {
-              onInputModeChange('camera');
-            }}
-            aria-pressed={inputMode === 'camera'}
-          >
-            Camera blink
-          </button>
-        </div>
-        <div className={styles.statusPill} data-status={status}>
-          {STATUS_LABEL[status]}
+          {(['keyboard', 'camera'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={styles.toggleButton}
+              onClick={() => {
+                onInputModeChange(mode);
+              }}
+              aria-pressed={inputMode === mode}
+            >
+              {mode === 'keyboard' ? 'Keyboard' : 'Camera blink'}
+            </button>
+          ))}
         </div>
       </div>
     </header>

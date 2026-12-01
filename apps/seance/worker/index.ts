@@ -302,6 +302,81 @@ async function handleTranscribe(request: Request, env: Env): Promise<Response> {
   }
 }
 
+const SPEAK_VOICES = new Set(['hannah', 'diana', 'autumn', 'troy', 'daniel', 'austin']);
+const SPEAK_MAX_CHARS = 200;
+
+/**
+ * Natural speech for a spoken line (Orpheus on Groq). Returns WAV audio, or 503 when the voice is
+ * unavailable so the browser falls back to its own voice. Repeated lines come from the cache.
+ */
+async function handleSpeak(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  if (!checkRateLimit(ip)) {
+    return jsonResponse({ error: 'rate_limit_exceeded' }, 429);
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: 'invalid_json' }, 400);
+  }
+  const req = body as { text?: unknown; voice?: unknown } | null;
+  const text =
+    typeof req?.text === 'string'
+      ? stripNonAsciiPrintable(req.text).trim().slice(0, SPEAK_MAX_CHARS)
+      : '';
+  const voice = typeof req?.voice === 'string' ? req.voice : '';
+  if (text === '' || !SPEAK_VOICES.has(voice)) {
+    return jsonResponse({ error: 'missing_or_invalid_fields' }, 400);
+  }
+
+  const cacheKey = new Request(
+    `https://cache.planchette.internal/speak/v1/${voice}/${await sha256(text)}`,
+  );
+  const cache = caches.default;
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
+  const apiKey = cleanKey(env.GROQ_API_KEY);
+  if (apiKey === '') {
+    return jsonResponse({ degraded: true }, 503);
+  }
+
+  try {
+    const groqRes = await fetch('https://api.groq.com/openai/v1/audio/speech', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'canopylabs/orpheus-v1-english',
+        voice,
+        input: text,
+        response_format: 'wav',
+      }),
+    });
+    if (!groqRes.ok) {
+      console.error('speak: upstream', groqRes.status);
+      return jsonResponse({ degraded: true }, 503);
+    }
+    const audio = await groqRes.arrayBuffer();
+    const response = new Response(audio, {
+      status: 200,
+      headers: {
+        'Content-Type': 'audio/wav',
+        'Cache-Control': 'private, max-age=86400',
+        ...SECURITY_HEADERS,
+      },
+    });
+    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    return response;
+  } catch (err) {
+    console.error('speak: failed', err instanceof Error ? err.name : 'unknown');
+    return jsonResponse({ degraded: true }, 503);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -318,6 +393,9 @@ export default {
       }
       if (url.pathname === '/api/transcribe' && request.method === 'POST') {
         return handleTranscribe(request, env);
+      }
+      if (url.pathname === '/api/speak' && request.method === 'POST') {
+        return handleSpeak(request, env, ctx);
       }
       return jsonResponse({ error: 'not_found' }, 404);
     }

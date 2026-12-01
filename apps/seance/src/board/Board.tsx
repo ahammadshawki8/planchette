@@ -2,9 +2,8 @@ import { useCallback, useEffect, useRef, type JSX } from 'react';
 import { useSeance } from '../engine/context.js';
 import { assignWordAndPhraseSlots } from './layout.js';
 import { LetterArc } from './LetterArc.js';
-import { Rails } from './Rails.js';
+import { SavedColumn, SuggestedColumn } from './Rails.js';
 import { Planchette } from './Planchette.js';
-import { Ornament } from './Ornament.js';
 import { CustomBoard } from './CustomBoard.js';
 import { getBoard } from '../boards/index.js';
 import type { SlotId } from './layout.js';
@@ -23,7 +22,9 @@ export function Board({ onSelectSlot }: { onSelectSlot: (id: string) => void }):
   return board.id === 'spirit' ? (
     <SpiritBoard onSelectSlot={onSelectSlot} />
   ) : (
-    <CustomBoard board={board} onSelectSlot={onSelectSlot} />
+    <div className={styles.customStage}>
+      <CustomBoard board={board} onSelectSlot={onSelectSlot} />
+    </div>
   );
 }
 
@@ -93,17 +94,26 @@ function SpiritBoard({ onSelectSlot }: { onSelectSlot: (id: string) => void }): 
     }
   }, [candidates.length]);
 
+  const columnProps = {
+    candidates,
+    slotMap,
+    registry,
+    onSelectSlot,
+    highlightedIds,
+  };
+
   return (
-    <div ref={boardRef} className={styles.board}>
-      {!calmMode && <Ornament />}
-      <LetterArc registry={registry} onSelectSlot={onSelectSlot} highlightedIds={highlightedIds} />
-      <Rails
-        candidates={candidates}
-        slotMap={slotMap}
-        registry={registry}
-        onSelectSlot={onSelectSlot}
-        highlightedIds={highlightedIds}
-      />
+    <div ref={boardRef} className={styles.stage}>
+      <div className={styles.grid}>
+        <SavedColumn {...columnProps} />
+        <LetterArc
+          registry={registry}
+          onSelectSlot={onSelectSlot}
+          highlightedIds={highlightedIds}
+          ornament={!calmMode}
+        />
+        <SuggestedColumn {...columnProps} />
+      </div>
       <Planchette
         candidates={candidates}
         groups={groups}

@@ -495,3 +495,116 @@ describe('Worker non-API path', () => {
     expect(received).toBe('https://example.com/assets/app.js');
   });
 });
+
+describe('Worker /api/speak', () => {
+  const cacheStore = new Map<string, Response>();
+
+  beforeEach(() => {
+    resetRateLimitForTests();
+    vi.restoreAllMocks();
+    cacheStore.clear();
+    vi.stubGlobal('caches', {
+      default: {
+        match: (req: Request) => Promise.resolve(cacheStore.get(req.url)?.clone()),
+        put: (req: Request, res: Response) => {
+          cacheStore.set(req.url, res);
+          return Promise.resolve();
+        },
+      },
+    });
+  });
+
+  const speakRequest = (body: unknown): Request =>
+    new Request('https://example.com/api/speak', {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+  it('returns Orpheus audio for a valid line and voice', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(new Response(new Uint8Array([82, 73, 70, 70])));
+    vi.stubGlobal('fetch', mockFetch);
+    const env = makeEnv();
+    env.GROQ_API_KEY = 'test-key';
+    const waitUntil = vi.fn();
+    const ctx = { waitUntil, passThroughOnException: () => undefined } as unknown as Parameters<
+      typeof worker.fetch
+    >[2];
+
+    const res = await worker.fetch(
+      speakRequest({ text: 'I want water', voice: 'hannah' }),
+      env as never,
+      ctx,
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('audio/wav');
+    const [url, init] = mockFetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://api.groq.com/openai/v1/audio/speech');
+    expect(JSON.parse(init.body as string)).toMatchObject({
+      model: 'canopylabs/orpheus-v1-english',
+      voice: 'hannah',
+      input: 'I want water',
+    });
+    expect(waitUntil).toHaveBeenCalled();
+  });
+
+  it('serves a repeated line from the cache without calling Groq again', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3])));
+    vi.stubGlobal('fetch', mockFetch);
+    const env = makeEnv();
+    env.GROQ_API_KEY = 'test-key';
+    const pending: Promise<unknown>[] = [];
+    const ctx = {
+      waitUntil: (p: Promise<unknown>) => pending.push(p),
+      passThroughOnException: () => undefined,
+    } as unknown as Parameters<typeof worker.fetch>[2];
+    // waitUntil receives the cache.put promise; let it finish before the second request.
+    await worker.fetch(speakRequest({ text: 'Thank you', voice: 'troy' }), env as never, ctx);
+    await Promise.all(pending);
+
+    const res = await worker.fetch(
+      speakRequest({ text: 'Thank you', voice: 'troy' }),
+      env as never,
+      ctx,
+    );
+    expect(res.status).toBe(200);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects unknown voices and empty text', async () => {
+    const env = makeEnv();
+    env.GROQ_API_KEY = 'test-key';
+    const bad = await worker.fetch(
+      speakRequest({ text: 'hi', voice: 'someone' }),
+      env as never,
+      makeCtx(),
+    );
+    const empty = await worker.fetch(
+      speakRequest({ text: '  ', voice: 'hannah' }),
+      env as never,
+      makeCtx(),
+    );
+    expect(bad.status).toBe(400);
+    expect(empty.status).toBe(400);
+  });
+
+  it('answers 503 when the voice is unavailable, so the browser uses its own voice', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('terms', { status: 400 })));
+    const env = makeEnv();
+    env.GROQ_API_KEY = 'test-key';
+    const res = await worker.fetch(
+      speakRequest({ text: 'I am cold', voice: 'diana' }),
+      env as never,
+      makeCtx(),
+    );
+    expect(res.status).toBe(503);
+
+    const noKey = await worker.fetch(
+      speakRequest({ text: 'I am cold', voice: 'diana' }),
+      makeEnv() as never,
+      makeCtx(),
+    );
+    expect(noKey.status).toBe(503);
+  });
+});

@@ -5,9 +5,11 @@ test('first run shows the setup panel; Skip setup hides it and the board shows l
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Setup', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Set up Planchette', exact: true })).toBeVisible();
   await skipSetup(page);
-  await expect(page.getByRole('heading', { name: 'Setup', exact: true })).not.toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Set up Planchette', exact: true }),
+  ).not.toBeVisible();
 
   // All letters A-Z should be buttons on the board
   for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {

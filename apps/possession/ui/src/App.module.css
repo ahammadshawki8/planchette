@@ -1,0 +1,96 @@
+.app {
+  min-height: 0;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(100%, 1048px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: 20px clamp(12px, 2vw, 24px) 0;
+  overflow-y: auto;
+}
+
+.notice,
+.familiar {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--velvet);
+  color: var(--ash);
+  font-size: 0.9375rem;
+}
+
+.familiarLabel {
+  flex: none;
+  color: var(--ember-light);
+  font-weight: 700;
+}
+
+.prompt {
+  font-size: clamp(1.375rem, 1.2vw + 0.9rem, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.message {
+  min-height: 72px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--velvet);
+  font-size: clamp(1.5rem, 1.4vw + 0.9rem, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.placeholder {
+  color: var(--ash);
+  opacity: 0.7;
+  font-weight: 400;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  background: var(--ember);
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.permission {
+  align-self: center;
+  max-width: 100%;
+  padding: 12px 18px;
+  border: 1px solid var(--ember);
+  border-radius: var(--radius-m);
+  background: var(--ember-wash);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  max-height: 40vh;
+  padding: 8px 16px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: rgb(27 21 36 / 50%);
+}

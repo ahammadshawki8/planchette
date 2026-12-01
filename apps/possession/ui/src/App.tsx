@@ -5,6 +5,7 @@ import { ApiClient, type Project, type SessionEvent, type Task } from './api/cli
 import { Header, type StatusKind, type InputMode } from './brand/Header.js';
 import { Board } from './components/Board.js';
 import { ProgressCard } from './components/ProgressCard.js';
+import styles from './App.module.css';
 import { LiveRegion } from './components/LiveRegion.js';
 import { BlinkAdapter, KeyboardAdapter, type SignalAdapter } from '@planchette/core';
 import type { Candidate } from '@planchette/core';
@@ -356,122 +357,106 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
   }, []);
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div className={styles.app} data-possession="">
       <Header
         status={status}
         inputMode={cameraFallback ? 'keyboard' : inputMode}
         onInputModeChange={handleInputModeChange}
       />
-      {cameraFallback && (
-        <div
-          style={{
-            padding: '0.875rem 2rem',
-            backgroundColor: 'var(--color-surface)',
-            borderBottom: '1px solid var(--color-border)',
-            fontSize: '0.875rem',
-            color: 'var(--color-text)',
-          }}
-        >
-          Camera not available. Using the keyboard switch.
-        </div>
-      )}
-      {familiarSummary !== null && (
-        <div
-          style={{
-            padding: '0.875rem 2rem',
-            backgroundColor: 'var(--color-ghost)',
-            borderBottom: '1px solid var(--color-border)',
-            fontSize: '0.875rem',
-            color: 'var(--color-mauve)',
-          }}
-        >
-          <strong style={{ color: 'var(--color-text)' }}>Familiar:</strong> {familiarSummary}
-        </div>
-      )}
-      {state.phase === 'SpellMode' && (
-        <div
-          style={{
-            padding: '1.5rem 2rem',
-            backgroundColor: 'var(--color-surface)',
-            borderBottom: '1px solid var(--color-border)',
-          }}
-        >
-          <div
-            style={{
-              maxWidth: '960px',
-              margin: '0 auto',
-              fontSize: '1.25rem',
-              fontFamily: 'Outfit, system-ui, sans-serif',
-              fontWeight: 600,
-              color: 'var(--color-text)',
-              minHeight: '1.5em',
-            }}
-          >
-            {state.text || ' '}
-          </div>
-        </div>
-      )}
-      {state.phase === 'AgentWorking' && (
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: '2rem',
-            maxWidth: '960px',
-            margin: '0 auto',
-            width: '100%',
-          }}
-        >
-          {state.progress.map((item, index) =>
-            item.kind === 'agent_text' ? (
-              <ProgressCard key={index} text={item.text} kind="agent_text" status="in_progress" />
+      <main className={styles.main}>
+        {cameraFallback && (
+          <p className={styles.notice}>Camera not available. Using the keyboard switch.</p>
+        )}
+        {familiarSummary !== null && (
+          <p className={styles.familiar}>
+            <span className={styles.familiarLabel}>Familiar</span>
+            <span>{familiarSummary}</span>
+          </p>
+        )}
+
+        <h2 className={styles.prompt}>{promptFor(state)}</h2>
+
+        {state.phase === 'SpellMode' && (
+          <div className={styles.message}>
+            {state.text !== '' ? (
+              state.text
             ) : (
-              <ProgressCard
-                key={item.toolCallId}
-                text=""
-                title={item.title}
-                kind="tool_call"
-                status={
-                  item.status === 'pending'
-                    ? 'pending'
-                    : item.status === 'in_progress'
-                      ? 'in_progress'
-                      : item.status === 'completed'
-                        ? 'completed'
-                        : 'failed'
-                }
-              />
-            ),
-          )}
-          {state.currentAgentText.trim() !== '' && (
-            <ProgressCard text={state.currentAgentText} kind="agent_text" status="in_progress" />
-          )}
-        </div>
-      )}
-      {state.phase === 'TurnComplete' && (
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: '2rem',
-            maxWidth: '960px',
-            margin: '0 auto',
-            width: '100%',
-          }}
-        >
-          <ProgressCard text="Turn complete" kind="done" status="completed" />
-        </div>
-      )}
-      <Board
-        candidates={candidates}
-        onSelect={handleSelection}
-        createAdapter={createAdapter}
-        onAdapterError={handleAdapterError}
-        specGroups={state.phase === 'SessionIdle' ? specGroups : undefined}
-      />
+              <span className={styles.placeholder}>Your message to Kiro</span>
+            )}
+            <span className={styles.caret} aria-hidden="true" />
+          </div>
+        )}
+
+        {state.phase === 'PermissionRequest' && (
+          <p className={styles.permission}>{state.params.params.toolCall.title}</p>
+        )}
+
+        {state.phase === 'AgentWorking' && (
+          <div className={styles.feed}>
+            {state.progress.map((item, index) =>
+              item.kind === 'agent_text' ? (
+                <ProgressCard key={index} text={item.text} kind="agent_text" status="in_progress" />
+              ) : (
+                <ProgressCard
+                  key={item.toolCallId}
+                  text=""
+                  title={item.title}
+                  kind="tool_call"
+                  status={
+                    item.status === 'pending'
+                      ? 'pending'
+                      : item.status === 'in_progress'
+                        ? 'in_progress'
+                        : item.status === 'completed'
+                          ? 'completed'
+                          : 'failed'
+                  }
+                />
+              ),
+            )}
+            {state.currentAgentText.trim() !== '' && (
+              <ProgressCard text={state.currentAgentText} kind="agent_text" status="in_progress" />
+            )}
+          </div>
+        )}
+
+        {state.phase === 'TurnComplete' && (
+          <div className={styles.feed}>
+            <ProgressCard text="Turn complete" kind="done" status="completed" />
+          </div>
+        )}
+
+        <Board
+          candidates={candidates}
+          onSelect={handleSelection}
+          createAdapter={createAdapter}
+          onAdapterError={handleAdapterError}
+          specGroups={state.phase === 'SessionIdle' ? specGroups : undefined}
+        />
+      </main>
       <LiveRegion text={liveText} />
     </div>
   );
+}
+
+/** One plain sentence above the options: what the person is choosing right now. */
+function promptFor(state: AppState): string {
+  switch (state.phase) {
+    case 'NoSession':
+      return 'Choose a project';
+    case 'SessionIdle':
+      return 'Choose a task for Kiro';
+    case 'AgentWorking':
+      return 'Kiro is working';
+    case 'PermissionRequest':
+      return 'Kiro asks for permission';
+    case 'SpellMode':
+      return 'Spell a message for Kiro';
+    case 'TurnComplete':
+      return 'Kiro finished this turn';
+    case 'Error':
+      return 'Something went wrong';
+  }
 }
 
 function getStatus(state: AppState): StatusKind {

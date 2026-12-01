@@ -1,43 +1,58 @@
+/* A custom board (for example the pain map) fills the same stage as the spirit board. */
 .customBoard {
   position: relative;
-  /* Fits the viewport above the fixed compose bar, like the spirit board. */
-  width: min(100% - 3rem, 1100px, calc((100dvh - 56px - 140px) * 2));
-  margin: 1rem auto calc(96px + 1rem);
+  container-type: size;
+  width: min(100cqw, 200cqh);
   aspect-ratio: 2 / 1;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background:
+    radial-gradient(120% 90% at 50% 100%, rgb(255 160 67 / 5%), transparent 60%), var(--velvet);
 }
 
 .slot {
   position: absolute;
-  transform: translate(-50%, -50%);
-  padding: 0.5rem 1rem;
-  font-family: Outfit, sans-serif;
-  font-weight: 600;
-  font-size: clamp(1rem, 2.5vw, 1.5rem);
-  color: var(--color-text);
+  translate: -50% -50%;
+  isolation: isolate;
+  padding: 0.35em 0.7em;
+  border: 0;
+  border-radius: 999px;
   background: none;
-  border: none;
-  cursor: pointer;
+  color: var(--bone);
+  font-size: 5.2cqh;
+  font-weight: 600;
+  white-space: nowrap;
   opacity: 0.55;
   transition:
-    opacity 120ms ease-out,
-    text-shadow 120ms ease-out;
+    opacity 140ms var(--ease),
+    color 140ms var(--ease),
+    background 140ms var(--ease);
+}
+
+.slot::before {
+  content: '';
+  position: absolute;
+  inset: -10% -4%;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, var(--ember-halo), transparent);
+  opacity: 0;
+  transition: opacity 140ms var(--ease);
+}
+
+.slot:hover {
+  opacity: 1;
 }
 
 .slot[data-focus='in'] {
   opacity: 1;
-  color: var(--color-ember);
-  text-shadow: var(--glow-ember);
+  color: var(--ember);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .slot {
-    transition: none;
-  }
+.slot[data-focus='in']::before {
+  opacity: 1;
 }
 
-[data-mode='calm'] .slot {
-  transition: none;
+[data-mode='calm'] .slot[data-focus='in'] {
+  text-decoration: underline;
 }

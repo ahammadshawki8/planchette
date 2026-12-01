@@ -2,7 +2,7 @@ import type { BoardDefinition } from './types.js';
 
 export const spiritBoard: BoardDefinition = {
   id: 'spirit',
-  title: 'Spirit Board',
+  title: 'Spirit board',
   description: 'Letter-by-letter scanning with AI prediction',
   slots: [],
   compose: (selections: string[]): string => {

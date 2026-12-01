@@ -19,9 +19,9 @@ export const en = {
   historyEmpty: 'Spoken lines will appear here.',
 
   // Setup
-  setupHeading: 'Setup',
+  setupHeading: 'Set up Planchette',
   setupSkip: 'Skip setup',
-  setupChooseInput: 'How will you select?',
+  setupChooseInput: 'How will you pick letters?',
   setupKeyboard: 'Keyboard or switch',
   setupBlink: 'Camera blink',
   setupSwitchTest: 'Press and hold Space (or your switch) for half a second',
@@ -32,8 +32,8 @@ export const en = {
   setupCameraFallback: 'Camera not available. Using the keyboard switch.',
   setupBlinkFailed: 'Blink detection could not start. Using the keyboard switch.',
   setupCalibrationLow: 'Calibration confidence is low. Try again or use the keyboard switch.',
-  setupCalmMode: 'Calm display?',
-  setupDone: 'Done',
+  setupCalmMode: 'Calm display',
+  setupDone: 'Start',
   setupTryAgain: 'Try again',
   setupUseKeyboard: 'Use the keyboard switch',
   setupNext: 'Next',
@@ -41,7 +41,7 @@ export const en = {
 
   // Settings
   settingsHeading: 'Settings',
-  settingsDwellTime: 'Dwell time (ms)',
+  settingsDwellTime: 'Dwell time',
   settingsInputType: 'Input type',
   settingsSwitchKey: 'Switch key',
   settingsVoice: 'Voice',
@@ -62,7 +62,7 @@ export const en = {
   quickPhrasesAdd: 'Add phrase',
   quickPhrasesEdit: 'Edit',
   quickPhrasesDelete: 'Delete',
-  quickPhrasesLimit: 'Maximum 8 phrases, 60 characters each.',
+  quickPhrasesLimit: 'Up to 8 phrases of 60 characters. They fill the left column of the board.',
 
   // Tour
   tourStart: 'Tour',

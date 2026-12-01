@@ -1,32 +1,23 @@
 .ornament {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  opacity: 0.06;
 }
 
-.ghost {
-  position: absolute;
-  bottom: 10%;
-  right: 8%;
-  width: 150px;
-  height: auto;
+.frame,
+.rule {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 
-.cobweb {
-  position: absolute;
-  top: 5%;
-  left: 5%;
-  width: 100px;
-  height: auto;
+.rule {
+  opacity: 0.55;
 }
 
-[data-mode='calm'] .ornament {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ornament {
-    display: none;
-  }
+.mark {
+  fill: var(--line-strong);
 }

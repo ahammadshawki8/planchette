@@ -159,6 +159,13 @@ times in a row and Claude finished the task with minimal changes:
 - Corpus and speed (Claude): regenerated the AAC corpus to 5,535 lines and memoized the n-gram
   training (same model, about 3x faster) so the predictor still builds in under 200 ms.
 
+- UI redesign and natural voice (Claude, at the owner's request; UI work is not given to Kiro):
+  one design system for Seance and Possession (plum dark, bone letterforms, one ember accent for
+  the group that can be picked now, Atkinson Hyperlegible Next), a symmetrical three-column board
+  with fixed slots so nothing moves while scanning, a setup dialog, grouped settings, and an
+  Orpheus AI voice through the Worker's `/api/speak` that falls back to the most natural device
+  voice when offline, in privacy mode, or when the AI voice is unavailable.
+
 ## License
 
 MIT - see LICENSE.

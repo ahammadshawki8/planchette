@@ -1,0 +1,8 @@
+/* Standalone page only (npm run dev:ui); inside Crew the dashboard owns the page. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #120d18;
+}

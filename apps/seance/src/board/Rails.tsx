@@ -4,7 +4,11 @@ import type { SlotId } from './layout.js';
 import type { SlotRegistry } from './Board.js';
 import styles from './Rails.module.css';
 
-interface RailsProps {
+export const SAVED_ROWS = 8;
+const PHRASE_ROWS = 3;
+const WORD_ROWS = 5;
+
+interface ColumnProps {
   candidates: Candidate[];
   slotMap: Map<string, SlotId>;
   registry: SlotRegistry;
@@ -12,131 +16,116 @@ interface RailsProps {
   highlightedIds: Set<string>;
 }
 
-export function Rails({
-  candidates,
+const byScore = (a: Candidate, b: Candidate): number =>
+  b.score !== a.score ? b.score - a.score : a.id.localeCompare(b.id);
+
+/** Fixed-length rows: empty slots keep their place so nothing moves while someone is scanning. */
+function padded<T>(items: T[], rows: number): (T | null)[] {
+  return Array.from({ length: rows }, (_, i) => items[i] ?? null);
+}
+
+/** Left column: the person's saved quick phrases. */
+export function SavedColumn(props: ColumnProps): JSX.Element {
+  const quick = props.candidates
+    .filter((c) => c.id.startsWith('quick:'))
+    .sort((a, b) => parseInt(a.id.slice(6), 10) - parseInt(b.id.slice(6), 10));
+
+  return (
+    <section className={styles.column} aria-label="Saved phrases">
+      <h2 className={styles.heading}>Saved phrases</h2>
+      <div className={styles.rows} style={{ gridTemplateRows: `repeat(${SAVED_ROWS}, 1fr)` }}>
+        {padded(quick, SAVED_ROWS).map((c, i) =>
+          c === null ? <Empty key={`q${i}`} /> : <Card key={c.id} candidate={c} {...props} />,
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Right column: AI phrase suggestions, then word completions. */
+export function SuggestedColumn(props: ColumnProps): JSX.Element {
+  const phrases = props.candidates
+    .filter((c) => c.kind === 'phrase' && c.id.startsWith('phrase:'))
+    .sort(byScore)
+    .slice(0, PHRASE_ROWS);
+  const words = props.candidates
+    .filter((c) => c.kind === 'word')
+    .sort(byScore)
+    .slice(0, WORD_ROWS);
+
+  return (
+    <section className={styles.column} aria-label="Suggestions">
+      <h2 className={styles.heading}>Suggestions</h2>
+      <div
+        className={styles.rows}
+        style={{ gridTemplateRows: `repeat(${PHRASE_ROWS + WORD_ROWS}, 1fr)` }}
+      >
+        {padded(phrases, PHRASE_ROWS).map((c, i) =>
+          c === null ? (
+            <Empty key={`p${i}`} />
+          ) : (
+            <Card key={c.id} candidate={c} variant="phrase" {...props} />
+          ),
+        )}
+        {padded(words, WORD_ROWS).map((c, i) =>
+          c === null ? (
+            <Empty key={`w${i}`} first={i === 0} />
+          ) : (
+            <Card key={c.id} candidate={c} variant="word" first={i === 0} {...props} />
+          ),
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Empty({ first = false }: { first?: boolean }): JSX.Element {
+  return <div className={styles.empty} data-first={first} aria-hidden="true" />;
+}
+
+interface CardProps extends ColumnProps {
+  candidate: Candidate;
+  variant?: 'phrase' | 'word';
+  first?: boolean;
+}
+
+function Card({
+  candidate,
   slotMap,
   registry,
   onSelectSlot,
   highlightedIds,
-}: RailsProps): JSX.Element {
-  const words = candidates
-    .filter((c) => c.kind === 'word')
-    .sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      return a.id.localeCompare(b.id);
-    })
-    .slice(0, 5);
-
-  const phrases = candidates
-    .filter((c) => c.kind === 'phrase' && c.id.startsWith('phrase:'))
-    .sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      return a.id.localeCompare(b.id);
-    })
-    .slice(0, 3);
-
-  const quickPhrases = candidates
-    .filter((c) => c.id.startsWith('quick:'))
-    .sort((a, b) => {
-      const aIdx = parseInt(a.id.slice(6), 10);
-      const bIdx = parseInt(b.id.slice(6), 10);
-      return aIdx - bIdx;
-    });
-
-  return (
-    <div className={styles.rails}>
-      {words.length > 0 && (
-        <div className={styles.rail}>
-          {words.map((word) => {
-            const slotId = slotMap.get(word.id);
-            if (!slotId) return null;
-            return (
-              <Card
-                key={word.id}
-                slotId={slotId}
-                candidate={word}
-                registry={registry}
-                onSelect={onSelectSlot}
-                inFocus={highlightedIds.has(word.id)}
-              />
-            );
-          })}
-        </div>
-      )}
-      {phrases.length > 0 && (
-        <div className={styles.rail}>
-          {phrases.map((phrase) => {
-            const slotId = slotMap.get(phrase.id);
-            if (!slotId) return null;
-            return (
-              <Card
-                key={phrase.id}
-                slotId={slotId}
-                candidate={phrase}
-                registry={registry}
-                onSelect={onSelectSlot}
-                inFocus={highlightedIds.has(phrase.id)}
-              />
-            );
-          })}
-        </div>
-      )}
-      {quickPhrases.length > 0 && (
-        <div className={styles.rail}>
-          {quickPhrases.map((quick) => {
-            const slotId = slotMap.get(quick.id);
-            if (!slotId) return null;
-            return (
-              <Card
-                key={quick.id}
-                slotId={slotId}
-                candidate={quick}
-                registry={registry}
-                onSelect={onSelectSlot}
-                inFocus={highlightedIds.has(quick.id)}
-              />
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-interface CardProps {
-  slotId: SlotId;
-  candidate: Candidate;
-  registry: SlotRegistry;
-  onSelect: (id: string) => void;
-  inFocus: boolean;
-}
-
-function Card({ slotId, candidate, registry, onSelect, inFocus }: CardProps): JSX.Element {
+  variant,
+  first = false,
+}: CardProps): JSX.Element | null {
   const ref = useRef<HTMLButtonElement>(null);
+  const slotId = slotMap.get(candidate.id);
 
   // Layout effect: slots must be registered before the planchette measures its target.
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!element) return;
+    if (!element || slotId === undefined) return;
     registry.register(slotId, element);
     return () => {
       registry.unregister(slotId);
     };
   }, [slotId, registry]);
 
-  const handleClick = (): void => {
-    onSelect(candidate.id);
-  };
+  if (slotId === undefined) return <Empty first={first} />;
 
   return (
     <button
       ref={ref}
       type="button"
       className={styles.card}
-      data-focus={inFocus ? 'in' : 'out'}
-      onClick={handleClick}
+      data-variant={variant}
+      data-first={first}
+      data-focus={highlightedIds.has(candidate.id) ? 'in' : 'out'}
+      onClick={() => {
+        onSelectSlot(candidate.id);
+      }}
     >
-      {candidate.label}
+      <span className={styles.label}>{candidate.label}</span>
     </button>
   );
 }

@@ -7,7 +7,8 @@ import {
   type CalibrationState,
   type SignalAdapter,
 } from '@planchette/core';
-import { Check, X } from 'lucide-react';
+import { Camera, Check, Keyboard, X } from 'lucide-react';
+import { LogoMark } from '../brand/LogoMark.js';
 import { t } from '../i18n/t.js';
 import type { InputType } from '../engine/types.js';
 import styles from './SetupPanel.module.css';
@@ -123,37 +124,61 @@ export function SetupPanel({
     setAttempt((n) => n + 1);
   };
 
+  const stepIndex = step === 'input' ? 0 : step === 'calmMode' ? 2 : 1;
+  const percent = Math.round((confidence ?? 0) * 100);
+
   return (
-    <aside className={styles.panel} data-switch-ignore="" aria-labelledby="setup-heading">
-      <div className={styles.content}>
-        <h2 id="setup-heading" className={styles.heading}>
-          {t('setupHeading')}
-        </h2>
+    <div className={styles.scrim} data-switch-ignore="">
+      <section
+        className={styles.card}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="setup-heading"
+      >
+        <header className={styles.head}>
+          <LogoMark size={30} />
+          <h2 id="setup-heading" className={styles.heading}>
+            {t('setupHeading')}
+          </h2>
+          <ol className={styles.progress} aria-label={`Step ${String(stepIndex + 1)} of 3`}>
+            {[0, 1, 2].map((i) => (
+              <li key={i} data-state={i < stepIndex ? 'done' : i === stepIndex ? 'now' : 'next'} />
+            ))}
+          </ol>
+        </header>
 
         <div ref={stepRef} tabIndex={-1} className={styles.step}>
           {step === 'input' && (
             <>
               <p className={styles.prompt}>{t('setupChooseInput')}</p>
-              <div className={styles.buttons}>
+              <div className={styles.choices}>
                 <button
                   type="button"
-                  className={styles.button}
+                  className={styles.choice}
                   onClick={() => {
                     setInputType('keyboard');
                     setStep('switchTest');
                   }}
                 >
-                  {t('setupKeyboard')}
+                  <Keyboard size={22} aria-hidden="true" className={styles.choiceIcon} />
+                  <span className={styles.choiceTitle}>{t('setupKeyboard')}</span>
+                  <span className={styles.choiceText}>
+                    Hold Space, a switch or any key for half a second.
+                  </span>
                 </button>
                 <button
                   type="button"
-                  className={styles.button}
+                  className={styles.choice}
                   onClick={() => {
                     setInputType('blink');
                     setStep('camera');
                   }}
                 >
-                  {t('setupBlink')}
+                  <Camera size={22} aria-hidden="true" className={styles.choiceIcon} />
+                  <span className={styles.choiceTitle}>{t('setupBlink')}</span>
+                  <span className={styles.choiceText}>
+                    A long, deliberate blink selects. Video stays on this device.
+                  </span>
                 </button>
               </div>
             </>
@@ -165,12 +190,12 @@ export function SetupPanel({
               {switchTestDone ? (
                 <>
                   <p className={styles.success} role="status">
-                    <Check size={24} aria-hidden="true" />
+                    <Check size={20} aria-hidden="true" />
                     {t('setupSwitchTestSuccess')}
                   </p>
                   <button
                     type="button"
-                    className={styles.button}
+                    className={styles.primary}
                     onClick={() => {
                       setStep('calmMode');
                     }}
@@ -179,7 +204,10 @@ export function SetupPanel({
                   </button>
                 </>
               ) : (
-                <p className={styles.waiting}>{t('setupWaiting')}</p>
+                <p className={styles.waiting}>
+                  <span className={styles.pulse} aria-hidden="true" />
+                  {t('setupWaiting')}
+                </p>
               )}
             </>
           )}
@@ -189,14 +217,14 @@ export function SetupPanel({
               {calibrationFailed ? (
                 <>
                   <p className={styles.error} role="alert">
-                    <X size={24} aria-hidden="true" />
+                    <X size={20} aria-hidden="true" />
                     {cameraError ? t('setupCameraFallback') : t('setupCalibrationLow')}
                   </p>
-                  <div className={styles.buttons}>
-                    <button type="button" className={styles.button} onClick={tryAgain}>
+                  <div className={styles.row}>
+                    <button type="button" className={styles.secondary} onClick={tryAgain}>
                       {t('setupTryAgain')}
                     </button>
-                    <button type="button" className={styles.button} onClick={useKeyboard}>
+                    <button type="button" className={styles.primary} onClick={useKeyboard}>
                       {t('setupUseKeyboard')}
                     </button>
                   </div>
@@ -205,18 +233,19 @@ export function SetupPanel({
                 <>
                   <p className={styles.prompt}>{t('setupCameraConfidence')}</p>
                   <div
-                    className={styles.confidence}
+                    className={styles.meter}
                     role="meter"
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-valuenow={Math.round((confidence ?? 0) * 100)}
+                    aria-valuenow={percent}
                     aria-label={t('setupCameraConfidence')}
                   >
-                    {Math.round((confidence ?? 0) * 100)}%
+                    <span className={styles.meterFill} style={{ width: `${String(percent)}%` }} />
+                    <strong className={styles.meterValue}>{percent}%</strong>
                   </div>
                   <button
                     type="button"
-                    className={styles.button}
+                    className={styles.primary}
                     onClick={() => {
                       setStep('calmMode');
                     }}
@@ -225,7 +254,8 @@ export function SetupPanel({
                   </button>
                 </>
               ) : (
-                <p className={styles.prompt}>
+                <p className={styles.waiting}>
+                  <span className={styles.pulse} aria-hidden="true" />
                   {calibration?.phase === 'blinks'
                     ? t('setupCameraBlink')
                     : t('setupCameraBaseline')}
@@ -236,35 +266,42 @@ export function SetupPanel({
 
           {step === 'calmMode' && (
             <>
-              <label className={styles.prompt}>
+              <label className={styles.toggle}>
                 <input
                   type="checkbox"
+                  className={styles.switch}
                   checked={calm}
                   onChange={(e) => {
                     setCalm(e.target.checked);
                   }}
-                />{' '}
-                {t('setupCalmMode')}
+                />
+                <span className={styles.toggleText}>
+                  <span className={styles.choiceTitle}>{t('setupCalmMode')}</span>
+                  <span className={styles.choiceText}>
+                    Black and white, no glow and no motion. You can change it in Settings.
+                  </span>
+                </span>
               </label>
-              <div className={styles.buttons}>
-                <button type="button" className={styles.button} onClick={finish}>
-                  {t('setupDone')}
-                </button>
-              </div>
+              <button type="button" className={styles.primary} onClick={finish}>
+                {t('setupDone')}
+              </button>
             </>
           )}
         </div>
 
-        <button
-          type="button"
-          className={styles.skipButton}
-          onClick={() => {
-            onComplete({ inputType: 'keyboard', blinkThreshold: null, calmMode: false });
-          }}
-        >
-          {t('setupSkip')}
-        </button>
-      </div>
-    </aside>
+        <footer className={styles.foot}>
+          <button
+            type="button"
+            className={styles.skip}
+            onClick={() => {
+              onComplete({ inputType: 'keyboard', blinkThreshold: null, calmMode: false });
+            }}
+          >
+            {t('setupSkip')}
+          </button>
+          <span className={styles.footNote}>Starts with the keyboard switch</span>
+        </footer>
+      </section>
+    </div>
   );
 }

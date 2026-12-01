@@ -37,10 +37,10 @@ function RunningTour({ onEnd }: { onEnd: () => void }): JSX.Element {
   }, [onEnd]);
 
   return (
-    <div className={styles.overlay}>
+    <div className={styles.overlay} data-intro={showBrandIntro}>
       {showBrandIntro && (
         <div className={styles.brandIntro}>
-          <LogoMark size={72} />
+          <LogoMark size={76} />
           <div className={styles.brandLogo}>Planchette</div>
           <div className={styles.brandTagline}>{t('tourBrandIntro')}</div>
         </div>
@@ -51,7 +51,7 @@ function RunningTour({ onEnd }: { onEnd: () => void }): JSX.Element {
         </div>
       )}
       <button type="button" className={styles.endButton} onClick={onEnd}>
-        <X size={20} aria-hidden="true" />
+        <X size={16} aria-hidden="true" />
         {t('tourEnd')}
       </button>
     </div>

@@ -8,8 +8,9 @@ export function PartnerQuestion(): JSX.Element | null {
   if (!partnerUtterance) return null;
 
   return (
-    <div className={styles.question}>
-      <span className={styles.label}>The question:</span> {partnerUtterance}
-    </div>
+    <p className={styles.question}>
+      <span className={styles.label}>They asked</span>
+      <span className={styles.text}>{partnerUtterance}</span>
+    </p>
   );
 }

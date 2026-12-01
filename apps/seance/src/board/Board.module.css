@@ -1,9 +1,60 @@
-.board {
+/*
+ * The stage: saved phrases, the board and suggestions as three columns of equal weight. The board
+ * keeps its 2:1 shape and takes whatever room the page has; the side columns match its height.
+ */
+.stage {
   position: relative;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  /* Room for the fixed compose bar so nothing on the board sits under it. */
-  padding: 1rem 1.5rem calc(96px + 1rem);
+  min-height: 0;
+  container-type: size;
+}
+
+.grid {
+  --side: clamp(200px, 17cqw, 300px);
+  --gap: clamp(12px, 1.4cqw, 20px);
+  --board-w: min(100cqw - 2 * var(--side) - 2 * var(--gap), 200cqh);
+  display: grid;
+  grid-template-columns: var(--side) var(--board-w) var(--side);
+  /* 2:1 on wide screens; up to about 1.6:1 when there is height to spare. */
+  grid-template-rows: clamp(var(--board-w) / 2, 100cqh, var(--board-w) * 0.66);
+  justify-content: center;
+  align-content: center;
+  column-gap: var(--gap);
+  height: 100%;
+}
+
+.customStage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+}
+
+@media (max-width: 1099px) {
+  .customStage {
+    container-type: inline-size;
+    align-content: start;
+  }
+
+  .stage {
+    container-type: inline-size;
+  }
+
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+    height: auto;
+  }
+
+  .grid > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    aspect-ratio: 2 / 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
 }

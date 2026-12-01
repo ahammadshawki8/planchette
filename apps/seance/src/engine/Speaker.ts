@@ -1,7 +1,18 @@
+import { aiVoiceId, bestDeviceVoice, type AiVoiceId } from './voices.js';
+
+export interface SpeakOptions {
+  voiceURI: string | null;
+  rate: number;
+  /** Privacy mode: the text must not leave the device, so only the device voice is used. */
+  privacy?: boolean;
+}
+
 export interface Speaker {
   readonly available: boolean;
   voices(): SpeechSynthesisVoice[];
-  speak(text: string, opts: { voiceURI: string | null; rate: number }): Promise<void>;
+  speak(text: string, opts: SpeakOptions): Promise<void>;
+  /** Optional: start getting the audio ready (called while the person confirms). */
+  prepare?(text: string, opts: SpeakOptions): void;
 }
 
 export class WebSpeaker implements Speaker {
@@ -27,7 +38,11 @@ export class WebSpeaker implements Speaker {
     return this.currentVoices;
   }
 
-  speak(text: string, opts: { voiceURI: string | null; rate: number }): Promise<void> {
+  stop(): void {
+    if (this.available) speechSynthesis.cancel();
+  }
+
+  speak(text: string, opts: SpeakOptions): Promise<void> {
     if (!this.available) {
       return Promise.resolve();
     }
@@ -37,11 +52,14 @@ export class WebSpeaker implements Speaker {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = opts.rate;
 
-    if (opts.voiceURI) {
-      const voice = this.currentVoices.find((v) => v.voiceURI === opts.voiceURI);
-      if (voice) {
-        utterance.voice = voice;
-      }
+    // A chosen device voice, else the most natural one this device has (neural voices first).
+    const chosen =
+      opts.voiceURI === null
+        ? undefined
+        : this.currentVoices.find((v) => v.voiceURI === opts.voiceURI);
+    const voice = chosen ?? bestDeviceVoice(this.currentVoices);
+    if (voice) {
+      utterance.voice = voice;
     }
 
     return new Promise<void>((resolve) => {
@@ -55,15 +73,159 @@ export class WebSpeaker implements Speaker {
   }
 }
 
+/** The parts of an audio element the natural speaker uses (injectable for tests). */
+export interface AudioLike {
+  playbackRate: number;
+  play(): Promise<void>;
+  pause(): void;
+  addEventListener(type: 'ended' | 'error', listener: () => void): void;
+}
+
+export interface NaturalSpeakerDeps {
+  fetch?: typeof fetch;
+  createAudio?: (url: string) => AudioLike;
+  createObjectURL?: (blob: Blob) => string;
+  revokeObjectURL?: (url: string) => void;
+  isOnline?: () => boolean;
+  timeoutMs?: number;
+}
+
+const MAX_CACHED_LINES = 24;
+
+/**
+ * Speaks with a natural AI voice (Orpheus through the Worker's /api/speak) and falls back to the
+ * device voice whenever that is not possible: privacy mode, offline, a device voice chosen, or
+ * the request failing or taking too long.
+ */
+export class NaturalSpeaker implements Speaker {
+  public readonly available = true;
+  private readonly audioCache = new Map<string, Promise<Blob | null>>();
+  private current: AudioLike | null = null;
+  private readonly fetchImpl: typeof fetch;
+  private readonly createAudio: (url: string) => AudioLike;
+  private readonly createObjectURL: (blob: Blob) => string;
+  private readonly revokeObjectURL: (url: string) => void;
+  private readonly isOnline: () => boolean;
+  private readonly timeoutMs: number;
+
+  constructor(
+    private readonly device: WebSpeaker | Speaker,
+    deps: NaturalSpeakerDeps = {},
+  ) {
+    this.fetchImpl = deps.fetch ?? ((input, init) => fetch(input, init));
+    this.createAudio = deps.createAudio ?? ((url) => new Audio(url));
+    this.createObjectURL = deps.createObjectURL ?? ((blob) => URL.createObjectURL(blob));
+    this.revokeObjectURL = deps.revokeObjectURL ?? ((url) => URL.revokeObjectURL(url));
+    this.isOnline = deps.isOnline ?? (() => typeof navigator === 'undefined' || navigator.onLine);
+    this.timeoutMs = deps.timeoutMs ?? 4000;
+  }
+
+  voices(): SpeechSynthesisVoice[] {
+    return this.device.voices();
+  }
+
+  private aiVoice(opts: SpeakOptions): AiVoiceId | null {
+    if (opts.privacy === true || !this.isOnline()) return null;
+    return aiVoiceId(opts.voiceURI);
+  }
+
+  prepare(text: string, opts: SpeakOptions): void {
+    const voice = this.aiVoice(opts);
+    if (voice !== null && text.trim() !== '') void this.audioFor(text, voice);
+  }
+
+  async speak(text: string, opts: SpeakOptions): Promise<void> {
+    this.stop();
+    const voice = this.aiVoice(opts);
+    if (voice !== null) {
+      const audio = await this.audioFor(text, voice);
+      if (audio !== null && (await this.play(audio, opts.rate))) return;
+    }
+    // A device voice was chosen, or the AI voice is unavailable: let the device pick its best.
+    const deviceVoice = aiVoiceId(opts.voiceURI) === null ? opts.voiceURI : null;
+    await this.device.speak(text, { voiceURI: deviceVoice, rate: opts.rate });
+  }
+
+  private stop(): void {
+    this.current?.pause();
+    this.current = null;
+    if (this.device instanceof WebSpeaker) this.device.stop();
+  }
+
+  private audioFor(text: string, voice: AiVoiceId): Promise<Blob | null> {
+    const key = `${voice}\n${text}`;
+    const cached = this.audioCache.get(key);
+    if (cached !== undefined) return cached;
+
+    const pending = this.fetchAudio(text, voice);
+    this.audioCache.set(key, pending);
+    // A failure is not cached, so the next attempt can try the network again.
+    void pending.then((blob) => {
+      if (blob === null) this.audioCache.delete(key);
+    });
+    if (this.audioCache.size > MAX_CACHED_LINES) {
+      const oldest = this.audioCache.keys().next().value;
+      if (oldest !== undefined) this.audioCache.delete(oldest);
+    }
+    return pending;
+  }
+
+  private async fetchAudio(text: string, voice: AiVoiceId): Promise<Blob | null> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      controller.abort();
+    }, this.timeoutMs);
+    try {
+      const res = await this.fetchImpl('/api/speak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, voice }),
+        signal: controller.signal,
+      });
+      if (!res.ok || !(res.headers.get('Content-Type') ?? '').startsWith('audio/')) return null;
+      return await res.blob();
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** Plays the audio; false when the browser refuses (for example an autoplay rule). */
+  private async play(blob: Blob, rate: number): Promise<boolean> {
+    const url = this.createObjectURL(blob);
+    const audio = this.createAudio(url);
+    audio.playbackRate = rate;
+    this.current = audio;
+    const done = new Promise<void>((resolve) => {
+      audio.addEventListener('ended', () => {
+        resolve();
+      });
+      audio.addEventListener('error', () => {
+        resolve();
+      });
+    });
+    try {
+      await audio.play();
+    } catch {
+      this.revokeObjectURL(url);
+      return false;
+    }
+    await done;
+    this.revokeObjectURL(url);
+    return true;
+  }
+}
+
 export class FakeSpeaker implements Speaker {
   public readonly available = true;
-  public calls: Array<{ text: string; opts: { voiceURI: string | null; rate: number } }> = [];
+  public calls: Array<{ text: string; opts: SpeakOptions }> = [];
 
   voices(): SpeechSynthesisVoice[] {
     return [];
   }
 
-  speak(text: string, opts: { voiceURI: string | null; rate: number }): Promise<void> {
+  speak(text: string, opts: SpeakOptions): Promise<void> {
     this.calls.push({ text, opts });
     return Promise.resolve();
   }

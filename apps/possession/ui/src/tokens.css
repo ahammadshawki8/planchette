@@ -1,64 +1,68 @@
-/* apps/possession/ui/src/tokens.css */
+/*
+ * Possession design tokens, shared with Seance: plum dark, bone text, one ember accent for the
+ * group that can be picked now. Scoped to the app root so nothing leaks into the Crew dashboard.
+ */
+[data-possession] {
+  --ink: #120d18;
+  --velvet: #1b1524;
+  --velvet-raised: #241c2e;
+  --line: #30263a;
+  --line-strong: #463a52;
+  --bone: #ece4d4;
+  --ash: #9a90a3;
+  --ember: #ff7a1a;
+  --ember-light: #ffa043;
+  --ember-wash: rgb(255 122 26 / 14%);
+  --ember-halo: rgb(255 122 26 / 28%);
+  --on-ember: #1a0e04;
+  --ok: #8fdca6;
+  --danger: #ff6b5e;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-brand: 'Outfit', var(--font);
 
-:root {
-  --color-night: #08060a;
-  --color-surface: #141019;
-  --color-border: #2a2130;
-  --color-ghost: #2c212e;
-  --color-ember-deep: #fe690e;
-  --color-ember: #fe7a22;
-  --color-ember-light: #ffa23a;
-  --gradient-ember: linear-gradient(135deg, var(--color-ember-deep), var(--color-ember-light));
-  --color-mauve: #a795a7;
-  --color-text: #fcfbfc;
-  --color-on-ember: #08060a;
-  --glow-ember: 0 0 0 3px var(--color-ember), 0 0 24px 4px rgb(254 122 34 / 45%);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
 }
 
-[data-mode='calm'] {
-  --color-night: #000000;
-  --color-surface: #000000;
-  --color-border: #ffffff;
-  --color-text: #ffffff;
-  --color-mauve: #e0d6e0;
-  --gradient-ember: linear-gradient(var(--color-ember-light), var(--color-ember-light));
-  --glow-ember: 0 0 0 4px var(--color-ember-light);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0ms !important;
-    transition-duration: 0ms !important;
-  }
-}
-
-*,
-*::before,
-*::after {
+/* Zero-specificity resets, so every component's own styles win. */
+:where([data-possession] *, [data-possession] *::before, [data-possession] *::after) {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html,
-body {
-  height: 100%;
+:where([data-possession] button, [data-possession] input, [data-possession] select) {
+  font: inherit;
+  color: inherit;
 }
 
-body {
-  background-color: var(--color-night);
-  color: var(--color-text);
-  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
+:where([data-possession] button) {
+  cursor: pointer;
 }
 
-#root {
-  height: 100%;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-ember);
+:where([data-possession]) :focus-visible {
+  outline: 2px solid var(--ember-light);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-possession] *,
+  [data-possession] *::before,
+  [data-possession] *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
 }

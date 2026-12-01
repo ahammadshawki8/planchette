@@ -12,18 +12,21 @@ export interface ComposeBarProps {
 export function ComposeBar({ onPartnerTranscript }: ComposeBarProps = {}): JSX.Element {
   const text = useSeance((s) => s.compose.text);
   const speakStatus = useSeance((s) => s.speak.status);
+  const confirming = speakStatus === 'confirming';
 
   const displayText = capitalizeFirstLetter(text);
 
   return (
-    <div className={styles.bar}>
-      {speakStatus === 'confirming' && <div className={styles.confirm}>{t('confirmSpeak')}</div>}
+    <div className={styles.bar} data-confirming={confirming}>
       <div className={styles.text}>
-        {displayText}
-        <span className={styles.caret} aria-hidden="true">
-          |
-        </span>
+        {displayText.length > 0 ? (
+          displayText
+        ) : (
+          <span className={styles.placeholder}>Your message</span>
+        )}
+        <span className={styles.caret} aria-hidden="true" />
       </div>
+      {confirming && <div className={styles.confirm}>{t('confirmSpeak')}</div>}
       {onPartnerTranscript !== undefined && <ListenToggle onTranscript={onPartnerTranscript} />}
     </div>
   );

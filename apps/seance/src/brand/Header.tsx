@@ -22,48 +22,55 @@ export function Header({
 }: HeaderProps): JSX.Element {
   return (
     <header className={styles.header}>
-      <div className={styles.left}>
-        <LogoMark size={28} />
+      <div className={styles.brand}>
+        <LogoMark size={26} />
         <h1 className={styles.wordmark}>{t('appName')}</h1>
         {!firstSelectionDone && (
-          <div className={styles.tagline}>
-            <span className={styles.taglineLine1}>{t('taglineLine1')}</span>
-            <span className={styles.taglineLine2}>{t('taglineLine2')}</span>
-          </div>
+          <p className={styles.tagline}>
+            <span>{t('taglineLine1')}</span> <span>{t('taglineLine2')}</span>
+          </p>
         )}
       </div>
-      <div className={styles.right}>
-        <select
-          value={activeBoard}
-          onChange={(e) => {
-            onBoardChange(e.target.value);
-          }}
-          data-switch-ignore
-          aria-label={t('boardSwitcher')}
-          className={styles.boardSwitcher}
-        >
-          {Object.values(boards).map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.title}
-            </option>
-          ))}
-        </select>
+
+      <div
+        className={styles.switcher}
+        role="radiogroup"
+        aria-label={t('boardSwitcher')}
+        data-switch-ignore=""
+      >
+        {Object.values(boards).map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            role="radio"
+            aria-checked={b.id === activeBoard}
+            className={styles.segment}
+            onClick={() => {
+              onBoardChange(b.id);
+            }}
+          >
+            {b.title}
+          </button>
+        ))}
+      </div>
+
+      <div className={styles.actions}>
         <button
           type="button"
-          className={styles.button}
+          className={styles.action}
           onClick={onTourClick}
           aria-label={t('tourStart')}
         >
-          <Play size={20} />
+          <Play size={16} aria-hidden="true" />
           <span>{t('tourStart')}</span>
         </button>
         <button
           type="button"
-          className={styles.button}
+          className={styles.action}
           onClick={onSettingsClick}
           aria-label={t('settingsHeading')}
         >
-          <Settings2 size={20} />
+          <Settings2 size={16} aria-hidden="true" />
           <span>{t('settingsHeading')}</span>
         </button>
       </div>

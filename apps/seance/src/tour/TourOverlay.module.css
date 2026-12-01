@@ -1,80 +1,86 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 50;
   pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+}
+
+.overlay[data-intro='true'] {
+  display: grid;
+  place-items: center;
+  background: rgb(10 7 14 / 88%);
+  backdrop-filter: blur(8px);
 }
 
 .brandIntro {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5rem;
-  animation: fadeIn 0.5s ease-in;
+  gap: 14px;
+  animation: appear 700ms var(--ease) both;
 }
 
-@keyframes fadeIn {
+@keyframes appear {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
+    transform: translateY(10px);
+    filter: blur(6px);
   }
 }
 
 .brandLogo {
-  font-family: var(--font-display);
-  font-size: 3rem;
+  margin-top: 6px;
+  font-family: var(--font-brand);
+  font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 700;
-  color: var(--color-ember);
+  letter-spacing: -0.02em;
+  color: var(--bone);
 }
 
 .brandTagline {
-  font-size: 1.5rem;
-  line-height: 1.6;
-  color: var(--color-on-background);
+  color: var(--ash);
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
   text-align: center;
-  max-width: 600px;
 }
 
+/* Captions sit in a lower third so the board stays visible while the tour drives it. */
 .caption {
-  background: var(--color-surface);
-  border: 2px solid var(--color-ember);
-  padding: 2rem 3rem;
-  font-size: 1.5rem;
-  line-height: 1.6;
-  max-width: 600px;
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  translate: -50% 0;
+  max-width: min(90vw, 680px);
+  padding: 14px 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgb(18 13 24 / 92%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 45%);
+  color: var(--bone);
+  font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+  font-weight: 600;
   text-align: center;
-  border-radius: 8px;
+  animation: appear 320ms var(--ease) both;
 }
 
 .endButton {
   position: fixed;
-  top: 1rem;
-  right: 1rem;
-  display: flex;
+  top: 9px;
+  right: var(--gutter);
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  background: var(--color-ember);
-  color: var(--color-on-ember);
-  border: none;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  border-radius: 4px;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 0.875rem;
+  font-weight: 700;
   pointer-events: auto;
 }
 
 .endButton:hover {
-  opacity: 0.9;
-}
-
-.endButton:focus-visible {
-  outline: 2px solid var(--color-ember-light);
-  outline-offset: 2px;
+  background: var(--ember-light);
 }

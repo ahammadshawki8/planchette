@@ -1,35 +1,62 @@
+/*
+ * Planchette design tokens. A seance at night: plum dark, bone letterforms, and one ember accent
+ * that only ever means "this is the group you can pick now".
+ */
 :root {
-  --color-night: #08060a;
-  --color-surface: #141019;
-  --color-border: #2a2130;
-  --color-ghost: #2c212e;
-  --color-ember-deep: #fe690e;
-  --color-ember: #fe7a22;
-  --color-ember-light: #ffa23a;
-  --gradient-ember: linear-gradient(135deg, var(--color-ember-deep), var(--color-ember-light));
-  --color-mauve: #a795a7;
-  --color-text: #fcfbfc;
-  --color-on-ember: #08060a;
-  --glow-ember: 0 0 0 3px var(--color-ember), 0 0 24px 4px rgb(254 122 34 / 45%);
+  --ink: #120d18;
+  --velvet: #1b1524;
+  --velvet-raised: #241c2e;
+  --line: #30263a;
+  --line-strong: #463a52;
+  --bone: #ece4d4;
+  --ash: #9a90a3;
+  --ember: #ff7a1a;
+  --ember-light: #ffa043;
+  --ember-wash: rgb(255 122 26 / 14%);
+  --ember-halo: rgb(255 122 26 / 28%);
+  --on-ember: #1a0e04;
+  --danger: #ff6b5e;
+
+  --font: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-brand: 'Outfit', var(--font);
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --bar-h: 56px;
+  --gutter: clamp(12px, 2vw, 24px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Older names still used by a few modules. */
+  --color-night: var(--ink);
+  --color-surface: var(--velvet);
+  --color-border: var(--line);
+  --color-text: var(--bone);
+  --color-mauve: var(--ash);
+  --color-ember: var(--ember);
+  --color-ember-light: var(--ember-light);
+  --color-on-ember: var(--on-ember);
+  --color-danger: var(--danger);
+  --color-ghost: var(--line);
+  --glow-ember: 0 0 0 2px var(--ember), 0 0 20px 2px var(--ember-halo);
+
+  color-scheme: dark;
 }
 
+/* Calm mode: pure black and white, no glow, no motion (for photosensitivity and low vision). */
 [data-mode='calm'] {
-  --color-night: #000000;
-  --color-surface: #000000;
-  --color-border: #ffffff;
-  --color-text: #ffffff;
-  --color-mauve: #e0d6e0;
-  --gradient-ember: linear-gradient(var(--color-ember-light), var(--color-ember-light));
-  --glow-ember: 0 0 0 4px var(--color-ember-light);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0ms !important;
-    transition-duration: 0ms !important;
-  }
+  --ink: #000;
+  --velvet: #000;
+  --velvet-raised: #000;
+  --line: #8a8a8a;
+  --line-strong: #fff;
+  --bone: #fff;
+  --ash: #d6d6d6;
+  --ember: #ffb347;
+  --ember-light: #ffb347;
+  --ember-wash: transparent;
+  --ember-halo: transparent;
+  --glow-ember: 0 0 0 3px var(--ember);
 }
 
 *,
@@ -41,22 +68,57 @@
 }
 
 html,
-body {
-  height: 100%;
-}
-
-body {
-  background-color: var(--color-night);
-  color: var(--color-text);
-  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
+body,
 #root {
   height: 100%;
 }
 
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-ember);
+  outline: 2px solid var(--ember-light);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+[data-mode='calm'] *,
+[data-mode='calm'] *::before,
+[data-mode='calm'] *::after {
+  animation-duration: 0ms !important;
+  transition-duration: 0ms !important;
+}
+
+@media (max-width: 1099px) {
+  body {
+    overflow: auto;
+  }
 }

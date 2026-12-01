@@ -7,7 +7,7 @@ import {
 } from '@planchette/core';
 import { SeanceEngine } from './SeanceEngine.js';
 import { createLocalPredictor } from './predictor.js';
-import { WebSpeaker } from './Speaker.js';
+import { NaturalSpeaker, WebSpeaker } from './Speaker.js';
 import { LocalSettingsStorage } from './settings.js';
 import { ScriptedAdapter } from './ScriptedAdapter.js';
 import { FetchPhraseProvider } from './phraseProvider.js';
@@ -58,7 +58,7 @@ export function createBrowserEngine(): SeanceEngine {
   const engine: SeanceEngine = new SeanceEngine({
     predictor: createLocalPredictor(personalCache, phraseProvider),
     personalCache,
-    speaker: new WebSpeaker(),
+    speaker: new NaturalSpeaker(new WebSpeaker()),
     storage: new LocalSettingsStorage(),
     createAdapter,
     now: () => performance.now(),

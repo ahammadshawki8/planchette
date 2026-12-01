@@ -54,25 +54,31 @@ export interface Position {
   y: number;
 }
 
-// Two concentric arcs sharing one center below the box: A..M on the outer arc, N..Z on the inner.
-// The inner arc's ends sit inside and below the outer arc's ends, so the rows never cross.
+// Two concentric circular arcs (the box is 2:1, so rx is half of ry in percent) sharing a center
+// well below the box, like a printed talking board: A..M on the outer arc, N..Z on the inner.
 export const UPPER_ARC: ArcConfig = {
   cx: 50,
-  cy: 95,
-  rx: 42,
-  ry: 70,
-  startDeg: 155,
-  endDeg: 25,
+  cy: 152,
+  rx: 64,
+  ry: 128,
+  startDeg: 132,
+  endDeg: 48,
 };
 
 export const LOWER_ARC: ArcConfig = {
   cx: 50,
-  cy: 95,
-  rx: 34,
-  ry: 42,
-  startDeg: 148,
-  endDeg: 32,
+  cy: 152,
+  rx: 49,
+  ry: 98,
+  startDeg: 130,
+  endDeg: 50,
 };
+
+/** Degrees a letter at `index` turns so it stands on its arc, softened for legibility. */
+export function arcTilt(index: number, count: number, arc: ArcConfig): number {
+  const theta = arc.startDeg + ((arc.endDeg - arc.startDeg) * index) / (count - 1);
+  return (90 - theta) * 0.6;
+}
 
 export function arcPosition(index: number, count: number, arc: ArcConfig): Position {
   const theta = arc.startDeg + ((arc.endDeg - arc.startDeg) * index) / (count - 1);

@@ -1,12 +1,13 @@
-/* The spirit board: a fixed 2:1 box so the percent geometry in layout.ts holds at any size. */
+/* The spirit board. A size container, so letters scale with the board and never with the page. */
 .boardBox {
   position: relative;
-  width: min(100%, 1100px, calc((100dvh - 56px - 240px) * 2));
-  aspect-ratio: 2 / 1;
-  margin: 0 auto;
-  border: 1px solid var(--color-border);
-  border-radius: 24px;
-  background: radial-gradient(ellipse at 50% 70%, var(--color-ghost) 0%, var(--color-surface) 70%);
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background:
+    radial-gradient(120% 90% at 50% 100%, rgb(255 160 67 / 5%), transparent 60%), var(--velvet);
 }
 
 .arcContainer {
@@ -18,71 +19,119 @@
 .corner,
 .control {
   position: absolute;
-  transform: translate(-50%, -50%);
-  border: none;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border: 0;
   background: none;
-  color: var(--color-text);
-  font-family: 'Outfit', sans-serif;
-  font-weight: 600;
-  font-size: clamp(2rem, 4.2vw, 3.5rem);
-  cursor: pointer;
-  opacity: 0.55;
+  color: var(--bone);
+  line-height: 1;
+  opacity: 0.5;
+  isolation: isolate;
   transition:
-    opacity 120ms ease-out,
-    text-shadow 120ms ease-out;
+    opacity 140ms var(--ease),
+    color 140ms var(--ease);
+}
+
+.slot {
+  width: 1.3em;
+  height: 1.3em;
+  font-size: 9.2cqh;
+  font-weight: 600;
+}
+
+/* The candle halo behind every member of the group that can be picked now. */
+.slot::before,
+.corner::before,
+.control::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, var(--ember-halo), transparent);
+  opacity: 0;
+  transition: opacity 140ms var(--ease);
 }
 
 .slot[data-focus='in'],
 .corner[data-focus='in'],
 .control[data-focus='in'] {
   opacity: 1;
-  color: var(--color-ember);
-  text-shadow: var(--glow-ember);
+  color: var(--ember);
+}
+
+.slot[data-focus='in']::before,
+.corner[data-focus='in']::before,
+.control[data-focus='in']::before {
+  opacity: 1;
+}
+
+.slot:hover,
+.corner:hover,
+.control:hover {
+  opacity: 1;
 }
 
 .corner,
 .control {
+  padding: 0.45em 0.8em;
   font-weight: 700;
-  font-size: clamp(1rem, 2vw, 1.5rem);
-  text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+
+.corner {
+  font-size: 5.4cqh;
+  top: 12%;
+}
+
+.control {
+  font-size: 4.6cqh;
+  top: 89%;
 }
 
 .yes {
   left: 9%;
-  top: 10%;
 }
 
 .no {
   left: 91%;
-  top: 10%;
 }
 
 .space {
-  left: 28%;
-  top: 84%;
-}
-
-.back {
-  left: 72%;
-  top: 84%;
+  left: 22%;
 }
 
 .speak {
   left: 50%;
-  top: 88%;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .slot,
-  .corner,
-  .control {
-    transition: none;
-  }
+.back {
+  left: 78%;
+}
+
+.speakHint {
+  position: absolute;
+  left: 50%;
+  top: 95.5%;
+  translate: -50% -50%;
+  color: var(--ash);
+  font-size: 2.6cqh;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 [data-mode='calm'] .slot,
 [data-mode='calm'] .corner,
 [data-mode='calm'] .control {
-  transition: none;
+  opacity: 0.7;
+}
+
+[data-mode='calm'] .slot[data-focus='in'],
+[data-mode='calm'] .corner[data-focus='in'],
+[data-mode='calm'] .control[data-focus='in'] {
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.12em;
 }

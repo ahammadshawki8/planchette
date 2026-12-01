@@ -13,9 +13,10 @@
     "pack:crew": "npm run build && node scripts/pack-crew.mjs"
   },
   "dependencies": {
-    "@planchette/core": "*",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource/atkinson-hyperlegible": "^5.1.0",
     "@fontsource/outfit": "^5.1.0",
+    "@planchette/core": "*",
     "lucide-react": "^0.469.0"
   },
   "devDependencies": {

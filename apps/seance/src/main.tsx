@@ -1,5 +1,4 @@
-import '@fontsource/atkinson-hyperlegible';
-import '@fontsource/outfit/600.css';
+import '@fontsource-variable/atkinson-hyperlegible-next';
 import '@fontsource/outfit/700.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

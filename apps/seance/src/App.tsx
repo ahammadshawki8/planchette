@@ -12,6 +12,7 @@ import { TourOverlay } from './tour/TourOverlay.js';
 import type { Settings } from './engine/types.js';
 import { createBrowserEngine } from './engine/createEngine.js';
 import { parseImport } from './engine/personalData.js';
+import styles from './App.module.css';
 
 export function App(): JSX.Element {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -135,6 +136,9 @@ export function App(): JSX.Element {
         onExportData={handleExportData}
         onImportData={handleImportData}
         onDeleteData={handleDeleteData}
+        onTestVoice={() => {
+          engine.testVoice();
+        }}
         importError={importError}
       />
     </EngineProvider>
@@ -155,6 +159,7 @@ interface AppContentProps {
   onExportData: () => void;
   onImportData: (file: File) => void;
   onDeleteData: () => void;
+  onTestVoice: () => void;
   importError: string | null;
 }
 
@@ -172,6 +177,7 @@ function AppContent({
   onExportData,
   onImportData,
   onDeleteData,
+  onTestVoice,
   importError,
 }: AppContentProps): JSX.Element {
   const setupDone = useSeance((s) => s.settings.setupDone);
@@ -189,7 +195,7 @@ function AppContent({
   }, [calmMode]);
 
   return (
-    <>
+    <div className={styles.app}>
       <Header
         firstSelectionDone={firstSelectionDone}
         activeBoard={activeBoard}
@@ -197,10 +203,14 @@ function AppContent({
         onSettingsClick={onSettingsOpen}
         onBoardChange={onBoardChange}
       />
-      <Board onSelectSlot={onSelectSlot} />
-      <PartnerQuestion />
-      <ComposeBar onPartnerTranscript={onPartnerTranscript} />
-      <SpokenBanner />
+      <main className={styles.main}>
+        <section className={styles.message} aria-label="Message">
+          <PartnerQuestion />
+          <ComposeBar onPartnerTranscript={onPartnerTranscript} />
+          <SpokenBanner />
+        </section>
+        <Board onSelectSlot={onSelectSlot} />
+      </main>
       <LiveRegion />
       {!setupDone && <SetupPanel onComplete={onSetupComplete} switchKey={switchKey} />}
       <SettingsDrawer
@@ -210,23 +220,14 @@ function AppContent({
         onExportData={onExportData}
         onImportData={onImportData}
         onDeleteData={onDeleteData}
+        onTestVoice={onTestVoice}
       />
       {importError && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 20,
-            right: 20,
-            background: 'var(--color-danger)',
-            color: 'white',
-            padding: '1rem',
-            borderRadius: '4px',
-          }}
-        >
+        <div className={styles.toast} role="alert">
           {importError}
         </div>
       )}
       <TourOverlay onEnd={onTourEnd} />
-    </>
+    </div>
   );
 }

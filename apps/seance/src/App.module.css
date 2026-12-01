@@ -1,25 +1,49 @@
-.root {
+.app {
+  display: grid;
+  grid-template-rows: var(--bar-h) 1fr;
+  height: 100dvh;
+}
+
+.main {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+  min-height: 0;
+  width: min(100%, 1680px);
+  margin: 0 auto;
+  padding: 12px var(--gutter) var(--gutter);
+}
+
+/* The message strip: what is being said, the partner's question, and what was just spoken. */
+.message {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  height: 100%;
-  gap: 1.5rem;
-  padding: 2rem;
-  text-align: center;
+  min-height: 76px;
+  padding: 10px 12px 10px 20px;
+  background: var(--velvet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  overflow: hidden;
 }
 
-.wordmark {
-  font-size: clamp(2.5rem, 8vw, 6rem);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--color-accent);
+.toast {
+  position: fixed;
+  top: calc(var(--bar-h) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 10px 16px;
+  background: var(--velvet-raised);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-s);
+  color: var(--bone);
 }
 
-.tagline {
-  font-size: clamp(1rem, 2.5vw, 1.5rem);
-  line-height: 1.6;
-  max-width: 36rem;
-  color: var(--color-text);
-  opacity: 0.85;
+@media (max-width: 1099px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
 }

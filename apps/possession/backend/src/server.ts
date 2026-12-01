@@ -238,7 +238,13 @@ class PossessionServer {
 
     if (req.method === 'POST' && path === '/api/permission') {
       const body = await this.readJsonBody<{ requestId: string; optionId: string }>(req);
-      this.sessionManager.respondToPermission(body.requestId, body.optionId);
+      try {
+        this.sessionManager.respondToPermission(body.requestId, body.optionId);
+      } catch {
+        // Already answered or expired: not a server error.
+        this.sendError(res, 404, 'Permission request not found');
+        return;
+      }
       this.sendJson(res, 200, { status: 'responded' });
       return;
     }

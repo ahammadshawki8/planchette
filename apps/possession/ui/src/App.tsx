@@ -316,6 +316,13 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
       }
     } else if (state.phase === 'PermissionRequest') {
       const optionId = candidate.id;
+      // Leave the permission screen at once so a further press cannot answer the same request.
+      setState({
+        phase: 'AgentWorking',
+        sessionId: state.sessionId,
+        progress: [],
+        currentAgentText: '',
+      });
       apiRef.current
         ?.respondPermission(state.requestId, optionId)
         .then(() => {

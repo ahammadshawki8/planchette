@@ -9,7 +9,8 @@
     "build:ui": "cd ui && vite build",
     "dev": "cross-env POSSESSION_DEV=1 node backend/dist/server.js",
     "dev:ui": "cd ui && vite",
-    "test": "vitest run"
+    "test": "vitest run",
+    "pack:crew": "npm run build && node scripts/pack-crew.mjs"
   },
   "dependencies": {
     "@planchette/core": "*",

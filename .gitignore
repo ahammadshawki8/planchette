@@ -44,3 +44,6 @@ research/
 
 # Third-party benchmark data (COMM2, license unclear: fetched locally, never committed)
 benchmark/data/external/
+
+# Built Crew app package (generated)
+apps/possession/crew-dist/

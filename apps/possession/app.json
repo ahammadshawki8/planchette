@@ -42,6 +42,7 @@
     }
   ],
   "permissions": {
-    "api": ["/apps/possession/api"]
+    "api": ["/apps/possession/api"],
+    "cron": true
   }
 }

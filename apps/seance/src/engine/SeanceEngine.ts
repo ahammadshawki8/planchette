@@ -18,7 +18,8 @@ import { applyCandidate, undoCompose, currentPrefix } from './compose.js';
 import type { Speaker } from './Speaker.js';
 import { validateSettings, type SettingsStorage } from './settings.js';
 import { DEFAULT_SETTINGS } from '../data/defaults.js';
-import type { EngineState, Settings, InputType } from './types.js';
+import type { ComposeState, EngineState, Settings, InputType } from './types.js';
+import { createTourDriver } from './tourScript.js';
 
 export interface EngineDeps {
   predictor: Predictor;
@@ -223,6 +224,11 @@ export class SeanceEngine {
     const output = transition(state.chooser, event, config);
 
     this.handleOutput(output, prevPhase);
+    // A selection, undo or new distribution starts a fresh full dwell, so the newly highlighted
+    // group is never cut short by a tick that was already scheduled.
+    // Not while a tick is being handled: TimerDriver schedules the next tick after its callback
+    // returns, and resetting inside the callback would leave two tick chains running.
+    if (event.kind !== 'DWELL_TICK' && !this.inTick) this.timerDriver?.reset();
   }
 
   private handleOutput(output: ChooserOutput, prevPhase: string): void {
@@ -306,7 +312,18 @@ export class SeanceEngine {
   }
 
   /** Timer events: counts DWELL_TICKs during the speak confirmation (REQ-3.3). */
+  private inTick = false;
+
   private onTimerEvent(event: ChooserEvent): void {
+    this.inTick = true;
+    try {
+      this.handleTimerEvent(event);
+    } finally {
+      this.inTick = false;
+    }
+  }
+
+  private handleTimerEvent(event: ChooserEvent): void {
     if (event.kind === 'DWELL_TICK' && this.store.getSnapshot().speak.status === 'confirming') {
       this.confirmTicks++;
       if (this.confirmTicks >= 3) {
@@ -395,8 +412,18 @@ export class SeanceEngine {
   setSettings(patch: Partial<Settings>): void {
     const state = this.store.getSnapshot();
     const newSettings = validateSettings({ ...state.settings, ...patch });
-    this.deps.storage.save(newSettings);
-    this.updateState((s) => ({ ...s, settings: newSettings }));
+    // Do not persist settings during the tour
+    if (!state.tour.running) {
+      this.deps.storage.save(newSettings);
+    }
+    this.updateState((s) => ({
+      ...s,
+      settings: newSettings,
+      chooser:
+        newSettings.dwellMs !== state.settings.dwellMs
+          ? { ...s.chooser, dwellMs: newSettings.dwellMs }
+          : s.chooser,
+    }));
     const inputChanged =
       newSettings.inputType !== state.settings.inputType ||
       newSettings.switchKey !== state.settings.switchKey;
@@ -405,12 +432,81 @@ export class SeanceEngine {
     }
   }
 
+  private savedTourState: {
+    settings: Settings;
+    compose: ComposeState;
+    adapterType: InputType | 'scripted';
+  } | null = null;
+
+  private tourCleanup: (() => void) | null = null;
+
   startTour(): void {
-    this.updateState((s) => ({ ...s, tour: { running: true, caption: null } }));
+    if (this.store.getSnapshot().tour.running) return;
+
+    const state = this.store.getSnapshot();
+    // Save current settings, composition, and adapter type
+    this.savedTourState = {
+      settings: { ...state.settings },
+      compose: { ...state.compose },
+      adapterType: state.input.active,
+    };
+
+    // Set tour dwell time and reset composition
+    const tourSettings = validateSettings({ ...state.settings, dwellMs: 900 });
+    this.updateState((s) => ({
+      ...s,
+      settings: tourSettings,
+      chooser: { ...s.chooser, dwellMs: tourSettings.dwellMs },
+      compose: { text: '', undo: [] },
+      tour: { running: true, caption: null },
+    }));
+
+    // Switch to the scripted adapter
+    this.startAdapter('scripted');
+
+    // The scripted adapter emits nothing, so a real switch cannot disturb the tour.
+    this.tourCleanup = createTourDriver(this, 'i want water', (fn, ms) => {
+      const id = this.deps.setTimeout(fn, ms);
+      return () => {
+        this.deps.clearTimeout(id);
+      };
+    });
   }
 
   endTour(): void {
-    this.updateState((s) => ({ ...s, tour: { running: false, caption: null } }));
+    if (!this.store.getSnapshot().tour.running) return;
+
+    // Clean up the tour driver
+    this.tourCleanup?.();
+    this.tourCleanup = null;
+
+    const saved = this.savedTourState;
+    if (saved) {
+      // Restore settings, composition, and adapter
+      this.savedTourState = null;
+      this.updateState((s) => ({
+        ...s,
+        settings: saved.settings,
+        chooser: { ...s.chooser, dwellMs: saved.settings.dwellMs },
+        compose: saved.compose,
+        speak: { status: 'idle', banner: null },
+        tour: { running: false, caption: null },
+      }));
+      this.startAdapter(saved.adapterType);
+    } else {
+      this.updateState((s) => ({ ...s, tour: { running: false, caption: null } }));
+    }
+  }
+
+  /** Updates the tour caption (called by the tour driver). */
+  /** The tour's switch: one SELECT intent, exactly as a held switch would produce. */
+  tourSelect(): void {
+    if (!this.store.getSnapshot().tour.running) return;
+    this.onIntent({ kind: 'SELECT', timestampMs: this.deps.now(), holdDurationMs: 400 });
+  }
+
+  setTourCaption(caption: string | null): void {
+    this.updateState((s) => ({ ...s, tour: { ...s.tour, caption } }));
   }
 
   private updateState(updater: (s: EngineState) => EngineState): void {

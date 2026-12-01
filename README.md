@@ -80,6 +80,15 @@ times in a row and Claude finished the task with minimal changes:
     input adapter when the input type or switch key changes, camera-failure fallback to the
     keyboard, the spoken banner timer, and the app smoke test.
 
+- Tier 1.5d Seance tour and component tests:
+  - Kiro wrote the scripted adapter, the tour driver and overlay, and the component tests for the
+    board, compose bar, setup panel and settings.
+  - Claude fixed the review failures: the tour driver stalling or looping (it now derives the next
+    target from the text and board, and selects through the real chooser), a dwell timer that kept
+    its old schedule after a selection and could run two tick chains at once (found while tracing
+    the tour; a regression test was added), the tour dwell not reaching the chooser, the tour
+    overlay intro, and test stubs, timers and typings.
+
 ## License
 
 MIT - see LICENSE.

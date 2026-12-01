@@ -108,7 +108,7 @@ live in `apps/seance/e2e/`.
       the 8 x 60 limits, Restore defaults.
       Satisfies: REQ-4.3, REQ-5.1, REQ-6.1, REQ-6.2, REQ-6.4, REQ-6.5, REQ-10.2.
 
-- [ ] **TASK-SEA-15: Judge mode tour**
+- [x] **TASK-SEA-15: Judge mode tour**
       Create `engine/ScriptedAdapter.ts`, `engine/tourScript.ts` (reactive `createTourDriver`)
       and `tour/TourOverlay.tsx`; start from the header button and `?tour=1`; End tour button and
       Escape restore state. Unit test: the tour driver composes "i want water" and confirms speak

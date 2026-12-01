@@ -299,6 +299,30 @@ describe('SeanceEngine', () => {
     expect(engine.store.getSnapshot().history).toHaveLength(20);
   });
 
+  it('keeps one tick per dwell after selections (no doubled tick chains)', async () => {
+    const deps = createDeps();
+    const engine = new SeanceEngine(deps);
+    engine.start();
+    await flush();
+    for (let i = 0; i < 3; i++) {
+      select(deps.adapter);
+      await flush();
+      rest();
+      await flush();
+    }
+    let steps = 0;
+    let prev = engine.store.getSnapshot().chooser;
+    engine.store.subscribe(() => {
+      const next = engine.store.getSnapshot().chooser;
+      if (next !== prev && next.highlightedGroupIndex !== prev.highlightedGroupIndex) steps++;
+      prev = next;
+    });
+    // At least 800 ms per dwell: 8 s can hold at most 10 highlight steps.
+    vi.advanceTimersByTime(8000);
+    expect(steps).toBeLessThanOrEqual(10);
+    engine.stop();
+  });
+
   it('validates and persists settings on setSettings', () => {
     const deps = createDeps();
     const engine = new SeanceEngine(deps);

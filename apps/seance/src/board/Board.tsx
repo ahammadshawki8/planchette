@@ -5,6 +5,8 @@ import { LetterArc } from './LetterArc.js';
 import { Rails } from './Rails.js';
 import { Planchette } from './Planchette.js';
 import { Ornament } from './Ornament.js';
+import { CustomBoard } from './CustomBoard.js';
+import { getBoard } from '../boards/index.js';
 import type { SlotId } from './layout.js';
 import styles from './Board.module.css';
 
@@ -15,6 +17,17 @@ export interface SlotRegistry {
 }
 
 export function Board({ onSelectSlot }: { onSelectSlot: (id: string) => void }): JSX.Element {
+  const activeBoard = useSeance((s) => s.activeBoard);
+  const board = getBoard(activeBoard);
+  // Separate components keep each board's hooks unconditional.
+  return board.id === 'spirit' ? (
+    <SpiritBoard onSelectSlot={onSelectSlot} />
+  ) : (
+    <CustomBoard board={board} onSelectSlot={onSelectSlot} />
+  );
+}
+
+function SpiritBoard({ onSelectSlot }: { onSelectSlot: (id: string) => void }): JSX.Element {
   const candidatesMap = useSeance((s) => s.candidates);
   const highlightedGroupIndex = useSeance((s) => s.chooser.highlightedGroupIndex);
   const groups = useSeance((s) => s.chooser.groups);

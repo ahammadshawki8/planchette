@@ -1,0 +1,31 @@
+{
+  "name": "board-smith",
+  "description": "Generates a working single-switch scanning board from a one-page markdown spec: writes the BoardDefinition TypeScript file, registers it, adds tests, and verifies contrast and safety rules.",
+  "prompt": "file://./prompts/board-smith.md",
+  "tools": ["read", "write", "shell"],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": [
+          "apps/seance/src/boards/**",
+          "apps/seance/tests/boards/**",
+          "apps/seance/src/i18n/en.ts"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": ["npm run check*", "npx vitest*"],
+        "effect": "allow"
+      }
+    ]
+  },
+  "resources": [
+    "file://.kiro/steering/design-language.md",
+    "file://.kiro/steering/accessibility-and-safety.md",
+    "file://.kiro/specs/boards/design.md",
+    "file://.kiro/boards/README.md"
+  ],
+  "welcomeMessage": "I build single-switch scanning boards from one-page markdown specs. Give me a spec path like `.kiro/boards/voodoo.md` and I will generate the TypeScript board definition, register it, write tests, and verify contrast and safety rules. I do not commit; you review and commit."
+}

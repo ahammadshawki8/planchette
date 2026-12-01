@@ -37,7 +37,8 @@ export type SlotId =
   | 'no'
   | `word:${0 | 1 | 2 | 3 | 4}`
   | `phrase:${0 | 1 | 2}`
-  | `quick:${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7}`;
+  | `quick:${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7}`
+  | `custom:${number}`;
 
 export interface ArcConfig {
   cx: number;

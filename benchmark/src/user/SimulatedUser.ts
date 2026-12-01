@@ -153,9 +153,11 @@ export class SimulatedUser {
     const predict = async (): Promise<Candidate[]> => {
       const text = compose.text;
       const parts = text.split(' ');
+      const prefix = parts[parts.length - 1] ?? '';
       const raw = await this.predictor.predict({
-        prefix: parts[parts.length - 1] ?? '',
-        sentenceSoFar: text,
+        prefix,
+        // The core contract: the text before the current word.
+        sentenceSoFar: text.slice(0, text.length - prefix.length),
         partnerUtterance,
         hourOfDay: 12,
         privacy: false,

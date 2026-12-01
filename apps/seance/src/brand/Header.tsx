@@ -1,19 +1,24 @@
 import type { JSX } from 'react';
 import { Play, Settings2 } from 'lucide-react';
 import { LogoMark } from './LogoMark.js';
+import { boards } from '../boards/index.js';
 import { t } from '../i18n/t.js';
 import styles from './Header.module.css';
 
 interface HeaderProps {
   firstSelectionDone: boolean;
+  activeBoard: string;
   onTourClick: () => void;
   onSettingsClick: () => void;
+  onBoardChange: (boardId: string) => void;
 }
 
 export function Header({
   firstSelectionDone,
+  activeBoard,
   onTourClick,
   onSettingsClick,
+  onBoardChange,
 }: HeaderProps): JSX.Element {
   return (
     <header className={styles.header}>
@@ -28,6 +33,21 @@ export function Header({
         )}
       </div>
       <div className={styles.right}>
+        <select
+          value={activeBoard}
+          onChange={(e) => {
+            onBoardChange(e.target.value);
+          }}
+          data-switch-ignore
+          aria-label={t('boardSwitcher')}
+          className={styles.boardSwitcher}
+        >
+          {Object.values(boards).map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.title}
+            </option>
+          ))}
+        </select>
         <button
           type="button"
           className={styles.button}

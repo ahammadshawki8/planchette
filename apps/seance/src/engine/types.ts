@@ -42,4 +42,8 @@ export interface EngineState {
   announcement: { text: string; seq: number } | null;
   /** Last transcribed partner speech; "" if none. */
   partnerUtterance: string;
+  /** Active board ID; default "spirit". */
+  activeBoard: string;
+  /** Accumulated selection IDs for custom boards; cleared on speak. */
+  boardSelections: string[];
 }

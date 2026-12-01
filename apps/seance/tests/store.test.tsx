@@ -36,6 +36,8 @@ function createMockState(partial?: Partial<EngineState>): EngineState {
     storageAvailable: true,
     announcement: null,
     partnerUtterance: '',
+    activeBoard: 'spirit',
+    boardSelections: [],
     ...partial,
   };
 }

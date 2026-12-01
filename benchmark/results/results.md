@@ -15,9 +15,9 @@ Test set: 100 sentences sampled (seed 42) from COMM2: Keith Vertanen, "A Collect
 |---|---|---|---|---|---|
 | Row-column scanning (alphabetical) | 1.50 | 2.00 | 6.01 | 0% | 100% |
 | Linear scanning (frequency order) | 0.86 | 1.00 | 11.36 | 50% | 100% |
-| Planchette: letters only | 3.13 | 3.81 | 2.72 | -90% | 100% |
-| Planchette: + word cards | 3.18 | 3.62 | 2.69 | -81% | 100% |
-| Planchette: + AI phrases | 3.21 | 3.64 | 2.65 | -82% | 100% |
+| Planchette: letters only | 3.09 | 3.73 | 2.83 | -86% | 100% |
+| Planchette: + word cards | 3.14 | 3.63 | 2.75 | -81% | 100% |
+| Planchette: + AI phrases | 3.15 | 3.65 | 2.73 | -82% | 100% |
 
 ## Answering a partner's question
 
@@ -28,8 +28,8 @@ answer, adds at most three, and adds no negation (so "Water, thanks." answers "w
 
 | Condition | Words/min | Activations/char | Scan steps/char | Fewer activations than row-column | Completed |
 |---|---|---|---|---|---|
-| AI phrases, no partner context | 5.39 | 2.08 | 1.34 | -4% | 100% |
-| AI phrases + partner question | 5.84 | 1.86 | 1.26 | 7% | 100% |
+| AI phrases, no partner context | 5.68 | 1.94 | 1.27 | 3% | 100% |
+| AI phrases + partner question | 6.13 | 1.72 | 1.21 | 14% | 100% |
 
 AI phrases come from `openai/gpt-oss-20b` on Groq with the Seance Worker's prompt, requested at
 word boundaries only, and every answer is cached in `benchmark/results/llm-cache.json` so the run is

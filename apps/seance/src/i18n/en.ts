@@ -53,6 +53,11 @@ export const en = {
   settingsStorageUnavailable: 'Local storage is unavailable. Settings will not persist.',
   settingsNoVoice: 'No English voice found. Spoken text will be shown on screen.',
 
+  // Board switcher
+  boardSwitcher: 'Switch board',
+  boardSpirit: 'Spirit Board',
+  boardVoodoo: 'Pain Map',
+
   // Quick phrases
   quickPhrasesAdd: 'Add phrase',
   quickPhrasesEdit: 'Edit',

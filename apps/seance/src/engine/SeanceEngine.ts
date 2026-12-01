@@ -18,6 +18,7 @@ import { applyCandidate, undoCompose, currentPrefix } from './compose.js';
 import type { Speaker } from './Speaker.js';
 import { validateSettings, type SettingsStorage } from './settings.js';
 import { DEFAULT_SETTINGS } from '../data/defaults.js';
+import { getBoard } from '../boards/index.js';
 import type { ComposeState, EngineState, Settings, InputType } from './types.js';
 import { createTourDriver } from './tourScript.js';
 
@@ -108,6 +109,8 @@ export class SeanceEngine {
       storageAvailable: this.deps.storage.available,
       announcement: null,
       partnerUtterance: '',
+      activeBoard: 'spirit',
+      boardSelections: [],
     };
   }
 
@@ -254,17 +257,26 @@ export class SeanceEngine {
   }
 
   private handleChosen(candidate: Candidate): void {
+    const state = this.store.getSnapshot();
+    const isCustomBoard = state.activeBoard !== 'spirit';
+
     if (candidate.id === 'control:SPEAK') {
       this.confirmTicks = 0;
-      const state = this.store.getSnapshot();
-      if (state.compose.text.trim().length === 0) {
+
+      const textToSpeak = isCustomBoard
+        ? getBoard(state.activeBoard).compose(state.boardSelections)
+        : state.compose.text;
+
+      if (textToSpeak.trim().length === 0) {
         this.updateState((s) => ({
           ...s,
           speak: { status: 'idle', banner: 'Nothing to say yet' },
         }));
-        this.requestPrediction();
+        if (!isCustomBoard) {
+          this.requestPrediction();
+        }
       } else {
-        const displayText = this.capitalizeFirst(state.compose.text);
+        const displayText = this.capitalizeFirst(textToSpeak);
         void this.deps.speaker
           .speak(displayText, {
             voiceURI: state.settings.voiceURI,
@@ -281,12 +293,25 @@ export class SeanceEngine {
           speak: { status: 'speaking', banner: displayText },
           history: [{ text: displayText, atMs: this.deps.now() }, ...s.history].slice(0, 20),
           compose: { text: '', undo: [] },
+          boardSelections: [],
           partnerUtterance: '',
         }));
-        this.requestPrediction();
+        if (!isCustomBoard) {
+          this.requestPrediction();
+        }
       }
+    } else if (candidate.id === 'control:BACKSPACE' && isCustomBoard) {
+      const newSelections = [...state.boardSelections];
+      newSelections.pop();
+      this.updateState((s) => ({ ...s, boardSelections: newSelections }));
+      this.announceCandidate(candidate);
+    } else if (isCustomBoard) {
+      this.updateState((s) => ({
+        ...s,
+        boardSelections: [...s.boardSelections, candidate.id],
+      }));
+      this.announceCandidate(candidate);
     } else {
-      const state = this.store.getSnapshot();
       const newCompose = applyCandidate(state.compose, candidate);
       this.updateState((s) => ({ ...s, compose: newCompose }));
       this.announceCandidate(candidate);
@@ -377,7 +402,8 @@ export class SeanceEngine {
     this.deps.predictor
       .predict({
         prefix,
-        sentenceSoFar: state.compose.text,
+        // The core contract: the text before the current word (the prefix is passed separately).
+        sentenceSoFar: state.compose.text.slice(0, state.compose.text.length - prefix.length),
         partnerUtterance: state.partnerUtterance,
         hourOfDay: new Date().getHours(),
         privacy: state.settings.privacyMode,
@@ -437,6 +463,32 @@ export class SeanceEngine {
   setPartnerUtterance(text: string): void {
     this.updateState((s) => ({ ...s, partnerUtterance: text }));
     this.requestPrediction();
+  }
+
+  setBoard(id: string): void {
+    // Dynamic import would be async, so we need to import at the top instead
+    // The import is added at the top of the file
+    const board = getBoard(id);
+    this.updateState((s) => ({
+      ...s,
+      activeBoard: board.id,
+      boardSelections: [],
+      compose: { text: '', undo: [] },
+    }));
+
+    if (board.id !== 'spirit') {
+      const candidates = board.slots.map((slot) => ({
+        id: slot.candidateId,
+        label: slot.label,
+        kind: slot.kind,
+        score: board.defaultScores?.[slot.candidateId] ?? 1.0,
+      }));
+      const sum = candidates.reduce((acc, c) => acc + c.score, 0);
+      const normalized = candidates.map((c) => ({ ...c, score: c.score / sum }));
+      this.applyPrepared(normalized);
+    } else {
+      this.requestPrediction();
+    }
   }
 
   private savedTourState: {

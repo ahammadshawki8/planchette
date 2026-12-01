@@ -165,7 +165,11 @@ export class MixturePredictor implements Predictor {
    */
   async predict(context: PredictorContext): Promise<Candidate[]> {
     // 1. Run char and word models synchronously.
-    const charCandidates = ngramToCandidates(this.ngram.query(context.prefix));
+    // The character model conditions on the whole message so far (sentenceSoFar is the text
+    // before the current word), so the first letter of a word is predicted from the words before it.
+    const charCandidates = ngramToCandidates(
+      this.ngram.query(context.sentenceSoFar + context.prefix),
+    );
     const prevW = lastWord(context.sentenceSoFar);
     const wordCandidates = this.word.query(context.prefix, prevW);
 

@@ -19,16 +19,20 @@ export function App(): JSX.Element {
 
   useEffect(() => {
     engine.start();
-    return () => {
-      engine.stop();
-    };
-  }, [engine]);
 
-  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const boardId = params.get('board');
+    if (boardId) {
+      engine.setBoard(boardId);
+    }
+
     if (params.get('tour') === '1') {
       engine.startTour();
     }
+
+    return () => {
+      engine.stop();
+    };
   }, [engine]);
 
   const handleSettingsChange = (patch: Partial<Settings>): void => {
@@ -58,6 +62,10 @@ export function App(): JSX.Element {
     engine.selectSlot(id);
   };
 
+  const handleBoardChange = (boardId: string): void => {
+    engine.setBoard(boardId);
+  };
+
   return (
     <EngineProvider store={engine.store}>
       <AppContent
@@ -73,6 +81,7 @@ export function App(): JSX.Element {
         onTourStart={handleTourStart}
         onTourEnd={handleTourEnd}
         onSelectSlot={handleSelectSlot}
+        onBoardChange={handleBoardChange}
         onPartnerTranscript={(text) => {
           engine.setPartnerUtterance(text);
         }}
@@ -90,6 +99,7 @@ interface AppContentProps {
   onTourStart: () => void;
   onTourEnd: () => void;
   onSelectSlot: (id: string) => void;
+  onBoardChange: (boardId: string) => void;
   onPartnerTranscript: (text: string) => void;
 }
 
@@ -102,12 +112,14 @@ function AppContent({
   onTourStart,
   onTourEnd,
   onSelectSlot,
+  onBoardChange,
   onPartnerTranscript,
 }: AppContentProps): JSX.Element {
   const setupDone = useSeance((s) => s.settings.setupDone);
   const firstSelectionDone = useSeance((s) => s.firstSelectionDone);
   const calmMode = useSeance((s) => s.settings.calmMode);
   const switchKey = useSeance((s) => s.settings.switchKey);
+  const activeBoard = useSeance((s) => s.activeBoard);
 
   useEffect(() => {
     if (calmMode) {
@@ -121,8 +133,10 @@ function AppContent({
     <>
       <Header
         firstSelectionDone={firstSelectionDone}
+        activeBoard={activeBoard}
         onTourClick={onTourStart}
         onSettingsClick={onSettingsOpen}
+        onBoardChange={onBoardChange}
       />
       <Board onSelectSlot={onSelectSlot} />
       <PartnerQuestion />

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "planchette",
+  "version": "1.0.0",
+  "description": "Single-switch scanning board skeleton: build interfaces controlled by one blink, one keypress, or one physical switch. AI prediction moves the planchette toward what the user most likely means, so one signal can choose a letter, a word, or a whole sentence.",
+  "author": {
+    "name": "ahammadshawki8"
+  },
+  "keywords": [
+    "single switch",
+    "aac",
+    "blink",
+    "scanning board",
+    "planchette",
+    "accessibility board",
+    "assistive technology",
+    "eye blink",
+    "switch interface",
+    "probability scanning"
+  ],
+  "repository": "https://github.com/ahammadshawki8/planchette",
+  "license": "MIT"
+}

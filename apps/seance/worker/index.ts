@@ -65,6 +65,11 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
+/** A secret set through some shells carries a byte-order mark or a trailing newline. */
+function cleanKey(key: string | undefined): string {
+  return (key ?? '').replace(/^﻿/, '').trim();
+}
+
 function stripNonAsciiPrintable(s: string): string {
   return s.replace(/[^\x20-\x7E]/g, '');
 }
@@ -137,7 +142,8 @@ async function handlePhrases(request: Request, env: Env, ctx: ExecutionContext):
     return cached;
   }
 
-  if (!env.GROQ_API_KEY) {
+  const apiKey = cleanKey(env.GROQ_API_KEY);
+  if (apiKey === '') {
     return jsonResponse({ phrases: [], degraded: true }, 200);
   }
 
@@ -162,7 +168,7 @@ Hour: ${normalized.hourOfDay}`;
     const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.GROQ_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -183,6 +189,8 @@ Hour: ${normalized.hourOfDay}`;
     clearTimeout(timeoutId);
 
     if (!groqRes.ok) {
+      // Status only: never log request bodies or the key.
+      console.error('phrases: upstream status', groqRes.status);
       return jsonResponse({ phrases: [], degraded: true }, 200);
     }
 
@@ -222,8 +230,9 @@ Hour: ${normalized.hourOfDay}`;
     const response = jsonResponse({ phrases: normalized2 }, 200);
     ctx.waitUntil(cache.put(cacheKey, response.clone()));
     return response;
-  } catch {
+  } catch (err) {
     clearTimeout(timeoutId);
+    console.error('phrases: failed', err instanceof Error ? err.name : 'unknown');
     return jsonResponse({ phrases: [], degraded: true }, 200);
   }
 }
@@ -245,7 +254,8 @@ async function handleTranscribe(request: Request, env: Env): Promise<Response> {
     return jsonResponse({ error: 'body_too_large' }, 413);
   }
 
-  if (!env.GROQ_API_KEY) {
+  const apiKey = cleanKey(env.GROQ_API_KEY);
+  if (apiKey === '') {
     return jsonResponse({ text: '', degraded: true }, 200);
   }
 
@@ -264,7 +274,7 @@ async function handleTranscribe(request: Request, env: Env): Promise<Response> {
     const groqRes = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.GROQ_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
       },
       body: formData,
     });

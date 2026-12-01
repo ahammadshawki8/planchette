@@ -70,3 +70,44 @@
 
 - [ ] **TASK-PO-21: Build verification**
       Run `npm run build --workspace @planchette/possession`, verify backend/dist/server.js and ui/dist/index.mjs exist, check file sizes reasonable (< 500KB each), run smoke test importing the mount function.
+
+## Tier 3b Polish Tasks
+
+- [x] **TASK-PO-22: Add LogoMark brand component to ui/src/brand/**
+      Copy LogoMark.tsx from seance with the triangle + circle SVG and ember gradient. Same design as the Seance mark.
+
+- [x] **TASK-PO-23: Create Header component with LogoMark, wordmark, tagline, status pill**
+      Outfit 700 wordmark, mauve+ember gradient tagline "Where Every Blink Becomes a Conversation.", status pill (No project/Ready/Kiro is working/Waiting for you).
+
+- [x] **TASK-PO-24: Style scan highlight with ember glow and dim non-focus options**
+      data-focus=in gets --glow-ember + ember border, out gets 55% opacity, 220ms spring transition. Large 1.5rem+ type, generous spacing, 960px max width centered.
+
+- [x] **TASK-PO-25: Enhance App.tsx phases with progress cards**
+      AgentWorking shows scrolling progress cards (agent text merged per turn, tool calls as compact cards with status pending/in_progress/completed/failed), board shows Cancel turn + Keep watching. Tasks grouped by spec name headings.
+
+- [x] **TASK-PO-26: Implement spell mode with letter board + quick replies**
+      a-z, SPACE, BACK, SEND options + 4 quick replies (Yes, No, Continue, Stop). Typed text shows above board.
+
+- [ ] **TASK-PO-27: Add input choice toggle (Keyboard/Camera blink)**
+      Settings toggle, Camera uses BlinkAdapter through Board's createAdapter prop, fallback with notice on error.
+
+- [x] **TASK-PO-28: Backend Familiar endpoints: POST /api/familiar/import, GET /api/familiar/summary**
+      Import validates Seance JSON (max 1MB), saves to data dir; summary returns local computed summary with phrase counts from last 24 hours.
+
+- [x] **TASK-PO-29: Familiar UI panel showing latest summary**
+      Small panel in App.tsx displaying summary from GET /api/familiar/summary in a banner below the header with ghost background and mauve text.
+
+- [x] **TASK-PO-30: Tests for Board highlight (data-focus follows chooser)**
+      jsdom test: verify data-focus attribute changes with chooser state (in vs out).
+
+- [x] **TASK-PO-31: Tests for App phase rendering with fake ApiClient**
+      Project list, tasks grouped by spec, permission YES/NO/ALWAYS, progress cards rendering with fake fetch.
+
+- [x] **TASK-PO-32: Tests for spell mode text building and sending**
+      Unit test: spell mode builds text correctly with letters, BACK, SPACE, and sends on SEND selection.
+
+- [x] **TASK-PO-33: Tests for Familiar import validation and summary**
+      Unit test + fast-check property: validates import format, rejects payloads > 1MB, computes summary with phrase counts; property test verifies summary never throws and never exceeds 600 chars for any history.
+
+- [x] **TASK-PO-34: Update TASKS.md with new task entries**
+      Add TASK-PO-22 through TASK-PO-33 to .kiro/specs/possession-crew-app/TASKS.md.

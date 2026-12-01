@@ -267,6 +267,43 @@ describe('Worker /api/phrases', () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
+  it('falls back to the next model when the first is rate limited', async () => {
+    const ok = new Response(
+      JSON.stringify({
+        choices: [
+          { message: { content: JSON.stringify({ phrases: [{ text: 'Water', score: 1 }] }) } },
+        ],
+      }),
+      { status: 200 },
+    );
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 429 }))
+      .mockResolvedValueOnce(ok);
+    vi.stubGlobal('fetch', mockFetch);
+    vi.stubGlobal('caches', {
+      default: { match: vi.fn().mockResolvedValue(null), put: vi.fn() },
+    });
+    const env = makeEnv();
+    env.GROQ_API_KEY = 'test-key';
+    const req = new Request('https://example.com/api/phrases', {
+      method: 'POST',
+      body: JSON.stringify(validRequest),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const res = await worker.fetch(req, env as never, makeCtx());
+    const body = await res.json<{ phrases: Array<{ text: string }>; degraded?: boolean }>();
+    expect(body.degraded).toBeUndefined();
+    expect(body.phrases[0]?.text).toBe('Water');
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    const second = JSON.parse(
+      String((mockFetch.mock.calls[1] as [string, RequestInit])[1].body),
+    ) as {
+      model: string;
+    };
+    expect(second.model).toBe('openai/gpt-oss-120b');
+  });
+
   it('strips non-ASCII characters from phrase text', async () => {
     const mockFetch = vi.fn().mockResolvedValue(
       new Response(

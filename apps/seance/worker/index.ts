@@ -70,6 +70,9 @@ function cleanKey(key: string | undefined): string {
   return (key ?? '').replace(/^\uFEFF/, '').trim();
 }
 
+/** Tried in order; each Groq model has its own daily token quota. */
+const PHRASE_MODELS = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b'] as const;
+
 function stripNonAsciiPrintable(s: string): string {
   return s.replace(/[^\x20-\x7E]/g, '');
 }
@@ -165,26 +168,34 @@ Hour: ${normalized.hourOfDay}`;
   const timeoutId = setTimeout(() => controller.abort(), 2500);
 
   try {
-    const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'openai/gpt-oss-20b',
-        temperature: 0.4,
-        // gpt-oss is a reasoning model: keep reasoning short so the JSON fits the budget.
-        reasoning_effort: 'low',
-        max_tokens: 800,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-      }),
-      signal: controller.signal,
-    });
+    // Groq's free tier limits tokens per day per model: on a rate limit or server error, fall
+    // back to the next model (each has its own quota), all within the same 2.5 s budget.
+    let groqRes: Response | null = null;
+    for (const model of PHRASE_MODELS) {
+      groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.4,
+          // gpt-oss models reason first: keep it short so the JSON fits the budget.
+          ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+          max_tokens: 400,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        }),
+        signal: controller.signal,
+      });
+      if (groqRes.status !== 429 && groqRes.status < 500) break;
+      console.error('phrases: upstream status', groqRes.status, 'from', model);
+    }
+    if (groqRes === null) return jsonResponse({ phrases: [], degraded: true }, 200);
 
     clearTimeout(timeoutId);
 

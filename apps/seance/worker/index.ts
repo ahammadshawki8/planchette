@@ -67,7 +67,7 @@ function checkRateLimit(ip: string): boolean {
 
 /** A secret set through some shells carries a byte-order mark or a trailing newline. */
 function cleanKey(key: string | undefined): string {
-  return (key ?? '').replace(/^﻿/, '').trim();
+  return (key ?? '').replace(/^\uFEFF/, '').trim();
 }
 
 function stripNonAsciiPrintable(s: string): string {

@@ -131,7 +131,12 @@ export function App({ ctx }: AppProps): JSX.Element {
               newProgress = [
                 ...prev.progress,
                 merged,
-                { kind: 'tool_call', toolCallId: event.toolCallId, title: event.title, status: event.status },
+                {
+                  kind: 'tool_call',
+                  toolCallId: event.toolCallId,
+                  title: event.title,
+                  status: event.status,
+                },
               ];
             }
           } else {
@@ -146,7 +151,12 @@ export function App({ ctx }: AppProps): JSX.Element {
             } else {
               newProgress = [
                 ...prev.progress,
-                { kind: 'tool_call', toolCallId: event.toolCallId, title: event.title, status: event.status },
+                {
+                  kind: 'tool_call',
+                  toolCallId: event.toolCallId,
+                  title: event.title,
+                  status: event.status,
+                },
               ];
             }
           }
@@ -403,7 +413,11 @@ export function App({ ctx }: AppProps): JSX.Element {
 
 function getStatus(state: AppState): StatusKind {
   if (state.phase === 'NoSession') return 'no_project';
-  if (state.phase === 'SessionIdle' || state.phase === 'TurnComplete' || state.phase === 'SpellMode')
+  if (
+    state.phase === 'SessionIdle' ||
+    state.phase === 'TurnComplete' ||
+    state.phase === 'SpellMode'
+  )
     return 'ready';
   if (state.phase === 'AgentWorking') return 'working';
   if (state.phase === 'PermissionRequest') return 'waiting';

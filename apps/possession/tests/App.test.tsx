@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { App } from '../ui/src/App.js';
-import type { Project, Task, SessionEvent } from '../ui/src/api/client.js';
+import type { Project, Task } from '../ui/src/api/client.js';
 
 // Stub ResizeObserver
 if (typeof ResizeObserver === 'undefined') {
@@ -14,70 +14,28 @@ if (typeof ResizeObserver === 'undefined') {
   };
 }
 
-class FakeApiClient {
-  private eventHandler: ((event: SessionEvent) => void) | null = null;
-
-  constructor(public projects: Project[], public tasks: Task[]) {}
-
-  async getProjects(): Promise<Project[]> {
-    return this.projects;
-  }
-
-  async createSession(_path: string): Promise<string> {
-    const sessionId = 'test-session-1';
-    setTimeout(() => {
-      this.eventHandler?.({ kind: 'session_ready', sessionId });
-    }, 10);
-    return sessionId;
-  }
-
-  async getTasks(): Promise<Task[]> {
-    return this.tasks;
-  }
-
-  async sendPrompt(_prompt: { text?: string; taskId?: string }): Promise<void> {}
-
-  async respondPermission(_requestId: string, _optionId: string): Promise<void> {}
-
-  async cancel(): Promise<void> {}
-
-  subscribeEvents(handler: (event: SessionEvent) => void): () => void {
-    this.eventHandler = handler;
-    return () => {
-      this.eventHandler = null;
-    };
-  }
-
-  async getFamiliarSummary(): Promise<string> {
-    return 'No communication history imported yet.';
-  }
+/** A resolved fetch Response with a JSON body. */
+function respond(data: unknown, status: number): Promise<Response> {
+  return Promise.resolve(new Response(JSON.stringify(data), { status }));
 }
 
 describe('App phase rendering', () => {
-  let mockFetch: Mock;
-
-  beforeEach(() => {
-    mockFetch = vi.fn();
-  });
-
   it('renders project list in NoSession phase', async () => {
     const projects: Project[] = [
       { name: 'Project A', path: '/path/to/a' },
       { name: 'Project B', path: '/path/to/b' },
     ];
 
-    const fake = new FakeApiClient(projects, []);
-
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = async (input: RequestInfo | URL) => {
+    globalThis.fetch = (input: RequestInfo | URL, _init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       if (url.includes('/api/projects')) {
-        return new Response(JSON.stringify({ projects }), { status: 200 });
+        return respond({ projects }, 200);
       }
       if (url.includes('/api/familiar/summary')) {
-        return new Response(JSON.stringify({ summary: 'Test summary' }), { status: 200 });
+        return respond({ summary: 'Test summary' }, 200);
       }
-      return new Response('Not found', { status: 404 });
+      return respond({ error: 'not found' }, 404);
     };
 
     render(<App ctx={{ fetch: globalThis.fetch }} />);
@@ -99,16 +57,16 @@ describe('App phase rendering', () => {
     ];
 
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = async (input: RequestInfo | URL) => {
+    globalThis.fetch = (input: RequestInfo | URL, _init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       if (url.includes('/api/projects')) {
-        return new Response(JSON.stringify({ projects }), { status: 200 });
+        return respond({ projects }, 200);
       }
       if (url.includes('/api/session')) {
-        return new Response(JSON.stringify({ sessionId: 'test-session' }), { status: 200 });
+        return respond({ sessionId: 'test-session' }, 200);
       }
       if (url.includes('/api/tasks')) {
-        return new Response(JSON.stringify({ tasks }), { status: 200 });
+        return respond({ tasks }, 200);
       }
       if (url.includes('/api/events')) {
         return new Response(
@@ -119,9 +77,9 @@ describe('App phase rendering', () => {
         );
       }
       if (url.includes('/api/familiar/summary')) {
-        return new Response(JSON.stringify({ summary: 'Test summary' }), { status: 200 });
+        return respond({ summary: 'Test summary' }, 200);
       }
-      return new Response('Not found', { status: 404 });
+      return respond({ error: 'not found' }, 404);
     };
 
     render(<App ctx={{ fetch: globalThis.fetch }} />);
@@ -140,15 +98,14 @@ describe('App phase rendering', () => {
 
   it('renders permission options with YES, NO, ALWAYS', async () => {
     const projects: Project[] = [{ name: 'Test', path: '/test' }];
-    const tasks: Task[] = [];
 
     const originalFetch = globalThis.fetch;
     let eventSeq = 0;
 
-    globalThis.fetch = async (input: RequestInfo | URL) => {
+    globalThis.fetch = (input: RequestInfo | URL, _init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       if (url.includes('/api/projects')) {
-        return new Response(JSON.stringify({ projects }), { status: 200 });
+        return respond({ projects }, 200);
       }
       if (url.includes('/api/events')) {
         eventSeq++;
@@ -178,12 +135,12 @@ describe('App phase rendering', () => {
             { status: 200 },
           );
         }
-        return new Response(JSON.stringify({ events: [] }), { status: 200 });
+        return respond({ events: [] }, 200);
       }
       if (url.includes('/api/familiar/summary')) {
-        return new Response(JSON.stringify({ summary: 'Test' }), { status: 200 });
+        return respond({ summary: 'Test' }, 200);
       }
-      return new Response('Not found', { status: 404 });
+      return respond({ error: 'not found' }, 404);
     };
 
     render(<App ctx={{ fetch: globalThis.fetch }} />);

@@ -32,9 +32,7 @@ describe('Board highlight', () => {
     expect(buttons.length).toBeGreaterThan(0);
 
     // At least one button should have data-focus="in" (the highlighted group).
-    const highlightedButtons = buttons.filter(
-      (btn) => btn.getAttribute('data-focus') === 'in',
-    );
+    const highlightedButtons = buttons.filter((btn) => btn.getAttribute('data-focus') === 'in');
     expect(highlightedButtons.length).toBeGreaterThan(0);
 
     // The rest should have data-focus="out".

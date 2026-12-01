@@ -25,8 +25,9 @@ export default defineConfig({
         test: {
           name: 'possession',
           root: './apps/possession',
-          include: ['tests/**/*.test.ts'],
+          include: ['tests/**/*.test.{ts,tsx}'],
           environment: 'node',
+          setupFiles: ['./tests/setup.ts'],
         },
       },
       {

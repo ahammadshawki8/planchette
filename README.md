@@ -108,6 +108,13 @@ times in a row and Claude finished the task with minimal changes:
     Worker rejects, a detached `fetch`, timeout tests that never exercised the abort, a shared rate
     limit across tests, and test typings.
 
+- Tier 3b Possession polish review fixes:
+  - Kiro wrote the brand header, scan highlight, progress cards, permission board, spell mode and
+    the Familiar import and summary.
+  - Claude moved the Familiar logic into a tested module (its tests had re-implemented the logic
+    instead of calling it) with a kinder summary, wired the new UI tests into the root test run,
+    and fixed test fakes that read the request body from the wrong place.
+
 ## License
 
 MIT - see LICENSE.

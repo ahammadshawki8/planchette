@@ -149,6 +149,16 @@ times in a row and Claude finished the task with minimal changes:
   lines only improved predictions after a reload), replaced type-cast access with engine methods
   so "Delete my data" and import really reset and restore it, and fixed test generators and fakes.
 
+- Kiro Crew integration (Claude): matched Crew's proxy signature (header name, timestamp in
+  seconds, raw request target, secret variable), read request bodies once, exported the page as a
+  default React component, fixed the `ui.entry` path, defaulted project roots to the usual folders,
+  and added `npm run pack:crew` for a clean install.
+- Familiar end to end (Claude, found by running it inside Crew): Seance stamped spoken history with
+  the page's monotonic clock, so every import looked decades old and the summary was always empty.
+  History now uses the wall clock; the summary keeps the spoken casing and says "last 24 hours".
+- Corpus and speed (Claude): regenerated the AAC corpus to 5,535 lines and memoized the n-gram
+  training (same model, about 3x faster) so the predictor still builds in under 200 ms.
+
 ## License
 
 MIT - see LICENSE.

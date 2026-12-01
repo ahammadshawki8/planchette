@@ -29,7 +29,10 @@ export interface EngineDeps {
   speaker: Speaker;
   storage: SettingsStorage;
   createAdapter: (type: InputType | 'scripted') => SignalAdapter;
+  /** Monotonic clock for dwell and signal timing. */
   now: () => number;
+  /** Wall clock for spoken history (exported to Familiar); defaults to Date.now. */
+  wallClock?: () => number;
   setTimeout: (fn: () => void, ms: number) => number;
   clearTimeout: (id: number) => void;
   /** Optional; defaults to the prefers-reduced-motion media query when matchMedia exists. */
@@ -315,7 +318,10 @@ export class SeanceEngine {
         this.updateState((s) => ({
           ...s,
           speak: { status: 'speaking', banner: displayText },
-          history: [{ text: displayText, atMs: this.deps.now() }, ...s.history].slice(0, 20),
+          history: [
+            { text: displayText, atMs: (this.deps.wallClock ?? Date.now)() },
+            ...s.history,
+          ].slice(0, 20),
           compose: { text: '', undo: [] },
           boardSelections: [],
           partnerUtterance: '',

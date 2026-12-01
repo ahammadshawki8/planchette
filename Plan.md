@@ -733,15 +733,16 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
   - [x] P6/P7 Familiar import and caregiver summary (local)
   - [x] Live run by switch only (`apps/possession/scripts/live-switch-demo.mjs`): project, task and 3 permission approvals in 36 s with 5 presses; Kiro created the file and ticked the task
   - [x] Kiro Crew 0.14.0 installed; Possession packaged (`npm run pack:crew`) and installed in Crew
-  - [ ] Enable Possession in the Crew dashboard (owner: trust prompt), then run it inside Crew
+  - [x] Possession enabled and running inside the Crew dashboard (trusted alone via `agent.apps_trusted`; signed proxy calls; project list verified after a clean reinstall from `npm run pack:crew`)
+  - [x] Familiar end to end inside Crew: Seance export imported through the signed proxy, caregiver summary shown on the Possession page, both crons registered (found and fixed: Seance stamped history with the page clock, so every import looked older than 24 hours)
   - [ ] Familiar posts its summary through a Crew channel
 - [ ] **Tier 4 Benchmark + showcase**
   - [x] `benchmark` spec; B1 simulated user over the real chooser; B2 row-column and frequency baselines; B3 ablations with real LLM phrases (cached); B5 CSV, markdown table, SVG chart
   - [x] First results on 100 COMM2 messages: Planchette 3.1 to 3.2 wpm vs 1.5 wpm row-column (about 2.1x)
   - [x] Partner-set intent matching
   - [x] Speed upgrade shipped: generated AAC corpus + 3-group scanning, 3.14 to 3.92 wpm (2.6x row-column), 1.95 presses per char
-  - [ ] Rerun the full benchmark with LLM phrases after the Groq daily quota resets; commit results and chart
-  - [ ] More generated corpus in COMM2 style (rerun the generator on a separate model after the quota resets)
+  - [x] Full benchmark rerun with LLM phrases on the new key: 4.10 wpm vs 1.50 row-column (2.7x); partner question 5.13 to 6.16 wpm; noise 3.34 / 2.48 / 1.34 wpm at 2/5/10%
+  - [x] More generated corpus in COMM2 style (5,535 lines on gpt-oss-120b); n-gram training memoized (240 to 78 ms, identical model) so the predictor still builds under 200 ms
   - [x] B4 noise model; it found that UNDO after an accidental press lost a letter (fixed in core and engine: 0.92 to 3.17 wpm at 2% noise)
   - [x] Board system in Seance, `board-smith` agent, `planchette` power
   - [ ] Install the `planchette` power in the Kiro IDE (owner) and show it activating
@@ -753,7 +754,7 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
   - [ ] Demo video under 3:00, public on YouTube
   - [ ] Social post starting with `#KiroweenHackathon26` (owner)
   - [ ] Verify hooks fire in the Kiro IDE (screen capture for the video)
-  - [ ] Rotate the Groq API key (it appeared in a local debug log on Dec 1) and re-set the Worker secret
+  - [x] Rotate the Groq API key (it appeared in a local debug log on Dec 1) and re-set the Worker secret
   - [ ] Make the repo public, then fill the Devpost form and submit before Dec 5, 4:00 AM GMT+6
 
 **Kiro account:** the teammate's account, the owner's Google account, the owner's GitHub login and a second Google account all hit their monthly limit on Dec 1. The CLI is now on a fifth account. When a run exits 4, stop and ask the owner.

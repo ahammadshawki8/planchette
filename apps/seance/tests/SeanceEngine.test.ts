@@ -211,6 +211,17 @@ describe('SeanceEngine', () => {
     expect(engine.store.getSnapshot().announcement?.seq).toBe(2);
   });
 
+  it('stamps spoken history with the wall clock, not the monotonic dwell clock', () => {
+    // History is exported to Familiar, which summarizes the last 24 hours by real time.
+    const engine = new SeanceEngine(
+      createDeps(undefined, { now: () => 1234, wallClock: () => 1_764_590_400_000 }),
+    );
+    engine.selectSlot('char:h');
+    engine.selectSlot('control:SPEAK');
+    engine.selectSlot('control:SPEAK');
+    expect(engine.store.getSnapshot().history[0]?.atMs).toBe(1_764_590_400_000);
+  });
+
   it('shows "Nothing to say yet" when speaking empty text', () => {
     const deps = createDeps();
     const engine = new SeanceEngine(deps);

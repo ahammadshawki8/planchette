@@ -116,7 +116,6 @@ export class NgramModel implements INgramModel {
 export function trainNgramModel(corpus: string, order = 5, alphabet?: string[]): NgramModelData {
   const alpha: string[] = alphabet ?? buildDefaultAlphabet();
   const alphaSet = new Set(alpha);
-  const alphaIndex = new Map(alpha.map((ch, i) => [ch, i]));
 
   // Normalize corpus: keep only alphabet characters.
   const text = corpus
@@ -128,18 +127,18 @@ export function trainNgramModel(corpus: string, order = 5, alphabet?: string[]):
   // ngCounts[contextKey][char] = raw count
   const ngCounts = new Map<string, Map<string, number>>();
 
-  const ensureCtx = (key: string) => {
-    if (!ngCounts.has(key)) ngCounts.set(key, new Map());
-    return ngCounts.get(key)!;
-  };
-
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (ch === undefined || !alphaSet.has(ch)) continue;
     // Add to all context lengths from 0 to order-1.
     for (let len = 0; len < order && len <= i; len++) {
       const key = text.slice(i - len, i);
-      ensureCtx(key).set(ch, (ensureCtx(key).get(ch) ?? 0) + 1);
+      let ctxMap = ngCounts.get(key);
+      if (ctxMap === undefined) {
+        ctxMap = new Map();
+        ngCounts.set(key, ctxMap);
+      }
+      ctxMap.set(ch, (ctxMap.get(ch) ?? 0) + 1);
     }
   }
 
@@ -165,112 +164,37 @@ export function trainNgramModel(corpus: string, order = 5, alphabet?: string[]):
     contextKeys.add(key);
   }
 
+  // Interpolated probabilities per context, memoized: each context interpolates its own
+  // discounted counts with the (already computed) distribution of its one-shorter suffix.
+  const memo = new Map<string, number[]>();
+  const interpolated = (ctx: string): number[] => {
+    const cached = memo.get(ctx);
+    if (cached !== undefined) return cached;
+    const lower =
+      ctx.length === 0
+        ? alpha.map((ch) =>
+            contTotal > 0 ? (continuation.get(ch) ?? 0) / contTotal : 1 / alpha.length,
+          )
+        : interpolated(ctx.slice(1));
+    const ctxMap = ngCounts.get(ctx);
+    let total = 0;
+    if (ctxMap !== undefined) for (const v of ctxMap.values()) total += v;
+    let result = lower;
+    if (total > 0 && ctxMap !== undefined) {
+      const lambda = (D * ctxMap.size) / total;
+      result = alpha.map(
+        (ch, i) => Math.max((ctxMap.get(ch) ?? 0) - D, 0) / total + lambda * lower[i]!,
+      );
+    }
+    memo.set(ctx, result);
+    return result;
+  };
+
   for (const key of contextKeys) {
-    const logProbs = computeKNDistribution(
-      key,
-      alpha,
-      alphaIndex,
-      ngCounts,
-      continuation,
-      contTotal,
-      D,
-      order,
-    );
-    counts[key] = logProbs;
+    counts[key] = interpolated(key).map((p) => Math.log(Math.max(p, 1e-10)));
   }
 
   return { order, alphabet: alpha, counts, version: 1 };
-}
-
-function computeKNDistribution(
-  context: string,
-  alpha: string[],
-  alphaIndex: Map<string, number>,
-  ngCounts: Map<string, Map<string, number>>,
-  continuation: Map<string, number>,
-  contTotal: number,
-  D: number,
-  _order: number,
-): number[] {
-  const ctxMap = ngCounts.get(context);
-  const ctxTotal = ctxMap ? Array.from(ctxMap.values()).reduce((s, v) => s + v, 0) : 0;
-  const ctxUniq = ctxMap ? ctxMap.size : 0;
-
-  const logProbs = new Array<number>(alpha.length);
-
-  for (let i = 0; i < alpha.length; i++) {
-    const ch = alpha[i]!;
-    const rawCount = ctxMap?.get(ch) ?? 0;
-
-    let p: number;
-    if (ctxTotal > 0) {
-      // Higher-order estimate with absolute discounting.
-      const discounted = Math.max(rawCount - D, 0) / ctxTotal;
-      const lambda = (D * ctxUniq) / ctxTotal;
-      // Back-off to lower-order (or unigram KN).
-      const lowerP = computeLowerOrder(
-        ch,
-        context,
-        alpha,
-        alphaIndex,
-        ngCounts,
-        continuation,
-        contTotal,
-        D,
-      );
-      p = discounted + lambda * lowerP;
-    } else {
-      p = computeLowerOrder(ch, context, alpha, alphaIndex, ngCounts, continuation, contTotal, D);
-    }
-
-    // Ensure strictly positive (smoothing floor).
-    logProbs[i] = Math.log(Math.max(p, 1e-10));
-  }
-
-  return logProbs;
-}
-
-function computeLowerOrder(
-  ch: string,
-  context: string,
-  alpha: string[],
-  alphaIndex: Map<string, number>,
-  ngCounts: Map<string, Map<string, number>>,
-  continuation: Map<string, number>,
-  contTotal: number,
-  D: number,
-): number {
-  if (context.length === 0) {
-    // Unigram: Kneser-Ney continuation probability.
-    const contCount = continuation.get(ch) ?? 0;
-    if (contTotal > 0) return contCount / contTotal;
-    return 1 / alpha.length;
-  }
-
-  // Back off one character from the left.
-  const shorter = context.slice(1);
-  const shorterMap = ngCounts.get(shorter);
-  const shorterTotal = shorterMap ? Array.from(shorterMap.values()).reduce((s, v) => s + v, 0) : 0;
-  const shorterUniq = shorterMap ? shorterMap.size : 0;
-
-  if (shorterTotal === 0) {
-    return computeLowerOrder(ch, shorter, alpha, alphaIndex, ngCounts, continuation, contTotal, D);
-  }
-
-  const rawCount = shorterMap?.get(ch) ?? 0;
-  const discounted = Math.max(rawCount - D, 0) / shorterTotal;
-  const lambda = (D * shorterUniq) / shorterTotal;
-  const lowerP = computeLowerOrder(
-    ch,
-    shorter,
-    alpha,
-    alphaIndex,
-    ngCounts,
-    continuation,
-    contTotal,
-    D,
-  );
-  return discounted + lambda * lowerP;
 }
 
 /** Default alphabet: lowercase a-z, space, newline. */

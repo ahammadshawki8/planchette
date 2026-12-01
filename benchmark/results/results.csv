@@ -1,8 +1,11 @@
 set,condition,sentences,completion_rate,activations_per_char,scan_steps_per_char,chars_per_min,words_per_min,activation_savings_vs_row_column
 main,"Row-column scanning (alphabetical)",100,1.000,2.000,6.009,7.49,1.50,0.000
 main,"Linear scanning (frequency order)",100,1.000,1.000,11.362,4.28,0.86,0.500
-main,"Planchette: letters only",100,1.000,3.726,2.829,15.46,3.09,-0.863
-main,"Planchette: + word cards",100,1.000,3.630,2.746,15.69,3.14,-0.815
-main,"Planchette: + AI phrases",100,1.000,3.647,2.729,15.75,3.15,-0.823
-partner,"AI phrases, no partner context",30,1.000,1.936,1.275,28.42,5.68,0.032
-partner,"AI phrases + partner question",30,1.000,1.723,1.208,30.66,6.13,0.139
+main,"Planchette: letters only",100,1.000,2.059,2.613,19.75,3.95,-0.029
+main,"Planchette: + word cards",100,1.000,1.859,2.500,20.49,4.10,0.070
+main,"Planchette: + AI phrases",100,1.000,1.870,2.493,20.51,4.10,0.065
+noise,"Planchette with 2% false and missed presses",100,1.000,2.077,2.859,16.69,3.34,-0.039
+noise,"Planchette with 5% false and missed presses",100,1.000,2.399,3.415,12.39,2.48,-0.199
+noise,"Planchette with 10% false and missed presses",100,1.000,3.346,4.952,6.69,1.34,-0.673
+partner,"AI phrases, no partner context",30,1.000,1.290,1.727,25.65,5.13,0.355
+partner,"AI phrases + partner question",30,1.000,1.124,1.435,30.78,6.16,0.438

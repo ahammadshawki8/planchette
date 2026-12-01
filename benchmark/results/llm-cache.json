@@ -13764,5 +13764,1137 @@
    "text": "call my grandma",
    "score": 0.11891117478510028
   }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"are you still trying to get a place\"]": [
+  {
+   "text": "Yes, still looking",
+   "score": 0.1529790660225443
+  },
+  {
+   "text": "Still searching",
+   "score": 0.14814814814814817
+  },
+  {
+   "text": "Yes, still on the hunt",
+   "score": 0.1449275362318841
+  },
+  {
+   "text": "Still trying to find one",
+   "score": 0.14170692431562
+  },
+  {
+   "text": "Still looking for a place",
+   "score": 0.14009661835748793
+  },
+  {
+   "text": "Still looking",
+   "score": 0.13687600644122386
+  },
+  {
+   "text": "Still searching",
+   "score": 0.1352657004830918
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"what do you think about the spiritual factor in making money\"]": [
+  {
+   "text": "I think it's about intention and gratitude",
+   "score": 0.17142857142857146
+  },
+  {
+   "text": "It feels like aligning with a higher purpose",
+   "score": 0.16190476190476194
+  },
+  {
+   "text": "I see it as a way to serve others",
+   "score": 0.16761904761904764
+  },
+  {
+   "text": "It reminds me that money can be a tool",
+   "score": 0.16380952380952382
+  },
+  {
+   "text": "I feel its about balance and giving back",
+   "score": 0.16571428571428573
+  },
+  {
+   "text": "Its about using wealth to create positive change",
+   "score": 0.16952380952380955
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"how was your trip\"]": [
+  {
+   "text": "It was amazing, thanks for asking!",
+   "score": 0.17757009345794392
+  },
+  {
+   "text": "Great, I loved the sights!",
+   "score": 0.17196261682242991
+  },
+  {
+   "text": "It was fun, I saw a lot!",
+   "score": 0.16822429906542058
+  },
+  {
+   "text": "Awesome, the food was great!",
+   "score": 0.16448598130841122
+  },
+  {
+   "text": "It was good, I relaxed a lot!",
+   "score": 0.16074766355140188
+  },
+  {
+   "text": "Wonderful, I took many photos!",
+   "score": 0.15700934579439252
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"are you coming to the party\"]": [
+  {
+   "text": "Yes, I'll be there!",
+   "score": 0.13475177304964536
+  },
+  {
+   "text": "Sorry, I can't make it.",
+   "score": 0.1276595744680851
+  },
+  {
+   "text": "Maybe next time.",
+   "score": 0.1205673758865248
+  },
+  {
+   "text": "Count me in!",
+   "score": 0.1276595744680851
+  },
+  {
+   "text": "I need to check my schedule.",
+   "score": 0.12482269503546098
+  },
+  {
+   "text": "I'll bring a gift.",
+   "score": 0.12340425531914892
+  },
+  {
+   "text": "Can you give me details?",
+   "score": 0.12198581560283686
+  },
+  {
+   "text": "I might be late.",
+   "score": 0.11914893617021274
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i m finding it difficult to get my clinicals done in this small hospital\"]": [
+  {
+   "text": "I need more help with my clinicals",
+   "score": 0.1300578034682081
+  },
+  {
+   "text": "Can we get more support for my clinicals",
+   "score": 0.12283236994219654
+  },
+  {
+   "text": "I feel stuck with my clinicals",
+   "score": 0.1271676300578035
+  },
+  {
+   "text": "I need extra time for my clinicals",
+   "score": 0.12427745664739887
+  },
+  {
+   "text": "Can we discuss my clinical workload",
+   "score": 0.12572254335260116
+  },
+  {
+   "text": "Im overwhelmed with my clinicals",
+   "score": 0.12138728323699423
+  },
+  {
+   "text": "I need guidance on my clinicals",
+   "score": 0.1286127167630058
+  },
+  {
+   "text": "Can we find a solution for my clinicals",
+   "score": 0.11994219653179192
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i just wanted to tell you that i really like that shirt you are wearing\"]": [
+  {
+   "text": "Thanks! I love it too.",
+   "score": 0.1765799256505576
+  },
+  {
+   "text": "Glad you like it!",
+   "score": 0.17100371747211898
+  },
+  {
+   "text": "Its my favorite color.",
+   "score": 0.16728624535315986
+  },
+  {
+   "text": "I picked it on purpose.",
+   "score": 0.16356877323420074
+  },
+  {
+   "text": "It makes me feel good.",
+   "score": 0.16171003717472118
+  },
+  {
+   "text": "I thought it would match you.",
+   "score": 0.15985130111524162
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i want to take you out to dinner on your birthday\"]": [
+  {
+   "text": "Sounds great, thanks!",
+   "score": 0.17823639774859287
+  },
+  {
+   "text": "That would be lovely!",
+   "score": 0.1726078799249531
+  },
+  {
+   "text": "Id love that, thanks!",
+   "score": 0.16885553470919326
+  },
+  {
+   "text": "Sure, Id love to!",
+   "score": 0.1651031894934334
+  },
+  {
+   "text": "Thats sweet, thanks!",
+   "score": 0.15947467166979362
+  },
+  {
+   "text": "Im excited, thanks!",
+   "score": 0.15572232645403375
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i will be able to submit my term paper early\"]": [
+  {
+   "text": "i'm proud of you",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "great job",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "you did it",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "well done",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "nice work",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "awesome",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "you rock",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "keep it up",
+   "score": 0.12499999999999999
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i found the poem quite interesting\"]": [
+  {
+   "text": "I liked the rhythm too",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "It made me think a lot",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "I felt the emotions well",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "The imagery was vivid",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "I could hear the beat in my head",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "It felt like a conversation",
+   "score": 0.16666666666666666
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i love your new haircut\"]": [
+  {
+   "text": "Thanks! I love it too",
+   "score": 0.1765799256505576
+  },
+  {
+   "text": "Glad you like it",
+   "score": 0.17100371747211898
+  },
+  {
+   "text": "It feels great",
+   "score": 0.16728624535315986
+  },
+  {
+   "text": "I was hoping you'd notice",
+   "score": 0.16356877323420074
+  },
+  {
+   "text": "It was a new look for me",
+   "score": 0.16171003717472118
+  },
+  {
+   "text": "I tried something different",
+   "score": 0.15985130111524162
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"what can my daughter do to improve her grade in your class\"]": [
+  {
+   "text": "She could study more regularly",
+   "score": 0.13138686131386862
+  },
+  {
+   "text": "Try reviewing the notes after class",
+   "score": 0.1240875912408759
+  },
+  {
+   "text": "Practice past quizzes could help",
+   "score": 0.12846715328467154
+  },
+  {
+   "text": "Ask for extra help during office hours",
+   "score": 0.12700729927007298
+  },
+  {
+   "text": "Work on time management for assignments",
+   "score": 0.12554744525547445
+  },
+  {
+   "text": "Join a study group with classmates",
+   "score": 0.12262773722627736
+  },
+  {
+   "text": "Use flashcards for key concepts",
+   "score": 0.12116788321167882
+  },
+  {
+   "text": "Set specific study goals each week",
+   "score": 0.11970802919708028
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i have to withdraw bucks from my account\"]": [
+  {
+   "text": "Sure, I can help with that",
+   "score": 0.13342696629213482
+  },
+  {
+   "text": "Do you need a receipt?",
+   "score": 0.12640449438202248
+  },
+  {
+   "text": "Which account?",
+   "score": 0.12359550561797752
+  },
+  {
+   "text": "How much would you like?",
+   "score": 0.12921348314606743
+  },
+  {
+   "text": "Do you want cash or a transfer?",
+   "score": 0.125
+  },
+  {
+   "text": "Do you need a card?",
+   "score": 0.12219101123595505
+  },
+  {
+   "text": "Would you like a confirmation?",
+   "score": 0.12078651685393257
+  },
+  {
+   "text": "Is this for a purchase?",
+   "score": 0.11938202247191011
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"are you going to going to any games this weekend\"]": [
+  {
+   "text": "Yes, Im going to the baseball game Saturday.",
+   "score": 0.13196480938416422
+  },
+  {
+   "text": "No, Im staying home this weekend.",
+   "score": 0.12463343108504397
+  },
+  {
+   "text": "Maybe, Im not sure yet.",
+   "score": 0.11730205278592376
+  },
+  {
+   "text": "Im going to a soccer match on Sunday.",
+   "score": 0.12903225806451613
+  },
+  {
+   "text": "Ill be at the basketball game Friday night.",
+   "score": 0.12756598240469208
+  },
+  {
+   "text": "Im planning to watch a game on TV instead.",
+   "score": 0.12023460410557184
+  },
+  {
+   "text": "Im going to a local football game Saturday.",
+   "score": 0.12609970674486803
+  },
+  {
+   "text": "Im not going to any games this weekend.",
+   "score": 0.12316715542521993
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i went to see that movie\"]": [
+  {
+   "text": "It was amazing!",
+   "score": 0.17823639774859287
+  },
+  {
+   "text": "I loved the ending.",
+   "score": 0.1726078799249531
+  },
+  {
+   "text": "The acting was top-notch.",
+   "score": 0.16885553470919326
+  },
+  {
+   "text": "I can't wait to watch it again.",
+   "score": 0.1651031894934334
+  },
+  {
+   "text": "The soundtrack was unforgettable.",
+   "score": 0.15947467166979362
+  },
+  {
+   "text": "It made me cry a lot.",
+   "score": 0.15572232645403375
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"hey this foundation works great\"]": [
+  {
+   "text": "Thanks!",
+   "score": 0.17890772128060262
+  },
+  {
+   "text": "Glad to hear that!",
+   "score": 0.1694915254237288
+  },
+  {
+   "text": "It really does help.",
+   "score": 0.16572504708097927
+  },
+  {
+   "text": "I love it too!",
+   "score": 0.16007532956685497
+  },
+  {
+   "text": "Makes a big difference.",
+   "score": 0.1638418079096045
+  },
+  {
+   "text": "Its a game changer.",
+   "score": 0.16195856873822972
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"when are we going to go shopping\"]": [
+  {
+   "text": "When are we going to go shopping?",
+   "score": 0.13268156424581004
+  },
+  {
+   "text": "What time for shopping?",
+   "score": 0.12569832402234637
+  },
+  {
+   "text": "Let's shop soon!",
+   "score": 0.12290502793296089
+  },
+  {
+   "text": "When can we shop?",
+   "score": 0.12849162011173185
+  },
+  {
+   "text": "Ready to shop?",
+   "score": 0.11871508379888268
+  },
+  {
+   "text": "When's our shopping trip?",
+   "score": 0.12569832402234637
+  },
+  {
+   "text": "Can we shop today?",
+   "score": 0.12150837988826815
+  },
+  {
+   "text": "When do we go shopping?",
+   "score": 0.12430167597765363
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"do you pretty much just use microsoft office\"]": [
+  {
+   "text": "Yes, mostly Word and Excel",
+   "score": 0.17578125
+  },
+  {
+   "text": "Mostly Word, a bit of PowerPoint",
+   "score": 0.166015625
+  },
+  {
+   "text": "I use Word, Excel, and Outlook",
+   "score": 0.171875
+  },
+  {
+   "text": "Just Office, nothing else",
+   "score": 0.15625
+  },
+  {
+   "text": "I stick to Word and Excel",
+   "score": 0.169921875
+  },
+  {
+   "text": "Only Office apps, no others",
+   "score": 0.16015625
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i have a fruit cup and a coffee\"]": [
+  {
+   "text": "I like the fruit cup",
+   "score": 0.17142857142857143
+  },
+  {
+   "text": "Coffee tastes good",
+   "score": 0.1619047619047619
+  },
+  {
+   "text": "I want more fruit",
+   "score": 0.1523809523809524
+  },
+  {
+   "text": "Coffee is hot",
+   "score": 0.14285714285714285
+  },
+  {
+   "text": "The cup is sweet",
+   "score": 0.13333333333333333
+  },
+  {
+   "text": "I need a nap",
+   "score": 0.12380952380952381
+  },
+  {
+   "text": "I feel happy",
+   "score": 0.11428571428571428
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"mom would love the crystal flower vase for her birthday present\"]": [
+  {
+   "text": "I think mom would love it",
+   "score": 0.17307692307692307
+  },
+  {
+   "text": "It would be a great gift",
+   "score": 0.16346153846153846
+  },
+  {
+   "text": "She would be so happy",
+   "score": 0.1692307692307692
+  },
+  {
+   "text": "It fits her style",
+   "score": 0.16538461538461538
+  },
+  {
+   "text": "Its a beautiful choice",
+   "score": 0.16153846153846152
+  },
+  {
+   "text": "I can see her smile",
+   "score": 0.1673076923076923
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"what time is your appointment\"]": [
+  {
+   "text": "at 3 pm",
+   "score": 0.18410852713178294
+  },
+  {
+   "text": "in the morning",
+   "score": 0.1744186046511628
+  },
+  {
+   "text": "tomorrow at 10",
+   "score": 0.17054263565891473
+  },
+  {
+   "text": "next week",
+   "score": 0.16472868217054262
+  },
+  {
+   "text": "this afternoon",
+   "score": 0.15503875968992248
+  },
+  {
+   "text": "later today",
+   "score": 0.1511627906976744
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"could you tell me about that one instead\"]": [
+  {
+   "text": "Could you tell me about that one instead?",
+   "score": 0.12978142076502733
+  },
+  {
+   "text": "Could you tell me about that one instead?",
+   "score": 0.1284153005464481
+  },
+  {
+   "text": "Could you tell me about that one instead?",
+   "score": 0.12704918032786888
+  },
+  {
+   "text": "Could you tell me about that one instead?",
+   "score": 0.12568306010928965
+  },
+  {
+   "text": "Could you tell me about that one instead?",
+   "score": 0.1243169398907104
+  },
+  {
+   "text": "Could you tell me about that one instead?",
+   "score": 0.12295081967213116
+  },
+  {
+   "text": "Could you tell me about that one instead?",
+   "score": 0.12158469945355192
+  },
+  {
+   "text": "Could you tell me about that one instead?",
+   "score": 0.12021857923497269
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"we have had really nice weather lately\"]": [
+  {
+   "text": "Yes, it's been sunny and warm!",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I love the sunshine today!",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "It feels like summer already!",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "Great weather for a walk, right?",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "Makes me want to go outside!",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "Hope it stays like this!",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "Perfect for a picnic!",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "Can't wait to enjoy it more!",
+   "score": 0.12499999999999999
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"do you want to go to the movies\"]": [
+  {
+   "text": "Sure, what time?",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "Sounds good, what movie?",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "Id love to, when?",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "Yes, lets pick a film",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "Absolutely, whats the plan?",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "Count me in, whats the show?",
+   "score": 0.16666666666666666
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"is there anything i could do outside of class for extra credit\"]": [
+  {
+   "text": "Sure, I can help you find some extra projects",
+   "score": 0.15517241379310345
+  },
+  {
+   "text": "Maybe a research paper or a presentation?",
+   "score": 0.14655172413793102
+  },
+  {
+   "text": "You could volunteer for a related event",
+   "score": 0.13793103448275862
+  },
+  {
+   "text": "Try writing a short essay on the topic",
+   "score": 0.12931034482758622
+  },
+  {
+   "text": "Or create a visual aid for the class",
+   "score": 0.12068965517241378
+  },
+  {
+   "text": "I can suggest some online resources",
+   "score": 0.11206896551724138
+  },
+  {
+   "text": "Let me know what interests you",
+   "score": 0.10344827586206896
+  },
+  {
+   "text": "We can brainstorm ideas together",
+   "score": 0.09482758620689656
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i will call you back later after i eat dinner\"]": [
+  {
+   "text": "Sure, just let me know when you're free",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "Sounds good, I'll wait for your call",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "Okay, talk to you after dinner",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "No rush, call when you're ready",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I'll be here when you get back",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "Let me know when you're done eating",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I'll call you back after your meal",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "Just ping me when you're done",
+   "score": 0.12499999999999999
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"what are you planning to do when you get out of high school\"]": [
+  {
+   "text": "I want to travel and learn new skills",
+   "score": 0.13254786450662737
+  },
+  {
+   "text": "Maybe start a small business or freelance work",
+   "score": 0.12518409425625918
+  },
+  {
+   "text": "I plan to go to college and study engineering",
+   "score": 0.1296023564064801
+  },
+  {
+   "text": "Thinking about joining the military or a service program",
+   "score": 0.12076583210603827
+  },
+  {
+   "text": "I hope to volunteer and help my community",
+   "score": 0.12371134020618554
+  },
+  {
+   "text": "Maybe take a gap year and explore different hobbies",
+   "score": 0.12223858615611191
+  },
+  {
+   "text": "I want to learn a new language and travel",
+   "score": 0.12665684830633284
+  },
+  {
+   "text": "Plan to work part-time and save for future goals",
+   "score": 0.11929307805596465
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i saw you talking to your sister and your cousin\"]": [
+  {
+   "text": "I was just checking in with them",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I was just catching up with them",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I was just talking about something else",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I was just saying hi to them",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I was just sharing a story with them",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I was just asking them a question",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I was just joking with them",
+   "score": 0.12499999999999999
+  },
+  {
+   "text": "I was just looking for their help",
+   "score": 0.12499999999999999
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"can you give me the crushed red pepper\"]": [
+  {
+   "text": "Sure, here you go!",
+   "score": 0.1765799256505576
+  },
+  {
+   "text": "Got it, just a moment.",
+   "score": 0.17100371747211898
+  },
+  {
+   "text": "Here it is, no problem.",
+   "score": 0.16728624535315986
+  },
+  {
+   "text": "Absolutely, one second.",
+   "score": 0.16356877323420074
+  },
+  {
+   "text": "Right away, take care.",
+   "score": 0.16171003717472118
+  },
+  {
+   "text": "Sure thing, just a sec.",
+   "score": 0.15985130111524162
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"do you have trouble understanding that too\"]": [
+  {
+   "text": "Yes, I do. Its hard to follow sometimes",
+   "score": 0.13138686131386862
+  },
+  {
+   "text": "I get lost in the details, sorry",
+   "score": 0.1240875912408759
+  },
+  {
+   "text": "I need you to speak slower, please",
+   "score": 0.12846715328467154
+  },
+  {
+   "text": "Can you repeat that in simpler words?",
+   "score": 0.12700729927007298
+  },
+  {
+   "text": "Im not catching all the points",
+   "score": 0.12554744525547445
+  },
+  {
+   "text": "Could you pause after each idea?",
+   "score": 0.12262773722627736
+  },
+  {
+   "text": "Im having trouble keeping up",
+   "score": 0.12116788321167882
+  },
+  {
+   "text": "Lets break it down into steps",
+   "score": 0.11970802919708028
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i would like to place an order\"]": [
+  {
+   "text": "i would like to place an order",
+   "score": 0.1361031518624642
+  },
+  {
+   "text": "i would like to place an order for a pizza",
+   "score": 0.12893982808022925
+  },
+  {
+   "text": "i would like to place an order for a coffee",
+   "score": 0.12607449856733524
+  },
+  {
+   "text": "i would like to place an order for a sandwich",
+   "score": 0.12464183381088825
+  },
+  {
+   "text": "i would like to place an order for a drink",
+   "score": 0.12320916905444126
+  },
+  {
+   "text": "i would like to place an order for a meal",
+   "score": 0.12177650429799428
+  },
+  {
+   "text": "i would like to place an order for a dessert",
+   "score": 0.12034383954154729
+  },
+  {
+   "text": "i would like to place an order for a snack",
+   "score": 0.11891117478510028
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"what was the question\"]": [
+  {
+   "text": "What was the question?",
+   "score": 0.17823639774859287
+  },
+  {
+   "text": "Can you repeat the question?",
+   "score": 0.1726078799249531
+  },
+  {
+   "text": "I didn't catch that. What was it?",
+   "score": 0.16885553470919326
+  },
+  {
+   "text": "Sorry, what did you ask?",
+   "score": 0.1651031894934334
+  },
+  {
+   "text": "Could you say that again?",
+   "score": 0.15947467166979362
+  },
+  {
+   "text": "What did you want to know?",
+   "score": 0.15572232645403375
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"is it supposed to rain\"]": [
+  {
+   "text": "is it supposed to rain today?",
+   "score": 0.1776061776061776
+  },
+  {
+   "text": "is it supposed to rain tomorrow?",
+   "score": 0.17374517374517376
+  },
+  {
+   "text": "is it supposed to rain now?",
+   "score": 0.1698841698841699
+  },
+  {
+   "text": "is it supposed to rain outside?",
+   "score": 0.1640926640926641
+  },
+  {
+   "text": "is it supposed to rain in the city?",
+   "score": 0.16023166023166024
+  },
+  {
+   "text": "is it supposed to rain at the park?",
+   "score": 0.15444015444015446
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"am i able to return my merchandise at this location\"]": [
+  {
+   "text": "Yes, you can return it here.",
+   "score": 0.17690875232774675
+  },
+  {
+   "text": "Sure, returns are accepted here.",
+   "score": 0.17132216014897583
+  },
+  {
+   "text": "You can bring it back to this store.",
+   "score": 0.1675977653631285
+  },
+  {
+   "text": "Returns are allowed at this location.",
+   "score": 0.1638733705772812
+  },
+  {
+   "text": "You can return it here, no problem.",
+   "score": 0.16201117318435757
+  },
+  {
+   "text": "This place accepts returns.",
+   "score": 0.15828677839851027
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"what s duke into lately\"]": [
+  {
+   "text": "Whats Duke into lately?",
+   "score": 0.17690875232774675
+  },
+  {
+   "text": "Whats Duke been up to?",
+   "score": 0.17132216014897583
+  },
+  {
+   "text": "Whats Dukes new hobby?",
+   "score": 0.1675977653631285
+  },
+  {
+   "text": "Whats Duke been watching?",
+   "score": 0.1638733705772812
+  },
+  {
+   "text": "Whats Dukes favorite game?",
+   "score": 0.16201117318435757
+  },
+  {
+   "text": "Whats Dukes latest interest?",
+   "score": 0.15828677839851027
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"i would like a double double lettuce and tomato only\"]": [
+  {
+   "text": "Sure thing, no onions please",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "Got it, no pickles",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "All good, no cheese",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "Will do, no ketchup",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "Okay, no mayo",
+   "score": 0.16666666666666666
+  },
+  {
+   "text": "Fine, no mustard",
+   "score": 0.16666666666666666
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"will the final be open book\"]": [
+  {
+   "text": "Yes, it's open book",
+   "score": 0.14094955489614241
+  },
+  {
+   "text": "No, it's closed book",
+   "score": 0.13353115727002968
+  },
+  {
+   "text": "I think it's open book",
+   "score": 0.13056379821958455
+  },
+  {
+   "text": "I don't know, maybe open",
+   "score": 0.1261127596439169
+  },
+  {
+   "text": "Probably open book",
+   "score": 0.1231454005934718
+  },
+  {
+   "text": "Maybe it's closed",
+   "score": 0.11869436201780416
+  },
+  {
+   "text": "I guess it's open",
+   "score": 0.11572700296735905
+  },
+  {
+   "text": "Not sure, maybe open",
+   "score": 0.11127596439169139
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"yes i want to rest\"]": [
+  {
+   "text": "yes i want to rest",
+   "score": 0.14094955489614241
+  },
+  {
+   "text": "i need a break",
+   "score": 0.13353115727002968
+  },
+  {
+   "text": "i'm tired",
+   "score": 0.13056379821958455
+  },
+  {
+   "text": "time to sleep",
+   "score": 0.1261127596439169
+  },
+  {
+   "text": "i'm exhausted",
+   "score": 0.1231454005934718
+  },
+  {
+   "text": "i'm ready to nap",
+   "score": 0.11869436201780416
+  },
+  {
+   "text": "i'm feeling sleepy",
+   "score": 0.11572700296735905
+  },
+  {
+   "text": "i need to recharge",
+   "score": 0.11127596439169139
+  }
+ ],
+ "[\"openai/gpt-oss-20b\",\"\",\"you need to exercise your obese dog\"]": [
+  {
+   "text": "I don't have a dog",
+   "score": 0.1935483870967742
+  },
+  {
+   "text": "I don't exercise dogs",
+   "score": 0.18279569892473116
+  },
+  {
+   "text": "I don't have a pet",
+   "score": 0.17204301075268816
+  },
+  {
+   "text": "I don't know how to exercise a dog",
+   "score": 0.16129032258064516
+  },
+  {
+   "text": "I don't have a dog to exercise",
+   "score": 0.15053763440860213
+  },
+  {
+   "text": "I don't have a dog to exercise",
+   "score": 0.13978494623655913
+  }
  ]
 }

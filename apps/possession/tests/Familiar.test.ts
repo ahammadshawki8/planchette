@@ -50,8 +50,10 @@ describe('summarize', () => {
     const summary = summarize(history, NOW);
     expect(summary).toContain('5 messages');
     expect(summary).toContain('mostly in the evening');
-    expect(summary).toContain('"i want water" 3 times');
-    expect(summary.indexOf('i want water')).toBeLessThan(summary.indexOf('thank you'));
+    expect(summary).toContain('In the last 24 hours they shared 5 messages');
+    // Lines that differ only in case or spacing count together, shown as first spoken.
+    expect(summary).toContain('"I want water" 3 times');
+    expect(summary.indexOf('I want water')).toBeLessThan(summary.indexOf('Thank you'));
   });
 });
 

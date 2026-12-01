@@ -56,7 +56,6 @@ function partOfDay(atMs: number): 'morning' | 'afternoon' | 'evening' | 'night' 
 /** Keeps the summary plain ASCII however the lines were typed. */
 function clean(text: string): string {
   return text
-    .toLowerCase()
     .replace(/[^\x20-\x7e]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -71,10 +70,15 @@ export function summarize(history: readonly SpokenLine[], nowMs: number): string
   if (recent.length === 0) return 'No messages in the last 24 hours.';
 
   const counts = new Map<string, number>();
+  const shown = new Map<string, string>(); // first spoken form of each line
   const parts = new Map<string, number>();
   for (const line of recent) {
     const text = clean(line.text).slice(0, 40);
-    if (text !== '') counts.set(text, (counts.get(text) ?? 0) + 1);
+    const key = text.toLowerCase();
+    if (key !== '') {
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+      if (!shown.has(key)) shown.set(key, text);
+    }
     const part = partOfDay(line.atMs);
     parts.set(part, (parts.get(part) ?? 0) + 1);
   }
@@ -82,12 +86,15 @@ export function summarize(history: readonly SpokenLine[], nowMs: number): string
   const top = [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, 3)
-    .map(([text, n]) => (n > 1 ? `"${text}" ${String(n)} times` : `"${text}" once`));
+    .map(([key, n]) => {
+      const text = shown.get(key) ?? key;
+      return n > 1 ? `"${text}" ${String(n)} times` : `"${text}" once`;
+    });
   const busiest = [...parts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'day';
   const noun = recent.length === 1 ? 'message' : 'messages';
 
   const summary =
-    `Yesterday they shared ${String(recent.length)} ${noun}, mostly in the ${busiest}.` +
+    `In the last 24 hours they shared ${String(recent.length)} ${noun}, mostly in the ${busiest}.` +
     (top.length > 0 ? ` Most often: ${top.join(', ')}.` : '');
   return summary.slice(0, MAX_SUMMARY_CHARS);
 }

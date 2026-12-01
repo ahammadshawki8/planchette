@@ -4,5 +4,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 1rem 1.5rem 1.5rem;
+  /* Room for the fixed compose bar so nothing on the board sits under it. */
+  padding: 1rem 1.5rem calc(96px + 1rem);
 }

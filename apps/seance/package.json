@@ -8,6 +8,7 @@
     "build": "tsc --build tsconfig.build.json && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "e2e": "playwright test",
     "dev:worker": "wrangler dev",
     "deploy": "npm run build && wrangler deploy"
   },

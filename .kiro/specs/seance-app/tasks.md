@@ -121,7 +121,7 @@ live in `apps/seance/e2e/`.
       TourOverlay. Replace the placeholder `App.test.tsx` with a smoke test of the assembled app.
       Satisfies: REQ-1.1, REQ-2.1, REQ-11.1.
 
-- [ ] **TASK-SEA-17: Playwright e2e and axe**
+- [x] **TASK-SEA-17: Playwright e2e and axe**
       Create `apps/seance/playwright.config.ts` (Chromium, `vite preview` web server, port 4173)
       and the eight scenarios in design.md under `e2e/`, each with an axe-core check. Add an
       `e2e` script to `apps/seance/package.json` and a root `e2e` script. Add a separate `e2e` job
@@ -152,7 +152,7 @@ live in `apps/seance/e2e/`.
       any valid state; parseImport never throws on any string.
       Satisfies: REQ-14.1, REQ-14.2, REQ-14.3, REQ-14.4.
 
-- [ ] **TASK-SEA-21: Playwright e2e and axe**
+- [x] **TASK-SEA-21: Playwright e2e and axe**
       Create `apps/seance/playwright.config.ts` (Chromium, webServer `npm run build && npx vite
 preview --port 4173 --strictPort` with cwd apps/seance, baseURL http://localhost:4173).
       `apps/seance/e2e/*.spec.ts`: (1) first run shows setup; Skip setup hides it; (2) click

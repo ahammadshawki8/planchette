@@ -26,3 +26,34 @@ jobs:
 
       - name: Run checks
         run: npm run check
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read .nvmrc
+        id: nvmrc
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.nvmrc.outputs.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build core
+        run: npm run build -w @planchette/core
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/seance
+
+      - name: Run end-to-end tests with axe
+        run: npm run e2e
+        env:
+          CI: 'true'

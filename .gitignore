@@ -47,3 +47,7 @@ benchmark/data/external/
 
 # Built Crew app package (generated)
 apps/possession/crew-dist/
+
+# Playwright output
+test-results/
+playwright-report/

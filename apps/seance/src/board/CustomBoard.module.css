@@ -1,6 +1,8 @@
 .customBoard {
   position: relative;
-  width: 100%;
+  /* Fits the viewport above the fixed compose bar, like the spirit board. */
+  width: min(100% - 3rem, 1100px, calc((100dvh - 56px - 140px) * 2));
+  margin: 1rem auto calc(96px + 1rem);
   aspect-ratio: 2 / 1;
   background: var(--color-surface);
   border: 1px solid var(--color-border);

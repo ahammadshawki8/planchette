@@ -19,6 +19,8 @@ export interface BoardProps {
   onSelect: (candidate: Candidate) => void;
   /** Injected for tests; defaults to a Space-key switch. */
   createAdapter?: () => SignalAdapter;
+  /** Optional spec groups for SessionIdle rendering with headings */
+  specGroups?: Array<{ specName: string; tasks: Array<{ taskId: string; title: string }> }>;
 }
 
 const CONFIG: ChooserConfig = {
@@ -52,6 +54,7 @@ export function Board({
   candidates,
   onSelect,
   createAdapter = defaultAdapter,
+  specGroups,
 }: BoardProps): JSX.Element {
   const [chooser, setChooser] = useState<ChooserState>(EMPTY);
   // The switch and the timer call back outside React; they read the latest values from refs.
@@ -122,6 +125,73 @@ export function Board({
 
   const highlighted = chooser.groups[chooser.highlightedGroupIndex];
   const inFocus = new Set(highlighted?.candidates.map((c) => c.id) ?? []);
+
+  if (specGroups !== undefined && specGroups.length > 0) {
+    const actionCandidates = candidates.filter(
+      (c) => c.id === 'ask_something' || c.id === 'cancel_turn',
+    );
+    return (
+      <div className={styles.board} role="group" aria-label="Options">
+        {specGroups.map((group, groupIndex) => (
+          <div
+            key={group.specName}
+            style={{ marginBottom: groupIndex < specGroups.length - 1 ? '2rem' : '1.5rem' }}
+          >
+            <h2
+              style={{
+                fontFamily: 'Outfit, system-ui, sans-serif',
+                fontSize: '1rem',
+                fontWeight: 600,
+                color: 'var(--color-mauve)',
+                marginBottom: '0.75rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                margin: '0 0 0.75rem 0',
+              }}
+            >
+              {group.specName}
+            </h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {group.tasks.map((task) => {
+                const candidate = candidates.find((c) => c.id === `task_${task.taskId}`);
+                if (candidate === undefined) return null;
+                return (
+                  <button
+                    key={candidate.id}
+                    type="button"
+                    className={`${styles.candidateButton} ${inFocus.has(candidate.id) ? styles.highlighted : ''}`}
+                    data-focus={inFocus.has(candidate.id) ? 'in' : 'out'}
+                    onClick={() => {
+                      onSelect(candidate);
+                    }}
+                  >
+                    {candidate.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        {actionCandidates.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            {actionCandidates.map((candidate) => (
+              <button
+                key={candidate.id}
+                type="button"
+                className={`${styles.candidateButton} ${inFocus.has(candidate.id) ? styles.highlighted : ''}`}
+                data-focus={inFocus.has(candidate.id) ? 'in' : 'out'}
+                onClick={() => {
+                  onSelect(candidate);
+                }}
+              >
+                {candidate.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={styles.board} role="group" aria-label="Options">

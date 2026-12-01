@@ -1,0 +1,13 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ember-gradient" x1="92" y1="8" x2="8" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffa23a" />
+      <stop offset="100%" stop-color="#fe690e" />
+    </linearGradient>
+  </defs>
+  <path
+    fill-rule="evenodd"
+    d="M 50 8 C 50 8 50 8 50 8 L 92 88 C 92 88 92 88 92 88 L 8 88 C 8 88 8 88 8 88 L 50 8 Z M 50 48 A 12 12 0 1 1 50 72 A 12 12 0 1 1 50 48 Z"
+    fill="url(#ember-gradient)"
+  />
+</svg>

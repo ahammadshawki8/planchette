@@ -1,16 +1,22 @@
 // apps/possession/ui/src/App.tsx
 
-import { useState, useEffect, useRef, type JSX } from 'react';
+import { useState, useEffect, useRef, useMemo, type JSX } from 'react';
 import { ApiClient, type Project, type SessionEvent, type Task } from './api/client.js';
-import { Header, type StatusKind } from './brand/Header.js';
+import { Header, type StatusKind, type InputMode } from './brand/Header.js';
 import { Board } from './components/Board.js';
 import { ProgressCard } from './components/ProgressCard.js';
 import { LiveRegion } from './components/LiveRegion.js';
+import { BlinkAdapter, KeyboardAdapter } from '@planchette/core';
 import type { Candidate } from '@planchette/core';
 
 type ProgressItem =
   | { kind: 'agent_text'; text: string }
   | { kind: 'tool_call'; toolCallId: string; title: string; status: string };
+
+interface SpecGroup {
+  specName: string;
+  tasks: Task[];
+}
 
 type AppState =
   | { phase: 'NoSession'; projects: Project[] }
@@ -39,6 +45,11 @@ export function App({ ctx }: AppProps): JSX.Element {
   const [state, setState] = useState<AppState>({ phase: 'NoSession', projects: [] });
   const [liveText, setLiveText] = useState('');
   const [familiarSummary, setFamiliarSummary] = useState<string | null>(null);
+  const [inputMode, setInputMode] = useState<InputMode>(() => {
+    const stored = localStorage.getItem('possession:v1:input');
+    return stored === 'camera' ? 'camera' : 'keyboard';
+  });
+  const [cameraFallback, setCameraFallback] = useState(false);
   const apiRef = useRef<ApiClient | null>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
 
@@ -313,11 +324,51 @@ export function App({ ctx }: AppProps): JSX.Element {
   };
 
   const candidates = getCandidates(state);
+  const specGroups = getSpecGroups(state);
   const status = getStatus(state);
+
+  const handleInputModeChange = (mode: InputMode): void => {
+    setInputMode(mode);
+    localStorage.setItem('possession:v1:input', mode);
+    setCameraFallback(false);
+  };
+
+  const createAdapter = useMemo(() => {
+    const effectiveMode = cameraFallback ? 'keyboard' : inputMode;
+    return () => {
+      if (effectiveMode === 'camera') {
+        const adapter = new BlinkAdapter();
+        adapter.onError(() => {
+          setCameraFallback(true);
+          setLiveText('Camera not available. Using the keyboard switch.');
+        });
+        return adapter;
+      } else {
+        return new KeyboardAdapter({ triggerKey: ' ' });
+      }
+    };
+  }, [inputMode, cameraFallback]);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Header status={status} />
+      <Header
+        status={status}
+        inputMode={cameraFallback ? 'keyboard' : inputMode}
+        onInputModeChange={handleInputModeChange}
+      />
+      {cameraFallback && (
+        <div
+          style={{
+            padding: '0.875rem 2rem',
+            backgroundColor: 'var(--color-surface)',
+            borderBottom: '1px solid var(--color-border)',
+            fontSize: '0.875rem',
+            color: 'var(--color-text)',
+          }}
+        >
+          Camera not available. Using the keyboard switch.
+        </div>
+      )}
       {familiarSummary !== null && (
         <div
           style={{
@@ -405,7 +456,12 @@ export function App({ ctx }: AppProps): JSX.Element {
           <ProgressCard text="Turn complete" kind="done" status="completed" />
         </div>
       )}
-      <Board candidates={candidates} onSelect={handleSelection} />
+      <Board
+        candidates={candidates}
+        onSelect={handleSelection}
+        createAdapter={createAdapter}
+        specGroups={state.phase === 'SessionIdle' ? specGroups : undefined}
+      />
       <LiveRegion text={liveText} />
     </div>
   );
@@ -422,6 +478,19 @@ function getStatus(state: AppState): StatusKind {
   if (state.phase === 'AgentWorking') return 'working';
   if (state.phase === 'PermissionRequest') return 'waiting';
   return 'ready';
+}
+
+function getSpecGroups(state: AppState): SpecGroup[] {
+  if (state.phase === 'SessionIdle') {
+    const tasksBySpec = new Map<string, Task[]>();
+    for (const task of state.tasks) {
+      const list = tasksBySpec.get(task.specName) ?? [];
+      list.push(task);
+      tasksBySpec.set(task.specName, list);
+    }
+    return Array.from(tasksBySpec.entries()).map(([specName, tasks]) => ({ specName, tasks }));
+  }
+  return [];
 }
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -445,17 +514,11 @@ function getCandidates(state: AppState): Candidate[] {
     }
 
     const taskCandidates: Candidate[] = [];
-    for (const [specName, tasks] of tasksBySpec) {
-      taskCandidates.push({
-        id: `spec_${specName}`,
-        label: `${specName}:`,
-        kind: 'control',
-        score: 0.1,
-      });
+    for (const [, tasks] of tasksBySpec) {
       for (const task of tasks) {
         taskCandidates.push({
           id: `task_${task.taskId}`,
-          label: `  ${task.taskId}: ${task.title}`,
+          label: `${task.taskId}: ${task.title}`,
           kind: 'control',
           score: 1.0,
         });

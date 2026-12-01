@@ -49,6 +49,44 @@
   gap: 0.75rem;
 }
 
+.toggle {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  overflow: hidden;
+  background-color: var(--color-ghost);
+}
+
+.toggleButton {
+  padding: 0.375rem 0.875rem;
+  background-color: transparent;
+  color: var(--color-mauve);
+  border: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 180ms ease-out;
+  font-family: 'Outfit', system-ui, sans-serif;
+}
+
+.toggleButton:hover {
+  background-color: color-mix(in srgb, var(--color-ember) 10%, transparent);
+  color: var(--color-text);
+}
+
+.toggleButton.active {
+  background-color: var(--color-ember);
+  color: var(--color-on-ember);
+}
+
+.toggleButton:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: -2px;
+  z-index: 1;
+  position: relative;
+}
+
 .statusPill {
   padding: 0.375rem 0.875rem;
   border-radius: 999px;

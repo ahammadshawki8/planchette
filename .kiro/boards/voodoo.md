@@ -15,6 +15,7 @@
 | body:back         | BACK      | phrase  | 50, 56          | body  |
 | body:left-leg     | LEFT LEG  | phrase  | 40, 75          | body  |
 | body:right-leg    | RIGHT LEG | phrase  | 60, 75          | body  |
+| level:0           | 0         | phrase  | 5, 88           | level |
 | level:1           | 1         | phrase  | 10, 88          | level |
 | level:2           | 2         | phrase  | 15, 88          | level |
 | level:3           | 3         | phrase  | 20, 88          | level |
@@ -34,7 +35,7 @@
 
 ## Compose Rule
 
-The user selects in this order: body region, pain level (1 to 10), pain kind.
+The user selects in this order: body region, pain level (0 to 10, the standard numeric rating scale), pain kind.
 
 - If all three are selected: "My <region> hurts, <level> out of 10, <kind>."
 - If only body region and level: "My <region> hurts, <level> out of 10."

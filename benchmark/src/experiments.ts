@@ -67,18 +67,20 @@ const seedOnly = seedCorpus;
 const comm2Train = train;
 const both = `${seedCorpus}\n${train}`;
 
-await run('seed corpus, words, prefix-only context', prefixOnly(predictor(seedOnly, true)));
-await run('seed corpus, words, sentence context', predictor(seedOnly, true));
-await run('COMM2-train, words, prefix-only context', prefixOnly(predictor(comm2Train, true)));
-await run('COMM2-train, words, sentence context', predictor(comm2Train, true));
-await run('seed + COMM2-train, words, sentence context', predictor(both, true));
-for (const k of [3, 4]) {
-  await run(`seed + COMM2-train, sentence, k=${String(k)}`, predictor(both, true), {
-    ...SEANCE_CONFIG,
-    k,
-  });
-}
-await run('seed + COMM2-train, sentence, min dwell 600', predictor(both, true), {
+const GENERATED = fileURLToPath(new URL('../data/generated-corpus.txt', import.meta.url));
+const generated = readFileSync(GENERATED, 'utf-8');
+const shippable = `${seedCorpus}
+${generated}`;
+
+await run('seed corpus (today), k=2', predictor(seedOnly, true));
+await run('seed + generated corpus (shippable), k=2', predictor(shippable, true));
+await run('seed + generated corpus (shippable), k=3', predictor(shippable, true), {
   ...SEANCE_CONFIG,
-  minDwellMs: 600,
+  k: 3,
 });
+await run('seed + COMM2-train (in-domain upper bound), k=3', predictor(both, true), {
+  ...SEANCE_CONFIG,
+  k: 3,
+});
+await run('COMM2-train only, sentence context, k=2', predictor(comm2Train, true));
+await run('seed corpus, prefix-only context, k=2', prefixOnly(predictor(seedOnly, true)));

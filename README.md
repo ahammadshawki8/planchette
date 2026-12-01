@@ -128,6 +128,17 @@ times in a row and Claude finished the task with minimal changes:
     question never reached the predictor), real LLM phrases through a disk cache, the results
     writers and the tests.
 
+- Tier 4b board system and Voodoo:
+  - Kiro wrote the boards spec, the board registry and custom board rendering, the `board-smith`
+    custom agent, the Voodoo one-page spec and the `planchette` power. The `board-smith` agent then
+    generated the Voodoo board and its tests from `.kiro/boards/voodoo.md`.
+  - Claude fixed hooks called conditionally in the board component, custom slots registered under
+    the wrong key (the planchette could not find them), a registry type error and test typings, and
+    gave the character model the sentence context (it only ever saw the current word).
+- Speed research: Claude generated `benchmark/data/generated-corpus.txt` (original AAC-style
+  messages written by an LLM, in the spirit of Vertanen and Kristensson's crowdsourced AAC corpus)
+  and wrote the speed experiments in `benchmark/src/experiments.ts` and `experiment-abbrev.ts`.
+
 ## License
 
 MIT - see LICENSE.

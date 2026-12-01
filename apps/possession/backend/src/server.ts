@@ -39,7 +39,14 @@ class PossessionServer {
   constructor() {
     this.port = this.resolvePort();
     this.secret = DEV_MODE ? null : this.resolveSecret();
-    this.allowedRoots = parseRootsEnv(process.env['POSSESSION_ROOTS']);
+    // POSSESSION_ROOTS wins; inside Kiro Crew (no env) the usual places projects live are used.
+    const fromEnv = parseRootsEnv(process.env['POSSESSION_ROOTS']);
+    this.allowedRoots =
+      fromEnv.length > 0
+        ? fromEnv
+        : ['Desktop', 'Documents', 'projects', 'code', 'src', 'repos']
+            .map((d) => join(homedir(), d))
+            .filter((d) => existsSync(d));
 
     this.client = new AcpClient();
     this.sessionManager = new SessionManager(this.client, APP_VERSION);
@@ -65,7 +72,8 @@ class PossessionServer {
   }
 
   private resolveSecret(): string {
-    const envSecret = process.env['CREW_APP_SECRET'];
+    // Kiro Crew injects the per-app proxy secret as KIROCREW_PROXY_SECRET at spawn.
+    const envSecret = process.env['KIROCREW_PROXY_SECRET'] ?? process.env['CREW_APP_SECRET'];
     if (envSecret !== undefined && envSecret !== '') {
       return envSecret;
     }
@@ -75,7 +83,7 @@ class PossessionServer {
       return readFileSync(secretPath, 'utf-8').trim();
     }
     throw new Error(
-      'CREW_APP_SECRET is not set and ~/.kiro/crew/apps/possession/.app_secret was not found. ' +
+      'KIROCREW_PROXY_SECRET is not set (Kiro Crew injects it) and no .app_secret was found. ' +
         'Set POSSESSION_DEV=1 to run standalone without HMAC.',
     );
   }
@@ -146,9 +154,10 @@ class PossessionServer {
       if (!DEV_MODE && this.secret !== null) {
         const body = await this.readBody(req);
         try {
-          verifyHmacSignature(req.headers['x-crew-proxy'] as string | undefined, this.secret, {
+          // The gateway signs the raw request-target this backend receives.
+          verifyHmacSignature(req.headers['x-kirocrew-proxy'] as string | undefined, this.secret, {
             method: req.method ?? 'GET',
-            path: url.pathname + url.search,
+            path: req.url ?? '/',
             body,
           });
         } catch (err) {
@@ -295,12 +304,21 @@ class PossessionServer {
     this.sendError(res, 404, 'API endpoint not found');
   }
 
-  private async readBody(req: IncomingMessage): Promise<string> {
-    const chunks: Buffer[] = [];
-    for await (const chunk of req) {
-      chunks.push(chunk as Buffer);
-    }
-    return Buffer.concat(chunks).toString('utf-8');
+  /** Bodies already read: verification and the route handler both need the same body. */
+  private readonly bodies = new WeakMap<IncomingMessage, Promise<string>>();
+
+  private readBody(req: IncomingMessage): Promise<string> {
+    const cached = this.bodies.get(req);
+    if (cached !== undefined) return cached;
+    const body = (async (): Promise<string> => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) {
+        chunks.push(chunk as Buffer);
+      }
+      return Buffer.concat(chunks).toString('utf-8');
+    })();
+    this.bodies.set(req, body);
+    return body;
   }
 
   private async readJsonBody<T>(req: IncomingMessage): Promise<T> {

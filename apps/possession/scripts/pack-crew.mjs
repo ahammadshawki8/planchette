@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'crew-dist');
-const need = ['ui/dist/index.mjs', 'backend/dist/server.js'];
+const need = ['ui/dist/index.mjs', 'backend/dist/server.js']; // app.json ui.entry is relative to ui/
 for (const f of need) {
   if (!existsSync(join(root, f))) throw new Error(`${f} is missing: run npm run build first`);
 }

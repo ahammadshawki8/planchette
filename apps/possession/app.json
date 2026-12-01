@@ -10,7 +10,7 @@
     "os": ["macos", "linux", "windows"]
   },
   "ui": {
-    "entry": "ui/dist/index.mjs",
+    "entry": "dist/index.mjs",
     "pages": [
       {
         "route": "/apps/possession",

@@ -16,7 +16,7 @@ interface RequestInfo {
 }
 
 /**
- * Verify HMAC signature from X-Crew-Proxy header.
+ * Verify HMAC signature from X-KiroCrew-Proxy header.
  * Format: timestamp:hmac-sha256
  * HMAC computed over: timestamp:METHOD:/api/path[?query]:sha256hex(body)
  * Accepts hex or base64 digests.
@@ -28,24 +28,25 @@ export function verifyHmacSignature(
   request: RequestInfo,
 ): void {
   if (header === undefined) {
-    throw new HmacVerificationError('Missing X-Crew-Proxy header');
+    throw new HmacVerificationError('Missing X-KiroCrew-Proxy header');
   }
 
   const parts = header.split(':');
   if (parts.length !== 2 || parts[0] === undefined || parts[1] === undefined) {
-    throw new HmacVerificationError('Invalid X-Crew-Proxy header format');
+    throw new HmacVerificationError('Invalid X-KiroCrew-Proxy header format');
   }
 
   const timestamp = parseInt(parts[0], 10);
   const receivedHmac = parts[1];
 
   if (Number.isNaN(timestamp)) {
-    throw new HmacVerificationError('Invalid timestamp in X-Crew-Proxy header');
+    throw new HmacVerificationError('Invalid timestamp in X-KiroCrew-Proxy header');
   }
 
-  // Check timestamp within 60 seconds
+  // Check timestamp within 60 seconds. Crew signs with Unix seconds; accept milliseconds too.
   const now = Date.now();
-  if (Math.abs(now - timestamp) > 60000) {
+  const timestampMs = timestamp < 1e12 ? timestamp * 1000 : timestamp;
+  if (Math.abs(now - timestampMs) > 60000) {
     throw new HmacVerificationError('Timestamp out of bounds');
   }
 

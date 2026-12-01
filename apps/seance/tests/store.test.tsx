@@ -35,6 +35,7 @@ function createMockState(partial?: Partial<EngineState>): EngineState {
     firstSelectionDone: false,
     storageAvailable: true,
     announcement: null,
+    partnerUtterance: '',
     ...partial,
   };
 }

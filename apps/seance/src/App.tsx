@@ -3,6 +3,7 @@ import { EngineProvider, useSeance } from './engine/context.js';
 import { Header } from './brand/Header.js';
 import { Board } from './board/Board.js';
 import { ComposeBar } from './compose/ComposeBar.js';
+import { PartnerQuestion } from './compose/PartnerQuestion.js';
 import { SpokenBanner } from './compose/SpokenBanner.js';
 import { LiveRegion } from './compose/LiveRegion.js';
 import { SetupPanel, type SetupChoice } from './setup/SetupPanel.js';
@@ -72,6 +73,9 @@ export function App(): JSX.Element {
         onTourStart={handleTourStart}
         onTourEnd={handleTourEnd}
         onSelectSlot={handleSelectSlot}
+        onPartnerTranscript={(text) => {
+          engine.setPartnerUtterance(text);
+        }}
       />
     </EngineProvider>
   );
@@ -86,6 +90,7 @@ interface AppContentProps {
   onTourStart: () => void;
   onTourEnd: () => void;
   onSelectSlot: (id: string) => void;
+  onPartnerTranscript: (text: string) => void;
 }
 
 function AppContent({
@@ -97,6 +102,7 @@ function AppContent({
   onTourStart,
   onTourEnd,
   onSelectSlot,
+  onPartnerTranscript,
 }: AppContentProps): JSX.Element {
   const setupDone = useSeance((s) => s.settings.setupDone);
   const firstSelectionDone = useSeance((s) => s.firstSelectionDone);
@@ -119,7 +125,8 @@ function AppContent({
         onSettingsClick={onSettingsOpen}
       />
       <Board onSelectSlot={onSelectSlot} />
-      <ComposeBar />
+      <PartnerQuestion />
+      <ComposeBar onPartnerTranscript={onPartnerTranscript} />
       <SpokenBanner />
       <LiveRegion />
       {!setupDone && <SetupPanel onComplete={onSetupComplete} switchKey={switchKey} />}

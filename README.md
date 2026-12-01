@@ -99,6 +99,15 @@ times in a row and Claude finished the task with minimal changes:
     notification, the server never starting on Windows, the UI board's core API calls, and a
     detached `fetch` that failed in browsers. Verified live against `kiro-cli acp`.
 
+- Tier 2 partner context review fixes:
+  - Kiro wrote the partner-context spec, the Worker phrase and transcription routes, the fetch
+    phrase provider, the Listen toggle, the partner question line and their tests.
+  - Claude fixed the review failures: the Worker cache keyed on a string instead of a URL, the
+    reasoning model's token budget, the Whisper upload name, a Listen button that created a
+    recognizer and asked for the microphone on every render and uploaded audio in a format the
+    Worker rejects, a detached `fetch`, timeout tests that never exercised the abort, a shared rate
+    limit across tests, and test typings.
+
 ## License
 
 MIT - see LICENSE.

@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceURI: null,
   speechRate: 1.0,
   calmMode: false,
-  privacyMode: true,
+  privacyMode: false,
   quickPhrases: [
     'I want water',
     'I am in pain',

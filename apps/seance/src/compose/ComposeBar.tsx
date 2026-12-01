@@ -1,9 +1,15 @@
 import type { JSX } from 'react';
 import { useSeance } from '../engine/context.js';
+import { ListenToggle } from './ListenToggle.js';
 import { t } from '../i18n/t.js';
 import styles from './ComposeBar.module.css';
 
-export function ComposeBar(): JSX.Element {
+export interface ComposeBarProps {
+  /** Receives the partner's transcribed question; omit to hide the Listen button. */
+  onPartnerTranscript?: (text: string) => void;
+}
+
+export function ComposeBar({ onPartnerTranscript }: ComposeBarProps = {}): JSX.Element {
   const text = useSeance((s) => s.compose.text);
   const speakStatus = useSeance((s) => s.speak.status);
 
@@ -18,6 +24,7 @@ export function ComposeBar(): JSX.Element {
           |
         </span>
       </div>
+      {onPartnerTranscript !== undefined && <ListenToggle onTranscript={onPartnerTranscript} />}
     </div>
   );
 }

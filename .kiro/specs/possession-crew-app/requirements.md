@@ -9,6 +9,7 @@ Possession is a Kiro Crew app that lets a developer drive the Kiro agent using a
 ### REQ-PO-1: Crew App Manifest
 
 The app must provide a valid `app.json` manifest at `apps/possession/app.json` containing:
+
 - App metadata: name (kebab-case), version (semver), displayName, description, author, license, tags
 - Platform support: os array with macos, linux, windows
 - UI configuration: entry point (ui/dist/index.mjs), pages with route, label, and icon
@@ -21,6 +22,7 @@ The app must provide a valid `app.json` manifest at `apps/possession/app.json` c
 ### REQ-PO-2: ACP Client
 
 The backend must implement an ACP (Agent Client Protocol) client that:
+
 - Spawns `kiro-cli acp --agent-engine v3` using the executable path from env KIRO_CLI_PATH (default "kiro-cli")
 - Communicates via newline-delimited JSON-RPC 2.0 on stdio
 - Handles initialize, session/new, session/prompt requests
@@ -33,6 +35,7 @@ The backend must implement an ACP (Agent Client Protocol) client that:
 ### REQ-PO-3: Session Management
 
 The backend must:
+
 - Maintain one active session per chosen project folder
 - Queue prompts when a session is active
 - Support session cancellation
@@ -41,6 +44,7 @@ The backend must:
 ### REQ-PO-4: Spec Task Parser
 
 The backend must parse `.kiro/specs/*/tasks.md` files and:
+
 - Extract open tasks matching pattern `- [ ] **TASK-...: title**`
 - Return task list with spec name and id
 - Never throw on arbitrary markdown input
@@ -49,6 +53,7 @@ The backend must parse `.kiro/specs/*/tasks.md` files and:
 ### REQ-PO-5: HTTP API
 
 The backend must expose JSON + SSE (with polling fallback) API:
+
 - GET /health: health check endpoint
 - GET /api/projects: list of configured project roots
 - POST /api/session: create session with { projectPath }
@@ -62,6 +67,7 @@ The backend must expose JSON + SSE (with polling fallback) API:
 ### REQ-PO-6: HMAC Verification
 
 The backend must verify Crew gateway proxy signatures:
+
 - Header format: X-Crew-Proxy: timestamp:hmac-sha256
 - HMAC over: timestamp:METHOD:/api/path[?query]:sha256hex(body)
 - Key from env CREW_APP_SECRET or ~/.kiro/crew/apps/possession/.app_secret
@@ -72,6 +78,7 @@ The backend must verify Crew gateway proxy signatures:
 ### REQ-PO-7: UI Board
 
 The UI must implement a single-switch board that:
+
 - Uses @planchette/core (KeyboardAdapter on Space by default, BlinkAdapter optional)
 - Implements chooser scanning with dwell, undo (long hold), two-step confirm
 - Displays state-dependent options:
@@ -89,6 +96,7 @@ The UI must implement a single-switch board that:
 ### REQ-PO-8: UI Standalone Mode
 
 The UI must:
+
 - Export mount(el, ctx) function when built as ESM library
 - Support standalone dev mode with index.html entry
 - Use Crew ctx.fetch when mounted in Crew, plain fetch to same origin in standalone
@@ -97,6 +105,7 @@ The UI must:
 ### REQ-PO-9: Familiar Agent
 
 The agent (agents/familiar.json) must:
+
 - Use model: 'auto'
 - Provide description and prompt for learning personal phrases
 - Reference @kirocrew-core tools
@@ -104,6 +113,7 @@ The agent (agents/familiar.json) must:
 ### REQ-PO-10: Caregiver Summary Skill
 
 The skill (skills/caregiver-summary/SKILL.md) must:
+
 - Accept imported Seance JSON export: { history: [{ text, atMs }] }
 - Generate nightly personal phrase priors JSON
 - Generate morning caregiver summary (kind, short, no medical claims)
@@ -137,6 +147,7 @@ The skill (skills/caregiver-summary/SKILL.md) must:
 ### REQ-PO-14: Build and Scripts
 
 package.json scripts must include:
+
 - build: compile both backend and ui
 - dev: standalone mode (POSSESSION_DEV=1, backend on port 4600 serving ui/dist and API)
 - test: run all tests in possession project
@@ -144,22 +155,29 @@ package.json scripts must include:
 ## Correctness Properties
 
 ### P-PO-1: ACP Protocol Safety
+
 Every agent-to-client request with an id receives exactly one response (result or error), or the agent hangs.
 
 ### P-PO-2: Permission Safety
+
 No permission approval is sent without explicit user board selection. No auto-approval, no default-yes.
 
 ### P-PO-3: Path Safety
+
 All project paths are validated against POSSESSION_ROOTS allow-list. Paths outside the list are rejected with error.
 
 ### P-PO-4: Parser Robustness
+
 The spec task parser never throws on arbitrary markdown. It returns empty array on malformed input.
 
 ### P-PO-5: HMAC Security
+
 In production mode (POSSESSION_DEV != 1), all API requests without valid HMAC signature within 60s window are rejected with 401.
 
 ### P-PO-6: Session Isolation
+
 Only one active session exists per project folder. New session requests for same project reuse existing session.
 
 ### P-PO-7: Graceful Degradation
+
 When ACP process crashes, the backend restarts it and surfaces error to UI. UI remains operable and shows error state.

@@ -107,6 +107,7 @@ export class SeanceEngine {
       firstSelectionDone: false,
       storageAvailable: this.deps.storage.available,
       announcement: null,
+      partnerUtterance: '',
     };
   }
 
@@ -280,6 +281,7 @@ export class SeanceEngine {
           speak: { status: 'speaking', banner: displayText },
           history: [{ text: displayText, atMs: this.deps.now() }, ...s.history].slice(0, 20),
           compose: { text: '', undo: [] },
+          partnerUtterance: '',
         }));
         this.requestPrediction();
       }
@@ -376,7 +378,7 @@ export class SeanceEngine {
       .predict({
         prefix,
         sentenceSoFar: state.compose.text,
-        partnerUtterance: '',
+        partnerUtterance: state.partnerUtterance,
         hourOfDay: new Date().getHours(),
         privacy: state.settings.privacyMode,
       })
@@ -430,6 +432,11 @@ export class SeanceEngine {
     if (this.started && inputChanged) {
       this.startAdapter(newSettings.inputType);
     }
+  }
+
+  setPartnerUtterance(text: string): void {
+    this.updateState((s) => ({ ...s, partnerUtterance: text }));
+    this.requestPrediction();
   }
 
   private savedTourState: {

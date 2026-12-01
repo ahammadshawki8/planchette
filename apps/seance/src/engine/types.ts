@@ -40,4 +40,6 @@ export interface EngineState {
   storageAvailable: boolean;
   /** Polite live-region text for the last applied candidate; seq changes on every announcement. */
   announcement: { text: string; seq: number } | null;
+  /** Last transcribed partner speech; "" if none. */
+  partnerUtterance: string;
 }

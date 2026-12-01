@@ -41,3 +41,6 @@ research/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Third-party benchmark data (COMM2, license unclear: fetched locally, never committed)
+benchmark/data/external/

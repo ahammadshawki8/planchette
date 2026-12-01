@@ -117,32 +117,33 @@ UI Board              Backend Server       ACP Client         kiro-cli acp      
 ```
 
 Legend:
+
 - `|-------->|` synchronous call within process
 - `|========>|` JSON-RPC over stdio (newline-delimited)
 - `|<--------` SSE event stream
 
 ## Board State Mapping
 
-| Board State           | Options Displayed                                            |
-|-----------------------|--------------------------------------------------------------|
-| No session            | List of configured project folders from GET /api/projects    |
-| Session idle          | Open tasks from GET /api/tasks + "Ask Kiro something" + "Cancel turn" |
-| Agent working         | Progress cards (readonly, with agent text chunks merged)     |
-| Permission requested  | YES (allow_once), NO (reject_once), ALWAYS (if offered)      |
-| Agent question        | Predicted replies: "Yes", "No", "Continue", "Stop" + "Spell it" |
-| Spell it mode         | Letter row using MixturePredictor with dev phrases corpus    |
+| Board State          | Options Displayed                                                     |
+| -------------------- | --------------------------------------------------------------------- |
+| No session           | List of configured project folders from GET /api/projects             |
+| Session idle         | Open tasks from GET /api/tasks + "Ask Kiro something" + "Cancel turn" |
+| Agent working        | Progress cards (readonly, with agent text chunks merged)              |
+| Permission requested | YES (allow_once), NO (reject_once), ALWAYS (if offered)               |
+| Agent question       | Predicted replies: "Yes", "No", "Continue", "Stop" + "Spell it"       |
+| Spell it mode        | Letter row using MixturePredictor with dev phrases corpus             |
 
 ## Error Handling Table
 
-| Error Condition                | Backend Response           | UI Display                              |
-|--------------------------------|----------------------------|-----------------------------------------|
-| Path outside allow-list        | 403 Forbidden              | "Project path not allowed"              |
-| Invalid HMAC signature         | 401 Unauthorized           | "Authentication failed"                 |
-| ACP process crash              | Restart process, log error | "Agent disconnected, reconnecting..."   |
-| Unknown agent request method   | JSON-RPC error -32601      | (transparent to UI)                     |
-| Session/prompt timeout         | 504 Gateway Timeout        | "Agent did not respond"                 |
-| Malformed tasks.md             | Return empty task list     | "No tasks found"                        |
-| Crew secret missing in prod    | 500 Internal Server Error  | "Configuration error"                   |
+| Error Condition              | Backend Response           | UI Display                            |
+| ---------------------------- | -------------------------- | ------------------------------------- |
+| Path outside allow-list      | 403 Forbidden              | "Project path not allowed"            |
+| Invalid HMAC signature       | 401 Unauthorized           | "Authentication failed"               |
+| ACP process crash            | Restart process, log error | "Agent disconnected, reconnecting..." |
+| Unknown agent request method | JSON-RPC error -32601      | (transparent to UI)                   |
+| Session/prompt timeout       | 504 Gateway Timeout        | "Agent did not respond"               |
+| Malformed tasks.md           | Return empty task list     | "No tasks found"                      |
+| Crew secret missing in prod  | 500 Internal Server Error  | "Configuration error"                 |
 
 ## Port and Secret Resolution
 
@@ -170,23 +171,30 @@ The backend reads configuration in this order:
 ## Correctness Properties
 
 ### P-PO-1: Request-Response Pairing
+
 For every ACP agent-to-client request with id N, exactly one of these is sent:
+
 - `{id: N, result: {...}}`
 - `{id: N, error: {code, message}}`
 
 Failure to respond causes agent hang.
 
 ### P-PO-2: Permission Approval Gate
+
 The sequence `permission_request -> user_selects_option -> permission_response` is atomic. No response is sent until POST /api/permission with valid optionId is received.
 
 ### P-PO-3: Session Singleton
+
 For a given projectPath, SessionManager returns the same sessionId on repeated POST /api/session calls.
 
 ### P-PO-4: HMAC Timing Safety
+
 Timestamp in X-Crew-Proxy header is checked: `Math.abs(now - timestamp) <= 60000` before HMAC validation.
 
 ### P-PO-5: Graceful ACP Restart
+
 On ACP process exit (crash or error), AcpClient:
+
 1. Emits error event to SessionManager
 2. Cleans up stdio streams
 3. Waits 1 second
@@ -195,12 +203,15 @@ On ACP process exit (crash or error), AcpClient:
 6. Surfaces error to UI via SSE event
 
 ### P-PO-6: Parser Never Throws
+
 TaskParser.parse(markdown) never throws. It returns `[]` for malformed input.
 
 ### P-PO-7: Path Traversal Prevention
+
 Before accepting projectPath:
+
 ```typescript
 const normalized = path.resolve(projectPath);
-const allowed = ROOTS.some(root => normalized.startsWith(path.resolve(root)));
+const allowed = ROOTS.some((root) => normalized.startsWith(path.resolve(root)));
 if (!allowed) throw new ForbiddenError();
 ```

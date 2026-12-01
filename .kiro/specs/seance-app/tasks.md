@@ -109,9 +109,9 @@ live in `apps/seance/e2e/`.
       Satisfies: REQ-4.3, REQ-5.1, REQ-6.1, REQ-6.2, REQ-6.4, REQ-6.5, REQ-10.2.
 
 - [ ] **TASK-SEA-15: Judge mode tour**
-      Create `engine/ScriptedAdapter.ts`, `engine/tourScript.ts` (with `buildTourScript` dry run)
+      Create `engine/ScriptedAdapter.ts`, `engine/tourScript.ts` (reactive `createTourDriver`)
       and `tour/TourOverlay.tsx`; start from the header button and `?tour=1`; End tour button and
-      Escape restore state. Unit test: the built script composes "i want water" and confirms speak
+      Escape restore state. Unit test: the tour driver composes "i want water" and confirms speak
       through the real engine with fake timers, within 35 s of simulated time.
       Satisfies: REQ-7.1, REQ-7.2, REQ-7.3, REQ-7.4, REQ-7.5, REQ-8.1.
 

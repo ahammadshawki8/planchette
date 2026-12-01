@@ -371,16 +371,22 @@ setup" link is always visible (REQ-2.6). Every step is operable by keyboard and 
 
 ## Judge mode tour
 
-`tourScript.ts` is an array of steps `{ atMs, caption?, action }` where `action` is
-`'hold'` (the ScriptedAdapter emits a 400 ms hold of score 1.0, which the SignalProcessor turns
-into one SELECT) or `'wait'`. The tour sets `dwellMs` to 900 for its duration, disables storage
-writes, resets the composition, and restores everything on end. The script is computed by
-`buildTourScript(target: 'i want water')`: it runs the real chooser on the real prepared
-distribution in a dry run and records when the target candidate's group is highlighted, so the
-holds land on the right groups. It then selects GOODBYE and confirms. Captions (examples): "One
-switch. One blink at a time.", "The AI moves the planchette toward what you probably mean.",
-"Whole words and phrases are one selection away.", "Nothing is spoken until you confirm.",
-"Spoken." The brand intro (logo, wordmark, tagline over the ornament) shows for the first 3 s.
+The tour drives the real engine through a `ScriptedAdapter` (a `SignalAdapter` whose
+`hold(ms = 400)` emits score 1.0 samples, then a 0.0 sample, which the SignalProcessor turns into
+one SELECT). A `TourDriver` (`engine/tourScript.ts`) is reactive, not pre-timed: it subscribes to
+the engine store and, whenever the chooser is scanning or descending and the highlighted group
+contains the next target candidate, calls `hold()`. Targets for "i want water" are computed step
+by step from the current board: if a `word:<w>` or phrase candidate equal to the next word is on
+the board, target it; otherwise target the next letter `char:<c>` (then `control:SPACE`). When the
+text is complete it targets `control:SPEAK` twice (select, then confirm). The tour sets `dwellMs`
+to 900, disables storage writes, resets the composition, switches the engine to the `'scripted'`
+adapter, and restores settings, adapter and composition on end (End tour button or Escape). A
+safety cap ends the tour after 60 s. `buildTourScript` is replaced by
+`createTourDriver(engine, adapter, target)`. Captions change at milestones (start, first word,
+phrase or word shortcut used, confirming, spoken): "One switch. One blink at a time.", "The AI
+moves the planchette toward what you probably mean.", "Whole words and phrases are one selection
+away.", "Nothing is spoken until you confirm.", "Spoken." The brand intro (logo, wordmark,
+tagline over the ornament) shows for the first 3 s.
 
 ---
 

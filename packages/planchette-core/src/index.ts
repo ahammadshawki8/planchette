@@ -16,3 +16,19 @@ export type {
   ChooserSnapshot,
   ChooserState,
 } from './chooser/index.js';
+
+export { SignalProcessor, Calibration, KeyboardAdapter, BlinkAdapter } from './signal/index.js';
+
+export type {
+  SignalSource,
+  SignalSample,
+  IntentKind,
+  IntentEvent,
+  SignalAdapter,
+  ProcessorConfig,
+  ProcessorState,
+  CalibrationConfig,
+  CalibrationResult,
+  CalibrationPhase,
+  CalibrationState,
+} from './signal/index.js';

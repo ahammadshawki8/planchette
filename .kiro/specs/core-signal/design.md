@@ -32,7 +32,7 @@ export interface IntentEvent {
 
 export interface SignalAdapter {
   readonly source: SignalSource;
-  start(): void;
+  start(): Promise<void>;
   stop(): void;
   onSample(handler: (sample: SignalSample) => void): void;
   onError(handler: (error: Error) => void): void;

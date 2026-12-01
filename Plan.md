@@ -711,9 +711,8 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 **Kiro account:** the CLI is logged in with the owner's Google account (switched 2026-12-01 after the teammate's account hit its monthly usage limit). If this account also runs out, the runner exits 4: stop and ask the owner.
 
 **Next tasks (prompts prepared in `research/kiro-sessions/`):**
-1. tier1.3-signal: implement the core-signal spec.
-2. tier1.4-predictor: implement the core-predictor spec.
-3. tier1.5-seance: the Seance MVP board UI.
+1. tier1.4-predictor: implement the core-predictor spec.
+2. tier1.5-seance: the Seance spec, then the MVP board UI.
 
 **How Kiro is run:**
 - `bash research/kiro-sessions/run-kiro.sh <task> fs_read,fs_write`. The prompt goes in `research/kiro-sessions/<task>.txt`.
@@ -729,6 +728,9 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - Kiro throttling handled by the auto-retry runner; full CLI session logs kept in `research/kiro-sessions/`.
 
 **Status log** (one line per completed task, newest first)
+- 2026-12-01: Tier 1.3 signal:
+  - Kiro implemented all 11 core-signal tasks (ticked): SignalProcessor (hold, refractory, long-hold UNDO), Calibration, KeyboardAdapter (always-available fallback), BlinkAdapter (MediaPipe 1.2.3, lazy dynamic import, type-only static import).
+  - Two Kiro review passes fixed a missing dependency, an async interface mismatch, DOM-only test globals, a wrong test expectation, and lint findings. 133 tests pass; check green.
 - 2026-12-01: Tier 1.2 chooser:
   - Kiro implemented all 10 core-chooser tasks (ticked in tasks.md): partition, transition state machine, TimerDriver, and unit and property tests.
   - Property P-CHO-5 caught an empty-group bug.

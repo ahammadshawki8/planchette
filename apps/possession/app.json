@@ -1,0 +1,47 @@
+{
+  "name": "possession",
+  "version": "0.1.0",
+  "displayName": "Possession",
+  "description": "Drive the Kiro agent using a single switch or blink. Pick spec tasks, answer agent questions, and approve actions - all through a single-switch board.",
+  "author": "ahammadshawki8",
+  "license": "MIT",
+  "tags": ["accessibility", "aac", "single-switch", "blink-control", "acp"],
+  "platform": {
+    "os": ["macos", "linux", "windows"]
+  },
+  "ui": {
+    "entry": "ui/dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/possession",
+        "label": "Possession",
+        "icon": "Ghost"
+      }
+    ]
+  },
+  "backend": {
+    "entryPoint": "backend/dist/server.js",
+    "type": "node",
+    "port": "auto",
+    "healthCheck": "/health"
+  },
+  "agents": ["agents/familiar.json"],
+  "skills": ["skills/caregiver-summary"],
+  "crons": [
+    {
+      "name": "familiar-nightly",
+      "cron_expr": "0 3 * * *",
+      "message": "Rebuild personal phrase priors from imported Seance history",
+      "agent": "familiar"
+    },
+    {
+      "name": "familiar-morning",
+      "cron_expr": "0 8 * * *",
+      "message": "Generate and send morning caregiver summary for yesterday's communication",
+      "agent": "familiar"
+    }
+  ],
+  "permissions": {
+    "api": ["/apps/possession/api"]
+  }
+}

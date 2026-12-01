@@ -1,0 +1,64 @@
+/* apps/possession/ui/src/tokens.css */
+
+:root {
+  --color-night: #08060a;
+  --color-surface: #141019;
+  --color-border: #2a2130;
+  --color-ghost: #2c212e;
+  --color-ember-deep: #fe690e;
+  --color-ember: #fe7a22;
+  --color-ember-light: #ffa23a;
+  --gradient-ember: linear-gradient(135deg, var(--color-ember-deep), var(--color-ember-light));
+  --color-mauve: #a795a7;
+  --color-text: #fcfbfc;
+  --color-on-ember: #08060a;
+  --glow-ember: 0 0 0 3px var(--color-ember), 0 0 24px 4px rgb(254 122 34 / 45%);
+}
+
+[data-mode='calm'] {
+  --color-night: #000000;
+  --color-surface: #000000;
+  --color-border: #ffffff;
+  --color-text: #ffffff;
+  --color-mauve: #e0d6e0;
+  --gradient-ember: linear-gradient(var(--color-ember-light), var(--color-ember-light));
+  --glow-ember: 0 0 0 4px var(--color-ember-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-night);
+  color: var(--color-text);
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  height: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}

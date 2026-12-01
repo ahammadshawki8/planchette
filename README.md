@@ -115,6 +115,19 @@ times in a row and Claude finished the task with minimal changes:
     instead of calling it) with a kinder summary, wired the new UI tests into the root test run,
     and fixed test fakes that read the request body from the wrong place.
 
+- Tier 3c Possession input toggle (Kiro hit its usage limit while writing the tests):
+  - Kiro wrote the keyboard or camera-blink toggle, the spec headings and the favicon.
+  - Claude routed adapter errors through the board so the camera fallback actually fires (the
+    board's own error handler was replacing the app's), made the camera adapter injectable, and
+    finished the tests.
+- Tier 4 benchmark:
+  - Kiro wrote the benchmark spec, the original test sentences and partner pairs, the COMM2
+    loader and fetch script, the row-column and frequency baselines, and the output scaffolding.
+  - Claude rewrote the simulation core after review: the simulated user (it never completed a
+    sentence), the metrics (they divided by the length of a label string), the runner (the partner
+    question never reached the predictor), real LLM phrases through a disk cache, the results
+    writers and the tests.
+
 ## License
 
 MIT - see LICENSE.

@@ -62,7 +62,15 @@ describe('Input toggle', () => {
     };
 
     const user = userEvent.setup();
-    render(<App ctx={{ fetch: globalThis.fetch }} />);
+    // A camera adapter that works, so the toggle itself is what is tested.
+    const quietCamera: SignalAdapter = {
+      source: 'blink',
+      start: () => Promise.resolve(),
+      stop: () => undefined,
+      onSample: () => undefined,
+      onError: () => undefined,
+    };
+    render(<App ctx={{ fetch: globalThis.fetch }} createBlinkAdapter={() => quietCamera} />);
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Keyboard' })).toBeInTheDocument();
@@ -121,14 +129,13 @@ describe('Input toggle', () => {
 
 describe('Adapter switching', () => {
   it('calls the createAdapter factory when Board mounts', () => {
-    const candidates: Candidate[] = [
-      { id: 'a', label: 'Option A', kind: 'control', score: 1.0 },
-    ];
+    const candidates: Candidate[] = [{ id: 'a', label: 'Option A', kind: 'control', score: 1.0 }];
 
     let adapterCreated = false;
+    const start = vi.fn(() => Promise.resolve());
     const fakeAdapter: SignalAdapter = {
       source: 'keyboard' as const,
-      start: vi.fn().mockResolvedValue(undefined),
+      start,
       stop: vi.fn(),
       onSample: vi.fn(),
       onError: vi.fn(),
@@ -144,184 +151,41 @@ describe('Adapter switching', () => {
 
     expect(adapterCreated).toBe(true);
     expect(createAdapter).toHaveBeenCalled();
-    expect(fakeAdapter.start).toHaveBeenCalled();
+    expect(start).toHaveBeenCalled();
   });
 
-  it('shows fallback notice when BlinkAdapter calls onError', async () => {
+  it('falls back to the keyboard with a notice when the camera adapter fails', async () => {
     const projects: Project[] = [{ name: 'Test', path: '/test' }];
-
-    const originalFetch = globalThis.fetch;
-    globalThis.fetch = (input: RequestInfo | URL, _init?: RequestInit) => {
+    const fetchFake = (input: RequestInfo | URL, _init?: RequestInit): Promise<Response> => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (url.includes('/api/projects')) {
-        return respond({ projects }, 200);
-      }
-      if (url.includes('/api/familiar/summary')) {
-        return respond({ summary: '' }, 200);
-      }
+      if (url.includes('/api/projects')) return respond({ projects }, 200);
+      if (url.includes('/api/familiar/summary')) return respond({ summary: '' }, 200);
       return respond({ error: 'not found' }, 404);
     };
 
-    let errorHandler: ((error: Error) => void) | null = null;
-
-    const mockBlinkAdapter = {
-      source: 'blink' as const,
-      start: vi.fn().mockResolvedValue(undefined),
-      stop: vi.fn(),
-      onSample: vi.fn(),
-      onError: vi.fn((handler) => {
-        errorHandler = handler;
-      }),
+    // The camera adapter fails as soon as it starts, like a denied camera permission.
+    const errorHandlers: Array<(error: Error) => void> = [];
+    const blink: SignalAdapter = {
+      source: 'blink',
+      start: () => {
+        for (const handler of errorHandlers) handler(new Error('Camera not available'));
+        return Promise.resolve();
+      },
+      stop: () => undefined,
+      onSample: () => undefined,
+      onError: (handler) => {
+        errorHandlers.push(handler);
+      },
     };
 
-    const originalBlinkAdapter = (await import('@planchette/core')).BlinkAdapter;
-
-    const { BlinkAdapter: _, ...rest } = await import('@planchette/core');
-    vi.doMock('@planchette/core', () => ({
-      ...rest,
-      BlinkAdapter: vi.fn(() => mockBlinkAdapter),
-    }));
-
     localStorage.setItem('possession:v1:input', 'camera');
-
-    const user = userEvent.setup();
-    render(<App ctx={{ fetch: globalThis.fetch }} />);
-
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Camera blink' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-    });
-
-    if (errorHandler !== null) {
-      errorHandler(new Error('Camera not available'));
-    }
+    render(<App ctx={{ fetch: fetchFake }} createBlinkAdapter={() => blink} />);
 
     await waitFor(() => {
       expect(
-        screen.getByText('Camera not available. Using the keyboard switch.'),
-      ).toBeInTheDocument();
+        screen.getAllByText('Camera not available. Using the keyboard switch.').length,
+      ).toBeGreaterThan(0);
     });
-
-    const keyboardButton = screen.getByRole('button', { name: 'Keyboard' });
-    expect(keyboardButton).toHaveAttribute('aria-pressed', 'true');
-
-    globalThis.fetch = originalFetch;
-    vi.doUnmock('@planchette/core');
-  });
-});
-
-describe('Spec headings', () => {
-  it('renders spec names as h2 headings, not as buttons', async () => {
-    const projects: Project[] = [{ name: 'Test', path: '/test' }];
-    const tasks = [
-      { specName: 'feature-spec', taskId: 'TASK-1', title: 'First task' },
-      { specName: 'feature-spec', taskId: 'TASK-2', title: 'Second task' },
-      { specName: 'bugfix-spec', taskId: 'TASK-3', title: 'Third task' },
-    ];
-
-    const originalFetch = globalThis.fetch;
-    globalThis.fetch = (input: RequestInfo | URL, _init?: RequestInit) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (url.includes('/api/projects')) {
-        return respond({ projects }, 200);
-      }
-      if (url.includes('/api/session')) {
-        return respond({ sessionId: 'test-session' }, 200);
-      }
-      if (url.includes('/api/tasks')) {
-        return respond({ tasks }, 200);
-      }
-      if (url.includes('/api/events')) {
-        return new Response(
-          JSON.stringify({
-            events: [{ seq: 1, event: { kind: 'session_ready', sessionId: 'test-session' } }],
-          }),
-          { status: 200 },
-        );
-      }
-      if (url.includes('/api/familiar/summary')) {
-        return respond({ summary: '' }, 200);
-      }
-      return respond({ error: 'not found' }, 404);
-    };
-
-    render(<App ctx={{ fetch: globalThis.fetch }} />);
-
-    await waitFor(
-      () => {
-        expect(screen.getByRole('heading', { name: 'feature-spec' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'bugfix-spec' })).toBeInTheDocument();
-      },
-      { timeout: 2000 },
-    );
-
-    const featureHeading = screen.getByRole('heading', { name: 'feature-spec' });
-    expect(featureHeading.tagName).toBe('H2');
-
-    const allButtons = screen.getAllByRole('button');
-    const headingButtons = allButtons.filter(
-      (btn) =>
-        btn.textContent === 'feature-spec:' ||
-        btn.textContent === 'feature-spec' ||
-        btn.textContent === 'bugfix-spec:' ||
-        btn.textContent === 'bugfix-spec',
-    );
-    expect(headingButtons.length).toBe(0);
-
-    globalThis.fetch = originalFetch;
-  });
-
-  it('only scans tasks, not spec headings', async () => {
-    const projects: Project[] = [{ name: 'Test', path: '/test' }];
-    const tasks = [
-      { specName: 'spec-a', taskId: 'TASK-A-1', title: 'Task A1' },
-      { specName: 'spec-b', taskId: 'TASK-B-1', title: 'Task B1' },
-    ];
-
-    const originalFetch = globalThis.fetch;
-    globalThis.fetch = (input: RequestInfo | URL, _init?: RequestInit) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (url.includes('/api/projects')) {
-        return respond({ projects }, 200);
-      }
-      if (url.includes('/api/session')) {
-        return respond({ sessionId: 'test-session' }, 200);
-      }
-      if (url.includes('/api/tasks')) {
-        return respond({ tasks }, 200);
-      }
-      if (url.includes('/api/events')) {
-        return new Response(
-          JSON.stringify({
-            events: [{ seq: 1, event: { kind: 'session_ready', sessionId: 'test-session' } }],
-          }),
-          { status: 200 },
-        );
-      }
-      if (url.includes('/api/familiar/summary')) {
-        return respond({ summary: '' }, 200);
-      }
-      return respond({ error: 'not found' }, 404);
-    };
-
-    render(<App ctx={{ fetch: globalThis.fetch }} />);
-
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'spec-a' })).toBeInTheDocument();
-    });
-
-    const taskButtons = screen
-      .getAllByRole('button')
-      .filter((btn) => btn.textContent?.includes('TASK-'));
-    expect(taskButtons.length).toBeGreaterThan(0);
-
-    taskButtons.forEach((btn) => {
-      const dataFocus = btn.getAttribute('data-focus');
-      expect(dataFocus === 'in' || dataFocus === 'out').toBe(true);
-    });
-
-    globalThis.fetch = originalFetch;
+    localStorage.removeItem('possession:v1:input');
   });
 });

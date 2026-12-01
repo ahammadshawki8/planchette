@@ -1,0 +1,171 @@
+import {
+  transition,
+  type Candidate,
+  type ChooserConfig,
+  type ChooserState,
+  type Predictor,
+} from '@planchette/core';
+import { prepareCandidates } from '../../../apps/seance/src/engine/candidates.js';
+import { applyCandidate } from '../../../apps/seance/src/engine/compose.js';
+import type { ComposeState } from '../../../apps/seance/src/engine/types.js';
+
+export interface SimulationResult {
+  target: string;
+  typed: string;
+  /** Switch activations (SELECTs). */
+  activations: number;
+  /** Dwell ticks the user waited through. */
+  scanSteps: number;
+  /** Simulated time: every tick at the chooser's current dwell plus a hold per activation. */
+  timeMs: number;
+  /** Characters of the target (for per-character metrics). */
+  chars: number;
+  /** Candidates the user selected that were words or phrases. */
+  wordOrPhraseSelections: number;
+  completed: boolean;
+}
+
+export const HOLD_MS = 400;
+const MAX_TICKS = 20_000;
+
+const EMPTY_STATE: ChooserState = {
+  phase: 'scanning',
+  groups: [],
+  highlightedGroupIndex: 0,
+  dwellMs: 1200,
+  missedCycles: 0,
+  history: [],
+  chosen: null,
+};
+
+/** Lowercase a to z and single spaces, the alphabet the board can type. */
+export function normalizeText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z ]+/g, ' ')
+    .replace(/ +/g, ' ')
+    .replace(/^ /, '');
+}
+
+/**
+ * The best next candidate for a user who knows the target: a model phrase that matches the rest
+ * of the target at a word boundary, else the next word card, else the next letter (SPACE between
+ * words, BACK to repair). Returns null when the target is typed.
+ */
+export function nextTargetId(
+  typed: string,
+  target: string,
+  candidates: ReadonlyMap<string, Candidate>,
+): string | null {
+  const text = normalizeText(typed);
+  if (text.trim() === target) return null;
+  if (!`${target} `.startsWith(text)) return 'control:BACKSPACE';
+
+  const atBoundary = text === '' || text.endsWith(' ');
+  const remaining = target.slice(text.length);
+  if (atBoundary) {
+    let best: Candidate | null = null;
+    for (const c of candidates.values()) {
+      if (c.kind !== 'phrase' || !c.id.startsWith('phrase:')) continue;
+      const label = normalizeText(c.label).trim();
+      const fits = label !== '' && (remaining === label || remaining.startsWith(`${label} `));
+      if (fits && (best === null || label.length > normalizeText(best.label).length)) best = c;
+    }
+    if (best !== null) return best.id;
+  }
+
+  const parts = text.split(' ');
+  const prefix = parts[parts.length - 1] ?? '';
+  const nextWord = target.split(' ')[parts.length - 1];
+  if (nextWord === undefined) return 'control:BACKSPACE';
+  if (prefix === nextWord) return 'control:SPACE';
+  const wordId = `word:${nextWord}`;
+  if (candidates.has(wordId) && nextWord.length - prefix.length >= 2) return wordId;
+  return `char:${nextWord.charAt(prefix.length)}`;
+}
+
+/**
+ * Simulates a single-switch user typing a target through the real core chooser, with Seance's
+ * real candidate preparation and composition rules. The user waits until the highlighted group
+ * contains the best next item and then selects it; scanning descends until one candidate is chosen.
+ */
+export class SimulatedUser {
+  constructor(
+    private readonly predictor: Predictor,
+    private readonly config: ChooserConfig,
+  ) {}
+
+  async typeTarget(rawTarget: string, partnerUtterance = ''): Promise<SimulationResult> {
+    const target = normalizeText(rawTarget).trim();
+    let compose: ComposeState = { text: '', undo: [] };
+    let activations = 0;
+    let scanSteps = 0;
+    let timeMs = 0;
+    let wordOrPhraseSelections = 0;
+
+    const predict = async (): Promise<Candidate[]> => {
+      const text = compose.text;
+      const parts = text.split(' ');
+      const raw = await this.predictor.predict({
+        prefix: parts[parts.length - 1] ?? '',
+        sentenceSoFar: text,
+        partnerUtterance,
+        hourOfDay: 12,
+        privacy: false,
+      });
+      return prepareCandidates(raw, []);
+    };
+
+    let prepared = await predict();
+    let byId = new Map(prepared.map((c) => [c.id, c]));
+    let state = transition(EMPTY_STATE, { kind: 'RESET', candidates: prepared }, this.config).state;
+
+    while (scanSteps < MAX_TICKS) {
+      const targetId = nextTargetId(compose.text, target, byId);
+      if (targetId === null) break;
+
+      if (state.phase === 'undo_window') {
+        // The undo window passes (one dwell), then the new distribution is shown.
+        scanSteps++;
+        timeMs += state.dwellMs;
+        state = transition(state, { kind: 'DWELL_TICK' }, this.config).state;
+        state = transition(state, { kind: 'CANDIDATES', candidates: prepared }, this.config).state;
+        continue;
+      }
+
+      const group = state.groups[state.highlightedGroupIndex];
+      const inGroup = group?.candidates.some((c) => c.id === targetId) ?? false;
+      if (!inGroup) {
+        scanSteps++;
+        timeMs += state.dwellMs;
+        state = transition(state, { kind: 'DWELL_TICK' }, this.config).state;
+        continue;
+      }
+
+      activations++;
+      timeMs += HOLD_MS;
+      const out = transition(state, { kind: 'SELECT', confirmedIntentional: true }, this.config);
+      state = out.state;
+      if (out.kind === 'CHOSEN') {
+        if (out.candidate.kind === 'word' || out.candidate.kind === 'phrase') {
+          wordOrPhraseSelections++;
+        }
+        compose = applyCandidate(compose, out.candidate);
+        prepared = await predict();
+        byId = new Map(prepared.map((c) => [c.id, c]));
+      }
+    }
+
+    const typed = normalizeText(compose.text).trim();
+    return {
+      target,
+      typed,
+      activations,
+      scanSteps,
+      timeMs,
+      chars: target.length,
+      wordOrPhraseSelections,
+      completed: typed === target,
+    };
+  }
+}

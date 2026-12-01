@@ -87,8 +87,8 @@ describe('App phase rendering', () => {
     // Wait for session_ready event and task rendering
     await waitFor(
       () => {
-        expect(screen.getByText('spec-a:')).toBeInTheDocument();
-        expect(screen.getByText('spec-b:')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'spec-a' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'spec-b' })).toBeInTheDocument();
       },
       { timeout: 2000 },
     );

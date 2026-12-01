@@ -20,7 +20,10 @@ export interface BoardProps {
   /** Injected for tests; defaults to a Space-key switch. */
   createAdapter?: () => SignalAdapter;
   /** Optional spec groups for SessionIdle rendering with headings */
-  specGroups?: Array<{ specName: string; tasks: Array<{ taskId: string; title: string }> }>;
+  specGroups?:
+    Array<{ specName: string; tasks: Array<{ taskId: string; title: string }> }> | undefined;
+  /** Called when the switch adapter fails (for example the camera is unavailable). */
+  onAdapterError?: (error: Error) => void;
 }
 
 const CONFIG: ChooserConfig = {
@@ -55,6 +58,7 @@ export function Board({
   onSelect,
   createAdapter = defaultAdapter,
   specGroups,
+  onAdapterError,
 }: BoardProps): JSX.Element {
   const [chooser, setChooser] = useState<ChooserState>(EMPTY);
   // The switch and the timer call back outside React; they read the latest values from refs.
@@ -62,9 +66,11 @@ export function Board({
   const onSelectRef = useRef(onSelect);
   const timerRef = useRef<TimerDriver | null>(null);
 
+  const onAdapterErrorRef = useRef(onAdapterError);
   useEffect(() => {
     onSelectRef.current = onSelect;
-  }, [onSelect]);
+    onAdapterErrorRef.current = onAdapterError;
+  }, [onSelect, onAdapterError]);
 
   const dispatchRef = useRef((event: ChooserEvent): void => {
     const output = transition(chooserRef.current, event, CONFIG);
@@ -103,8 +109,10 @@ export function Board({
       if (intent?.kind === 'SELECT') dispatch({ kind: 'SELECT', confirmedIntentional: true });
       if (intent?.kind === 'UNDO') dispatch({ kind: 'UNDO' });
     });
+    // Adapters keep a single error handler, so Board owns it and forwards errors.
     adapter.onError((err) => {
       console.error('Switch adapter error:', err.message);
+      onAdapterErrorRef.current?.(err);
     });
     void adapter.start();
 

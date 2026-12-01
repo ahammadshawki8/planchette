@@ -1,12 +1,12 @@
 // apps/possession/ui/src/App.tsx
 
-import { useState, useEffect, useRef, useMemo, type JSX } from 'react';
+import { useCallback, useState, useEffect, useRef, useMemo, type JSX } from 'react';
 import { ApiClient, type Project, type SessionEvent, type Task } from './api/client.js';
 import { Header, type StatusKind, type InputMode } from './brand/Header.js';
 import { Board } from './components/Board.js';
 import { ProgressCard } from './components/ProgressCard.js';
 import { LiveRegion } from './components/LiveRegion.js';
-import { BlinkAdapter, KeyboardAdapter } from '@planchette/core';
+import { BlinkAdapter, KeyboardAdapter, type SignalAdapter } from '@planchette/core';
 import type { Candidate } from '@planchette/core';
 
 type ProgressItem =
@@ -39,9 +39,13 @@ type AppState =
 
 export interface AppProps {
   ctx?: { fetch?: typeof fetch };
+  /** Injected for tests; defaults to the core camera BlinkAdapter. */
+  createBlinkAdapter?: () => SignalAdapter;
 }
 
-export function App({ ctx }: AppProps): JSX.Element {
+const defaultBlinkAdapter = (): SignalAdapter => new BlinkAdapter();
+
+export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps): JSX.Element {
   const [state, setState] = useState<AppState>({ phase: 'NoSession', projects: [] });
   const [liveText, setLiveText] = useState('');
   const [familiarSummary, setFamiliarSummary] = useState<string | null>(null);
@@ -335,19 +339,14 @@ export function App({ ctx }: AppProps): JSX.Element {
 
   const createAdapter = useMemo(() => {
     const effectiveMode = cameraFallback ? 'keyboard' : inputMode;
-    return () => {
-      if (effectiveMode === 'camera') {
-        const adapter = new BlinkAdapter();
-        adapter.onError(() => {
-          setCameraFallback(true);
-          setLiveText('Camera not available. Using the keyboard switch.');
-        });
-        return adapter;
-      } else {
-        return new KeyboardAdapter({ triggerKey: ' ' });
-      }
-    };
-  }, [inputMode, cameraFallback]);
+    return (): SignalAdapter =>
+      effectiveMode === 'camera' ? createBlinkAdapter() : new KeyboardAdapter({ triggerKey: ' ' });
+  }, [inputMode, cameraFallback, createBlinkAdapter]);
+
+  const handleAdapterError = useCallback(() => {
+    setCameraFallback(true);
+    setLiveText('Camera not available. Using the keyboard switch.');
+  }, []);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -460,6 +459,7 @@ export function App({ ctx }: AppProps): JSX.Element {
         candidates={candidates}
         onSelect={handleSelection}
         createAdapter={createAdapter}
+        onAdapterError={handleAdapterError}
         specGroups={state.phase === 'SessionIdle' ? specGroups : undefined}
       />
       <LiveRegion text={liveText} />

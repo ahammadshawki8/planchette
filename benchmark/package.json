@@ -4,12 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "bench": "tsx src/index.ts",
+    "fetch-data": "tsx scripts/fetch-comm2.ts",
+    "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@planchette/core": "*"
   },
   "devDependencies": {
+    "fast-check": "*",
+    "tsx": "^4.19.2",
     "typescript": "*",
     "vitest": "*"
   }

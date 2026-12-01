@@ -296,11 +296,8 @@ describe('Worker /api/phrases', () => {
     expect(body.degraded).toBeUndefined();
     expect(body.phrases[0]?.text).toBe('Water');
     expect(mockFetch).toHaveBeenCalledTimes(2);
-    const second = JSON.parse(
-      String((mockFetch.mock.calls[1] as [string, RequestInit])[1].body),
-    ) as {
-      model: string;
-    };
+    const secondInit = (mockFetch.mock.calls[1] as [string, { body: string }])[1];
+    const second = JSON.parse(secondInit.body) as { model: string };
     expect(second.model).toBe('openai/gpt-oss-120b');
   });
 

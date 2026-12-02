@@ -100,7 +100,8 @@ export const TOUR_STEPS: readonly Step[] = [
   },
 ];
 
-const TYPE_MS = 6;
+/** Milliseconds per character: about 250 characters a second. */
+const TYPE_MS = 4;
 const SPOT_PAD = 10;
 
 interface Rect {
@@ -185,15 +186,18 @@ export function GuidedTour({
   // Typewriter, like game dialogue; still for calm mode and reduced motion.
   useEffect(() => {
     if (still) return undefined;
-    const timer = window.setInterval(() => {
-      setTyped((t) => {
-        const n = t.text === text ? t.n + 1 : 1;
-        if (n >= text.length) window.clearInterval(timer);
-        return { text, n: Math.min(n, text.length) };
-      });
-    }, TYPE_MS);
+    // Driven by elapsed time, not by timer ticks: browsers slow fast timers down, so counting
+    // ticks typed far slower than intended. Each frame shows what should be visible by now.
+    const startedAt = performance.now();
+    let frame = 0;
+    const step = (): void => {
+      const n = Math.min(text.length, Math.ceil((performance.now() - startedAt) / TYPE_MS));
+      setTyped({ text, n });
+      if (n < text.length) frame = window.requestAnimationFrame(step);
+    };
+    frame = window.requestAnimationFrame(step);
     return () => {
-      window.clearInterval(timer);
+      window.cancelAnimationFrame(frame);
     };
   }, [text, still]);
 

@@ -143,10 +143,9 @@
   scale: 1 1;
 }
 
-/* Blink mode: phrase rows keep a comfortable fixed height and the camera takes the rest. */
+/* Blink mode: the phrase rows share the space above the camera, so the column has no gap. */
 .rows[data-compact='true'] {
-  flex: 0 1 auto;
-  grid-auto-rows: minmax(40px, 56px);
+  flex: 1;
 }
 
 /* The camera block sits at the bottom of the column, level with the board's lower edge. */
@@ -154,6 +153,5 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: auto;
-  padding-top: 20px;
+  padding-top: 22px;
 }

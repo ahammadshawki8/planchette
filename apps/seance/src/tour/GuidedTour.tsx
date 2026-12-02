@@ -100,7 +100,7 @@ export const TOUR_STEPS: readonly Step[] = [
   },
 ];
 
-const TYPE_MS = 22;
+const TYPE_MS = 11;
 const SPOT_PAD = 10;
 
 interface Rect {

@@ -4,7 +4,7 @@ import { Header } from './brand/Header.js';
 import { Board } from './board/Board.js';
 import { ComposeBar } from './compose/ComposeBar.js';
 import { GuideAvatar, GuideLine } from './guide/GuideLine.js';
-import { CameraView, type CameraViewProps } from './camera/CameraView.js';
+import { CameraPopout, CameraView, type CameraViewProps } from './camera/CameraView.js';
 import { SpokenBanner } from './compose/SpokenBanner.js';
 import { LiveRegion } from './compose/LiveRegion.js';
 import { SetupPanel, type SetupChoice } from './setup/SetupPanel.js';
@@ -201,6 +201,7 @@ function AppContent({
   const switchKey = useSeance((s) => s.settings.switchKey);
   const activeBoard = useSeance((s) => s.activeBoard);
   const blinkActive = useSeance((s) => s.input.active === 'blink');
+  const [cameraLarge, setCameraLarge] = useState(false);
 
   useEffect(() => {
     if (calmMode) {
@@ -228,8 +229,24 @@ function AppContent({
             <ComposeBar onPartnerTranscript={onPartnerTranscript} />
             <SpokenBanner />
           </div>
-          {blinkActive && <CameraView {...camera} />}
+          {blinkActive && (
+            <CameraView
+              {...camera}
+              label="Camera preview; click for a larger view"
+              onClick={() => {
+                setCameraLarge((v) => !v);
+              }}
+            />
+          )}
         </section>
+        {blinkActive && cameraLarge && (
+          <CameraPopout
+            {...camera}
+            onClose={() => {
+              setCameraLarge(false);
+            }}
+          />
+        )}
         <Board onSelectSlot={onSelectSlot} />
       </main>
       <LiveRegion />

@@ -2,6 +2,26 @@ import { useEffect, useRef, type JSX } from 'react';
 import type { SignalSample } from '@planchette/core';
 import styles from './CameraView.module.css';
 
+/** A large floating copy of the camera view; click it or press Escape to close. */
+export function CameraPopout(props: CameraViewProps & { onClose: () => void }): JSX.Element {
+  const { onClose, ...view } = props;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+  return (
+    <div className={styles.popout} data-switch-ignore="">
+      <CameraView {...view} size="large" onClick={onClose} label="Close the large camera view" />
+      <p className={styles.popoutHint}>Keep your whole face in view. Click to close.</p>
+    </div>
+  );
+}
+
 export interface CameraViewProps {
   /** Returns the live camera stream once the camera is running. */
   getStream: () => MediaStream | null;
@@ -10,6 +30,9 @@ export interface CameraViewProps {
   /** Score at which a blink selects. */
   threshold: number;
   size?: 'small' | 'large';
+  /** When given, the view is a button (for example to pop out a bigger view). */
+  onClick?: () => void;
+  label?: string;
 }
 
 const BLINK_FLASH_MS = 350;
@@ -23,6 +46,8 @@ export function CameraView({
   subscribe,
   threshold,
   size = 'small',
+  onClick,
+  label = 'Camera preview',
 }: CameraViewProps): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -73,14 +98,21 @@ export function CameraView({
   }, [subscribe, threshold]);
 
   return (
-    <div ref={rootRef} className={styles.camera} data-size={size}>
-      <video
-        ref={videoRef}
-        className={styles.video}
-        muted
-        playsInline
-        aria-label="Camera preview"
-      />
+    <div
+      ref={rootRef}
+      className={styles.camera}
+      data-size={size}
+      data-clickable={onClick !== undefined}
+      data-switch-ignore=""
+      role={onClick !== undefined ? 'button' : undefined}
+      tabIndex={onClick !== undefined ? 0 : undefined}
+      aria-label={label}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (onClick !== undefined && e.key === 'Enter') onClick();
+      }}
+    >
+      <video ref={videoRef} className={styles.video} muted playsInline />
       <span className={styles.waiting}>Starting camera</span>
       <span className={styles.badge}>Blink</span>
       <span className={styles.meter} aria-hidden="true">

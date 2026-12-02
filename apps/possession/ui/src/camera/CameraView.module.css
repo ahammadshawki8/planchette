@@ -1,0 +1,181 @@
+.camera {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-s);
+  background: #050404;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: box-shadow 160ms var(--ease);
+}
+
+.camera[data-size='small'] {
+  height: 132px;
+}
+
+.camera[data-clickable='true'] {
+  cursor: zoom-in;
+}
+
+.camera[data-clickable='true']:hover {
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.camera[data-size='column'] {
+  width: 100%;
+  max-height: 100%;
+  margin-top: 4px;
+  border-radius: var(--radius-m);
+}
+
+.camera[data-size='column'] .meter {
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  height: 5px;
+}
+
+.camera[data-size='column'] .badge {
+  top: 10px;
+  right: 10px;
+  padding: 3px 10px;
+  font-size: 0.8125rem;
+}
+
+.camera[data-size='large'] {
+  width: 100%;
+  border-radius: var(--radius-m);
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: -1 1;
+  opacity: 0;
+  transition: opacity 400ms var(--ease);
+}
+
+.camera[data-live='true'] .video {
+  opacity: 1;
+}
+
+.waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ash);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.camera[data-live='true'] .waiting {
+  display: none;
+}
+
+/* Every blink that selects: the frame lights up and says so. */
+.camera[data-blink='true'] {
+  box-shadow: 0 0 0 2px var(--ember);
+}
+
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 120ms var(--ease),
+    scale 220ms var(--spring);
+}
+
+.camera[data-blink='true'] .badge {
+  opacity: 1;
+  scale: 1;
+}
+
+.camera[data-size='large'] .badge {
+  top: 12px;
+  right: 12px;
+  padding: 4px 12px;
+  font-size: 0.875rem;
+}
+
+.meter {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 60%);
+}
+
+.camera[data-size='large'] .meter {
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: 6px;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bone);
+  transform-origin: left;
+  scale: 0 1;
+}
+
+.camera[data-blink='true'] .fill {
+  background: var(--ember);
+}
+
+.mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ember);
+}
+
+/* The popped-out view: large enough to line up a face, above everything but the dialogs. */
+.popout {
+  position: fixed;
+  top: calc(var(--bar-h) + 140px);
+  left: var(--gutter);
+  z-index: 25;
+  width: min(440px, 90vw);
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--velvet);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 75%);
+  animation: pop 260ms var(--spring) backwards;
+}
+
+.popout .camera {
+  cursor: zoom-out;
+}
+
+.popoutHint {
+  margin-top: 10px;
+  color: var(--ash);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}

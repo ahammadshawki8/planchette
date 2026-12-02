@@ -1,6 +1,7 @@
 // apps/possession/ui/src/App.tsx
 
 import { useCallback, useState, useEffect, useRef, useMemo, type JSX } from 'react';
+import { CameraView } from './camera/CameraView.js';
 import { ApiClient, type Project, type SessionEvent, type Task } from './api/client.js';
 import { Header, type StatusKind, type InputMode } from './brand/Header.js';
 import { Board } from './components/Board.js';
@@ -9,8 +10,20 @@ import { Atmosphere } from './atmosphere/Atmosphere.js';
 import { Ghost, type GhostMood } from './guide/Ghost.js';
 import styles from './App.module.css';
 import { LiveRegion } from './components/LiveRegion.js';
-import { BlinkAdapter, KeyboardAdapter, type SignalAdapter } from '@planchette/core';
+import {
+  BlinkAdapter,
+  KeyboardAdapter,
+  type SignalAdapter,
+  type SignalSample,
+} from '@planchette/core';
 import type { Candidate } from '@planchette/core';
+
+/** One line in the Kiro column: what Kiro said, a tool it ran, a question for you, the end. */
+type ActivityItem =
+  | { kind: 'say'; text: string }
+  | { kind: 'tool'; id: string; title: string; status: string }
+  | { kind: 'ask'; title: string }
+  | { kind: 'done' };
 
 type ProgressItem =
   | { kind: 'agent_text'; text: string }
@@ -57,6 +70,14 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
     return stored === 'camera' ? 'camera' : 'keyboard';
   });
   const [cameraFallback, setCameraFallback] = useState(false);
+  const [session, setSession] = useState<{ project: string | null; task: string | null }>({
+    project: null,
+    task: null,
+  });
+  const [activity, setActivity] = useState<ActivityItem[]>([]);
+  // The switch adapter the board runs, so the camera preview can show it and its blink scores.
+  const adapterRef = useRef<SignalAdapter | null>(null);
+  const sampleListeners = useRef(new Set<(sample: SignalSample) => void>());
   const apiRef = useRef<ApiClient | null>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
 
@@ -126,6 +147,12 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
           currentAgentText: event.text,
         };
       });
+      setActivity((items) => {
+        const last = items[items.length - 1];
+        return last?.kind === 'say'
+          ? [...items.slice(0, -1), { kind: 'say', text: last.text + event.text }]
+          : [...items, { kind: 'say', text: event.text }];
+      });
       setLiveText('Agent is working');
     } else if (event.kind === 'tool_call') {
       setState((prev) => {
@@ -183,6 +210,16 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
         }
         return prev;
       });
+      setActivity((items) => {
+        const at = items.findIndex((i) => i.kind === 'tool' && i.id === event.toolCallId);
+        const item: ActivityItem = {
+          kind: 'tool',
+          id: event.toolCallId,
+          title: event.title,
+          status: event.status,
+        };
+        return at >= 0 ? items.map((i, n) => (n === at ? item : i)) : [...items, item];
+      });
       setLiveText(`Tool: ${event.title}`);
     } else if (event.kind === 'permission_request') {
       setState({
@@ -191,8 +228,10 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
         requestId: event.requestId,
         params: event,
       });
+      setActivity((items) => [...items, { kind: 'ask', title: event.params.toolCall.title }]);
       setLiveText(`Permission requested: ${event.params.toolCall.title}`);
     } else if (event.kind === 'turn_complete') {
+      setActivity((items) => [...items, { kind: 'done' }]);
       apiRef.current
         ?.getTasks()
         .then((tasks) => {
@@ -222,6 +261,7 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
         ?.createSession(projectPath)
         .then(() => {
           setLiveText(`Creating session for ${projectPath}`);
+          setSession({ project: project.name, task: null });
         })
         .catch((err: Error) => {
           setState({ phase: 'Error', error: err.message });
@@ -247,6 +287,8 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
               currentAgentText: '',
             });
             setLiveText(`Starting task ${taskId}`);
+            setSession((s) => ({ ...s, task: candidate.label }));
+            setActivity([]);
           })
           .catch((err: Error) => {
             setState({ phase: 'Error', error: err.message });
@@ -349,9 +391,43 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
 
   const createAdapter = useMemo(() => {
     const effectiveMode = cameraFallback ? 'keyboard' : inputMode;
-    return (): SignalAdapter =>
-      effectiveMode === 'camera' ? createBlinkAdapter() : new KeyboardAdapter({ triggerKey: ' ' });
+    return (): SignalAdapter => {
+      const inner =
+        effectiveMode === 'camera'
+          ? createBlinkAdapter()
+          : new KeyboardAdapter({ triggerKey: ' ' });
+      adapterRef.current = inner;
+      // Share every sample with the camera preview as well as the board.
+      return {
+        source: inner.source,
+        onSample: (handler) => {
+          inner.onSample((sample) => {
+            handler(sample);
+            for (const listener of sampleListeners.current) listener(sample);
+          });
+        },
+        onError: (handler) => {
+          inner.onError(handler);
+        },
+        start: () => inner.start(),
+        stop: () => {
+          inner.stop();
+        },
+      };
+    };
   }, [inputMode, cameraFallback, createBlinkAdapter]);
+
+  const getCameraStream = useCallback(
+    () => (adapterRef.current as { mediaStream?: MediaStream | null } | null)?.mediaStream ?? null,
+    [],
+  );
+  const subscribeSamples = useCallback((listener: (sample: SignalSample) => void) => {
+    sampleListeners.current.add(listener);
+    return () => {
+      sampleListeners.current.delete(listener);
+    };
+  }, []);
+  const cameraOn = inputMode === 'camera' && !cameraFallback;
 
   const handleAdapterError = useCallback(() => {
     setCameraFallback(true);
@@ -367,84 +443,146 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
         onInputModeChange={handleInputModeChange}
       />
       <main className={styles.main}>
-        {cameraFallback && (
-          <p className={styles.notice}>Camera not available. Using the keyboard switch.</p>
-        )}
-        {familiarSummary !== null && (
-          <p className={styles.familiar}>
-            <span className={styles.familiarLabel}>Familiar</span>
-            <span>{familiarSummary}</span>
-          </p>
-        )}
-
-        <div className={styles.guide}>
-          <Ghost size={56} mood={moodFor(state)} />
-          <h2 key={state.phase} className={styles.prompt}>
-            {promptFor(state)}
-          </h2>
-        </div>
-
-        {state.phase === 'SpellMode' && (
-          <div className={styles.message}>
-            {state.text !== '' ? (
-              state.text
-            ) : (
-              <span className={styles.placeholder}>Your message to Kiro</span>
-            )}
-            <span className={styles.caret} aria-hidden="true" />
+        {/* The strip: Wisp in its corner seat, a tip, and what you are choosing right now. */}
+        <section className={styles.strip} aria-label="Guide">
+          <Ghost size={60} mood={moodFor(state)} />
+          <div className={styles.stripText}>
+            <p key={tipFor(state)} className={styles.tip} data-mood={moodFor(state)}>
+              {tipFor(state)}
+            </p>
+            <h2 key={state.phase} className={styles.prompt}>
+              {promptFor(state)}
+            </h2>
           </div>
-        )}
+        </section>
 
-        {state.phase === 'PermissionRequest' && (
-          <p className={styles.permission}>{state.params.params.toolCall.title}</p>
-        )}
+        <div className={styles.stage}>
+          <aside className={styles.side} aria-label="Session">
+            <h3 className={styles.heading}>Session</h3>
+            <dl className={styles.facts}>
+              <div>
+                <dt>Project</dt>
+                <dd>{session.project ?? 'Not chosen yet'}</dd>
+              </div>
+              <div>
+                <dt>Task</dt>
+                <dd>{session.task ?? 'None yet'}</dd>
+              </div>
+            </dl>
+            {familiarSummary !== null && (
+              <>
+                <h3 className={styles.heading}>Familiar</h3>
+                <p className={styles.familiar}>{familiarSummary}</p>
+              </>
+            )}
+            {cameraFallback && (
+              <p className={styles.notice}>Camera not available. Using the keyboard switch.</p>
+            )}
+            {cameraOn && (
+              <CameraView
+                size="column"
+                getStream={getCameraStream}
+                subscribe={subscribeSamples}
+                threshold={0.5}
+              />
+            )}
+          </aside>
 
-        {state.phase === 'AgentWorking' && (
-          <div className={styles.feed}>
-            {state.progress.map((item, index) =>
-              item.kind === 'agent_text' ? (
-                <ProgressCard key={index} text={item.text} kind="agent_text" status="in_progress" />
+          <section className={styles.panel} aria-label="Choices">
+            {state.phase === 'SpellMode' && (
+              <div className={styles.message}>
+                {state.text !== '' ? (
+                  state.text
+                ) : (
+                  <span className={styles.placeholder}>Your message to Kiro</span>
+                )}
+                <span className={styles.caret} aria-hidden="true" />
+              </div>
+            )}
+            {state.phase === 'PermissionRequest' && (
+              <p className={styles.permission}>{state.params.params.toolCall.title}</p>
+            )}
+            <Board
+              candidates={candidates}
+              onSelect={handleSelection}
+              createAdapter={createAdapter}
+              onAdapterError={handleAdapterError}
+              specGroups={state.phase === 'SessionIdle' ? specGroups : undefined}
+            />
+          </section>
+
+          <aside className={styles.side} aria-label="Kiro activity">
+            <h3 className={styles.heading}>Kiro</h3>
+            <div className={styles.feed}>
+              {activity.length === 0 && state.phase !== 'AgentWorking' ? (
+                <p className={styles.empty}>Kiro&apos;s steps will show here once a task starts.</p>
               ) : (
-                <ProgressCard
-                  key={item.toolCallId}
-                  text=""
-                  title={item.title}
-                  kind="tool_call"
-                  status={
-                    item.status === 'pending'
-                      ? 'pending'
-                      : item.status === 'in_progress'
-                        ? 'in_progress'
-                        : item.status === 'completed'
-                          ? 'completed'
-                          : 'failed'
-                  }
-                />
-              ),
-            )}
-            {state.currentAgentText.trim() !== '' && (
-              <ProgressCard text={state.currentAgentText} kind="agent_text" status="in_progress" />
-            )}
-          </div>
-        )}
-
-        {state.phase === 'TurnComplete' && (
-          <div className={styles.feed}>
-            <ProgressCard text="Turn complete" kind="done" status="completed" />
-          </div>
-        )}
-
-        <Board
-          candidates={candidates}
-          onSelect={handleSelection}
-          createAdapter={createAdapter}
-          onAdapterError={handleAdapterError}
-          specGroups={state.phase === 'SessionIdle' ? specGroups : undefined}
-        />
+                <>
+                  {activity.map((item, index) =>
+                    item.kind === 'say' ? (
+                      <ProgressCard key={index} text={item.text} kind="agent_text" />
+                    ) : item.kind === 'tool' ? (
+                      <ProgressCard
+                        key={item.id}
+                        text=""
+                        title={item.title}
+                        kind="tool_call"
+                        status={
+                          item.status === 'pending'
+                            ? 'pending'
+                            : item.status === 'in_progress'
+                              ? 'in_progress'
+                              : item.status === 'completed'
+                                ? 'completed'
+                                : 'failed'
+                        }
+                      />
+                    ) : item.kind === 'ask' ? (
+                      <ProgressCard
+                        key={index}
+                        text=""
+                        title={`Asked to: ${item.title}`}
+                        kind="tool_call"
+                        status="pending"
+                      />
+                    ) : (
+                      <ProgressCard
+                        key={index}
+                        text="Turn complete"
+                        kind="done"
+                        status="completed"
+                      />
+                    ),
+                  )}
+                </>
+              )}
+            </div>
+          </aside>
+        </div>
       </main>
       <LiveRegion text={liveText} />
     </div>
   );
+}
+
+/** Wisp's tip for this moment, in the strip above the prompt. */
+function tipFor(state: AppState): string {
+  switch (state.phase) {
+    case 'NoSession':
+      return 'Hold Space, or blink slowly, when your project lights up.';
+    case 'SessionIdle':
+      return 'Pick a task and I will hand it to Kiro.';
+    case 'AgentWorking':
+      return 'Kiro is on it. Its steps appear on the right.';
+    case 'PermissionRequest':
+      return 'Kiro needs your OK before this step.';
+    case 'SpellMode':
+      return 'Spell your message, then choose SEND.';
+    case 'TurnComplete':
+      return 'Done. Check what Kiro did, then go back to the tasks.';
+    case 'Error':
+      return state.error;
+  }
 }
 
 /** The guide's mood follows Kiro: thinking while it works, alert when it needs you. */
@@ -457,6 +595,10 @@ function moodFor(state: AppState): GhostMood {
       return 'alert';
     case 'TurnComplete':
       return 'happy';
+    case 'NoSession':
+      return 'wave';
+    case 'SpellMode':
+      return 'speaking';
     default:
       return 'idle';
   }

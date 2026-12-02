@@ -22,6 +22,10 @@
   --radius-l: 24px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --bar-h: 64px;
+  --gutter: clamp(16px, 2.4vw, 36px);
+  --ember-ring: rgb(255 122 26 / 55%);
+  --board-bg: linear-gradient(180deg, #0e0c0c, #070606);
   --font-display: 'Outfit', var(--font);
   --font: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
   --font-brand: 'Outfit', var(--font);

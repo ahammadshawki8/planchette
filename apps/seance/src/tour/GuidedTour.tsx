@@ -100,8 +100,8 @@ export const TOUR_STEPS: readonly Step[] = [
   },
 ];
 
-/** Milliseconds per character: about 250 characters a second. */
-const TYPE_MS = 4;
+/** Milliseconds per character: about 80 characters a second, the pace of game dialogue. */
+const TYPE_MS = 12;
 const SPOT_PAD = 10;
 
 interface Rect {

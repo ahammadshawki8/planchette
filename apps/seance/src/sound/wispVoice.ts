@@ -2,290 +2,228 @@ import type { GhostMood } from '../guide/Ghost.js';
 import { audio } from './audio.js';
 
 /**
- * Wisp's voice. Like the characters of Hollow Knight and Silksong, Wisp does not read its lines
- * aloud: each line opens with one short vocal phrase, and the tone and rhythm of that phrase carry
- * the feeling. Here the phrase is a soft, closed-lips hum ("mm-hm-mmm"): a few notes that glide
- * into each other, a warm tone with a little breath, a vibrato that eases in, and a gentle reverb.
- * The mood picks the melody; the line picks small variations, so each line has its own phrase.
+ * Wisp talks. Not in words: in a soft, breathy murmur that follows the line it is saying, the way
+ * creatures talk in Animal Crossing or Hollow Knight. Each word becomes syllables, each syllable
+ * takes the vowel actually written there (a, e, i, o, u), and one continuous voice glides from
+ * vowel to vowel with a little "mm" between syllables, short gaps between words and longer pauses
+ * at commas and full stops. The pitch moves like speech: small wanders, a slow fall across the
+ * sentence, a drop at a full stop and a rise on a question. The mood sets the voice: higher and
+ * livelier when happy, slower when thinking, low and slow when sleepy.
  */
 
-/** A melody in semitones from the base note, with each note's length in beats. */
-interface Phrase {
-  base: number; // Hz
-  beat: number; // seconds per beat
-  notes: Array<[semitones: number, beats: number]>;
-}
+type Vowel = 'a' | 'e' | 'i' | 'o' | 'u' | 'm';
 
-const PHRASES: Record<GhostMood, Phrase[]> = {
-  idle: [
-    {
-      base: 262,
-      beat: 0.24,
-      notes: [
-        [0, 1],
-        [4, 1],
-        [2, 2],
-      ],
-    },
-    {
-      base: 262,
-      beat: 0.24,
-      notes: [
-        [2, 1],
-        [0, 1],
-        [4, 2],
-      ],
-    },
-  ],
-  wave: [
-    {
-      base: 294,
-      beat: 0.2,
-      notes: [
-        [0, 1],
-        [4, 1],
-        [7, 1],
-        [12, 2],
-      ],
-    },
-  ],
-  happy: [
-    {
-      base: 294,
-      beat: 0.2,
-      notes: [
-        [0, 1],
-        [4, 1],
-        [7, 2],
-      ],
-    },
-    {
-      base: 294,
-      beat: 0.2,
-      notes: [
-        [4, 1],
-        [7, 1],
-        [9, 2],
-      ],
-    },
-  ],
-  thinking: [
-    {
-      base: 247,
-      beat: 0.27,
-      notes: [
-        [2, 1],
-        [0, 1],
-        [5, 2],
-      ],
-    },
-    {
-      base: 247,
-      beat: 0.27,
-      notes: [
-        [0, 1],
-        [2, 1],
-        [7, 2],
-      ],
-    },
-  ],
-  speaking: [
-    {
-      base: 262,
-      beat: 0.22,
-      notes: [
-        [0, 1],
-        [2, 1],
-        [0, 1],
-        [4, 2],
-      ],
-    },
-    {
-      base: 262,
-      beat: 0.22,
-      notes: [
-        [4, 1],
-        [2, 1],
-        [0, 2],
-      ],
-    },
-  ],
-  alert: [
-    {
-      base: 247,
-      beat: 0.22,
-      notes: [
-        [7, 1],
-        [5, 1],
-        [3, 2],
-      ],
-    },
-  ],
-  sleepy: [
-    {
-      base: 196,
-      beat: 0.4,
-      notes: [
-        [4, 1],
-        [2, 1],
-        [0, 3],
-      ],
-    },
-  ],
-  love: [
-    {
-      base: 294,
-      beat: 0.26,
-      notes: [
-        [9, 1],
-        [7, 1],
-        [4, 1],
-        [0, 3],
-      ],
-    },
-  ],
+/** Formants (Hz) and their levels for a small, high voice; "m" is the closed hum between syllables. */
+const FORMANTS: Record<Vowel, [number, number, number]> = {
+  a: [850, 1250, 2900],
+  e: [580, 2000, 2850],
+  i: [360, 2500, 3300],
+  o: [560, 950, 2750],
+  u: [400, 1000, 2600],
+  m: [290, 1300, 2500],
 };
 
-const VOLUME = 0.1;
+interface Voice {
+  pitch: number; // Hz at the start of a sentence
+  range: number; // semitones the pitch wanders
+  syllable: number; // seconds per syllable
+}
 
-let reverb: ConvolverNode | null = null;
-let warmWave: PeriodicWave | null = null;
+const VOICES: Record<GhostMood, Voice> = {
+  idle: { pitch: 330, range: 2, syllable: 0.12 },
+  wave: { pitch: 370, range: 3.5, syllable: 0.11 },
+  happy: { pitch: 370, range: 3.5, syllable: 0.11 },
+  thinking: { pitch: 315, range: 2, syllable: 0.14 },
+  speaking: { pitch: 340, range: 2.5, syllable: 0.12 },
+  alert: { pitch: 300, range: 2.5, syllable: 0.1 },
+  sleepy: { pitch: 260, range: 1.2, syllable: 0.18 },
+  love: { pitch: 350, range: 2.5, syllable: 0.13 },
+};
 
-/** A soft room: two seconds of decaying noise as the impulse response, made once. */
-function room(ctx: AudioContext): ConvolverNode {
-  if (reverb !== null && reverb.context === ctx) return reverb;
-  const seconds = 2.2;
+const VOLUME = 0.22;
+const MAX_SECONDS = 4.2;
+
+interface Syllable {
+  vowel: Vowel;
+  /** Pause after it: none inside a word, short between words, long at punctuation. */
+  gap: 'none' | 'word' | 'comma' | 'stop' | 'question';
+}
+
+/** Splits a line into syllables, keeping the written vowels and the punctuation pauses. */
+export function syllables(text: string): Syllable[] {
+  const out: Syllable[] = [];
+  const words = text.toLowerCase().match(/[a-z']+[.,!?]?/g) ?? [];
+  for (const word of words) {
+    const groups = word.match(/[aeiouy]+/g) ?? ['m'];
+    const count = Math.min(3, groups.length);
+    for (let i = 0; i < count; i++) {
+      const letter = groups[i]?.[0] ?? 'm';
+      const vowel: Vowel = letter === 'y' ? 'i' : (letter as Vowel);
+      out.push({ vowel, gap: 'none' });
+    }
+    const last = out[out.length - 1];
+    if (last !== undefined) {
+      last.gap = word.endsWith('?')
+        ? 'question'
+        : word.endsWith('.') || word.endsWith('!')
+          ? 'stop'
+          : word.endsWith(',')
+            ? 'comma'
+            : 'word';
+    }
+  }
+  return out;
+}
+
+let room: ConvolverNode | null = null;
+
+function reverb(ctx: AudioContext): ConvolverNode {
+  if (room !== null && room.context === ctx) return room;
+  const seconds = 1.4;
   const impulse = ctx.createBuffer(2, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
   for (let channel = 0; channel < 2; channel++) {
     const data = impulse.getChannelData(channel);
     for (let i = 0; i < data.length; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 4);
     }
   }
-  reverb = ctx.createConvolver();
-  reverb.buffer = impulse;
-  return reverb;
+  room = ctx.createConvolver();
+  room.buffer = impulse;
+  return room;
 }
 
-/** The hum's tone: a strong fundamental and quiet overtones, like humming through closed lips. */
-function warm(ctx: AudioContext): PeriodicWave {
-  if (warmWave !== null) return warmWave;
-  const real = new Float32Array([0, 0, 0, 0, 0, 0]);
-  const imag = new Float32Array([0, 1, 0.32, 0.12, 0.05, 0.02]);
-  warmWave = ctx.createPeriodicWave(real, imag);
-  return warmWave;
-}
-
-function pick<T>(items: T[], text: string): T {
-  let h = 0;
-  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
-  return items[h % items.length] ?? (items[0] as T);
+/** A seeded random source, so a line always sounds the same. */
+function seeded(text: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
 }
 
 /**
- * Hums one short phrase for `text` in `mood`. Returns a function that fades it out early (when
- * the person skips ahead). The phrase keeps its own natural length, whatever the line's.
+ * Wisp says `text` in its murmur, in `mood`. Returns a function that fades it out (when the
+ * person skips ahead).
  */
 export function humLine(text: string, mood: GhostMood): () => void {
   const a = audio();
-  if (a === null || text.trim() === '') return () => undefined;
+  const parts = syllables(text);
+  if (a === null || parts.length === 0) return () => undefined;
   const { ctx, out } = a;
-  const phrase = pick(PHRASES[mood], text);
+  const voice = VOICES[mood];
+  const random = seeded(`${mood}:${text}`);
 
-  // Output: a little dry, mostly through the soft room.
-  const voice = ctx.createGain();
-  voice.gain.value = VOLUME;
-  const dry = ctx.createGain();
-  dry.gain.value = 0.75;
+  // Long lines speak a little faster, then keep only what fits.
+  const natural = parts.length * voice.syllable * 1.25;
+  const pace = Math.max(0.75, Math.min(1, MAX_SECONDS / natural));
+  const step = voice.syllable * pace;
+
+  // Output: mostly dry, a touch of room.
+  const level = ctx.createGain();
+  level.gain.value = VOLUME;
   const wet = ctx.createGain();
-  wet.gain.value = 0.45;
-  voice.connect(dry).connect(out);
-  voice.connect(room(ctx)).connect(wet).connect(out);
+  wet.gain.value = 0.25;
+  level.connect(out);
+  level.connect(reverb(ctx)).connect(wet).connect(out);
 
-  // Tone: warm and dark, with the nasal "mm" resonance lifted a little.
-  const tone = ctx.createBiquadFilter();
-  tone.type = 'lowpass';
-  tone.frequency.value = 1300;
-  tone.Q.value = 0.4;
-  const nasal = ctx.createBiquadFilter();
-  nasal.type = 'peaking';
-  nasal.frequency.value = 320;
-  nasal.gain.value = 5;
-  nasal.Q.value = 1.2;
-  const env = ctx.createGain();
-  tone.connect(nasal).connect(env).connect(voice);
+  // The source: a soft glottal buzz plus breath, both shaped by the same three formants.
+  const glottal = ctx.createOscillator();
+  glottal.type = 'sawtooth';
+  const smooth = ctx.createBiquadFilter();
+  smooth.type = 'lowpass';
+  smooth.frequency.value = 3200;
+  const buzz = ctx.createGain();
+  buzz.gain.value = 0.55;
+  glottal.connect(smooth).connect(buzz);
 
-  const start = ctx.currentTime + 0.04;
-  const total = phrase.notes.reduce((sum, [, beats]) => sum + beats * phrase.beat, 0);
-  const end = start + total;
-
-  // Two voices a few cents apart, for a soft chorus.
-  const oscillators = [0, 7].map((cents) => {
-    const osc = ctx.createOscillator();
-    osc.setPeriodicWave(warm(ctx));
-    osc.detune.value = cents;
-    const level = ctx.createGain();
-    level.gain.value = cents === 0 ? 1 : 0.35;
-    osc.connect(level).connect(tone);
-    return osc;
-  });
-
-  // Envelope: a slow swell in and a long, soft release.
-  env.gain.setValueAtTime(0, start);
-  env.gain.linearRampToValueAtTime(1, start + 0.12);
-
-  // The melody glides from note to note (legato), with a soft dip between notes, like "mm-hm".
-  let t = start;
-  for (const [semitones, beats] of phrase.notes) {
-    const freq = phrase.base * Math.pow(2, semitones / 12);
-    for (const osc of oscillators) {
-      if (t === start) osc.frequency.setValueAtTime(freq, t);
-      else osc.frequency.setTargetAtTime(freq, t, 0.035);
-    }
-    if (t > start) {
-      env.gain.setTargetAtTime(0.78, t, 0.02);
-      env.gain.setTargetAtTime(1, t + 0.05, 0.05);
-    }
-    t += beats * phrase.beat;
-  }
-  env.gain.setTargetAtTime(0, end - 0.05, 0.16);
-
-  // Vibrato that eases in after the first note, as a singer's does.
-  const vibrato = ctx.createOscillator();
-  vibrato.frequency.value = 5;
-  const depth = ctx.createGain();
-  depth.gain.setValueAtTime(0, start);
-  depth.gain.linearRampToValueAtTime(phrase.base * 0.009, start + 0.5);
-  vibrato.connect(depth);
-  for (const osc of oscillators) depth.connect(osc.frequency);
-
-  // A little breath under the hum.
-  const breath = ctx.createBufferSource();
-  const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * (total + 1)), ctx.sampleRate);
+  const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * (MAX_SECONDS + 2)), ctx.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  breath.buffer = noise;
-  const breathBand = ctx.createBiquadFilter();
-  breathBand.type = 'bandpass';
-  breathBand.frequency.value = 1400;
-  breathBand.Q.value = 0.8;
-  const breathLevel = ctx.createGain();
-  breathLevel.gain.value = 0.035;
-  breath.connect(breathBand).connect(breathLevel).connect(env);
+  const air = ctx.createBufferSource();
+  air.buffer = noise;
+  const breath = ctx.createGain();
+  breath.gain.value = 0.22;
+  air.connect(breath);
 
-  const sources: AudioScheduledSourceNode[] = [...oscillators, vibrato, breath];
+  const env = ctx.createGain();
+  env.gain.value = 0;
+  env.connect(level);
+
+  const formants = [0, 1, 2].map((n) => {
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = n === 0 ? 5 : 8;
+    const gain = ctx.createGain();
+    gain.gain.value = [1, 0.55, 0.18][n] ?? 0.2;
+    buzz.connect(band);
+    breath.connect(band);
+    band.connect(gain).connect(env);
+    return band;
+  });
+
+  // A gentle vibrato keeps the voice alive.
+  const vibrato = ctx.createOscillator();
+  vibrato.frequency.value = 5.5;
+  const vibratoDepth = ctx.createGain();
+  vibratoDepth.gain.value = voice.pitch * 0.01;
+  vibrato.connect(vibratoDepth).connect(glottal.frequency);
+
+  const start = ctx.currentTime + 0.05;
+  let t = start;
+  let sentenceStart = 0;
+  glottal.frequency.setValueAtTime(voice.pitch, start);
+
+  for (let i = 0; i < parts.length && t - start < MAX_SECONDS; i++) {
+    const part = parts[i]!;
+    const progress = Math.min(1, (i - sentenceStart) / 12);
+    // Speech pitch: a small wander, falling slowly across the sentence.
+    let semitones = (random() * 2 - 1) * voice.range - progress * 2;
+    if (part.gap === 'question') semitones += 4;
+    if (part.gap === 'stop') semitones -= 2.5;
+    if (part.gap === 'comma') semitones += 1;
+    const pitch = voice.pitch * Math.pow(2, semitones / 12);
+    glottal.frequency.setTargetAtTime(pitch, t, 0.04);
+
+    // Vowel: the formants glide to it.
+    const [f1, f2, f3] = FORMANTS[part.vowel];
+    formants[0]?.frequency.setTargetAtTime(f1, t, 0.025);
+    formants[1]?.frequency.setTargetAtTime(f2, t, 0.025);
+    formants[2]?.frequency.setTargetAtTime(f3, t, 0.025);
+
+    // Loudness: swell into the vowel, then soften into a hum before the next syllable.
+    const length = step * (0.85 + random() * 0.3);
+    env.gain.setTargetAtTime(1, t, 0.02);
+    env.gain.setTargetAtTime(0.35, t + length * 0.65, 0.03);
+    t += length;
+
+    if (part.gap === 'none') continue;
+    // Between words a soft "m"; at punctuation, a real pause.
+    formants[0]?.frequency.setTargetAtTime(FORMANTS.m[0], t, 0.03);
+    formants[1]?.frequency.setTargetAtTime(FORMANTS.m[1], t, 0.03);
+    const pause =
+      part.gap === 'word' ? step * 0.35 : part.gap === 'comma' ? step * 1.5 : step * 2.6;
+    env.gain.setTargetAtTime(part.gap === 'word' ? 0.12 : 0, t, 0.03);
+    t += pause;
+    if (part.gap === 'stop' || part.gap === 'question') sentenceStart = i + 1;
+  }
+
+  const end = t;
+  env.gain.setTargetAtTime(0, end, 0.06);
+  const sources = [glottal, air, vibrato];
   for (const node of sources) {
     node.start(start);
-    node.stop(end + 1);
+    node.stop(end + 0.8);
   }
 
   return () => {
     const now = ctx.currentTime;
     env.gain.cancelScheduledValues(now);
-    env.gain.setTargetAtTime(0, now, 0.08);
+    env.gain.setTargetAtTime(0, now, 0.05);
     for (const node of sources) {
       try {
-        node.stop(now + 0.5);
+        node.stop(now + 0.3);
       } catch {
         // Already stopped.
       }

@@ -1,0 +1,282 @@
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+
+/* The spotlight: everything else dims; the lit part glides from section to section. */
+.spot {
+  position: fixed;
+  border-radius: var(--radius-l);
+  box-shadow:
+    0 0 0 2px var(--ember),
+    0 0 0 200vmax rgb(0 0 0 / 74%);
+  transition:
+    top 520ms var(--ease),
+    left 520ms var(--ease),
+    width 520ms var(--ease),
+    height 520ms var(--ease),
+    box-shadow 300ms var(--ease);
+}
+
+.spot[data-empty='true'] {
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 80%);
+}
+
+/* During practice the board stays live and in full view. */
+.tour[data-practice='true'] .spot {
+  box-shadow:
+    0 0 0 2px var(--ember),
+    0 0 0 200vmax rgb(0 0 0 / 55%);
+}
+
+.dialog {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  width: min(720px, calc(100vw - 32px));
+  padding: 20px 24px 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--panel-bg);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 70%);
+  pointer-events: auto;
+  transition:
+    top 420ms var(--ease),
+    bottom 420ms var(--ease);
+  animation: rise 420ms var(--spring) backwards;
+}
+
+.dialog[data-position='bottom'] {
+  bottom: 28px;
+}
+
+.dialog[data-position='top'] {
+  top: calc(var(--bar-h) + 16px);
+}
+
+/* The welcome and the farewell are the big moments: centered, with Wisp at full size. */
+.dialog[data-position='center'] {
+  top: 50%;
+  translate: -50% -50%;
+  width: min(760px, calc(100vw - 32px));
+  padding: 28px 32px 24px 24px;
+}
+
+.dialog[data-position='center'] {
+  animation-name: rise-center;
+}
+
+@keyframes rise-center {
+  from {
+    opacity: 0;
+    translate: -50% -44%;
+    scale: 0.96;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: -50% 16px;
+  }
+}
+
+.portrait {
+  display: grid;
+  place-items: end center;
+  width: 124px;
+  padding: 8px 0 2px;
+  border-radius: var(--radius-m);
+  background: radial-gradient(70% 60% at 50% 70%, var(--ember-wash), transparent 70%);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.name {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.title {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.end {
+  border: 0;
+  background: none;
+  color: var(--ash);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.end:hover {
+  color: var(--bone);
+}
+
+.text {
+  min-height: 3.2em;
+  color: var(--bone);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.rest {
+  visibility: hidden;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+}
+
+.dots li {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  transition:
+    background 200ms var(--ease),
+    width 300ms var(--spring);
+}
+
+.dots li[data-state='done'] {
+  background: var(--ash);
+}
+
+.dots li[data-state='now'] {
+  width: 18px;
+  border-radius: 3px;
+  background: var(--ember);
+}
+
+.hint {
+  flex: 1;
+  white-space: nowrap;
+  color: var(--ash);
+  font-size: 0.8125rem;
+}
+
+.caret {
+  display: inline-block;
+  margin-right: 6px;
+  color: var(--ember);
+  animation: nudge 900ms ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    translate: 3px 0;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.primary {
+  border: 0;
+  background: var(--ember);
+  color: var(--on-ember);
+}
+
+.primary:hover {
+  background: var(--ember-light);
+}
+
+.secondary {
+  border: 1px solid var(--line-strong);
+  background: none;
+  color: var(--bone);
+}
+
+.secondary:hover {
+  border-color: var(--ash);
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    grid-template-columns: 1fr;
+  }
+
+  .portrait {
+    display: none;
+  }
+
+  .hint {
+    display: none;
+  }
+}
+
+/* Off to its seat: an arc from the dialogue into the corner of the message strip. */
+.flyer {
+  position: fixed;
+  z-index: 50;
+  animation: fly-home 900ms cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+
+@keyframes fly-home {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.45 - 90px)) scale(0.9)
+      rotate(-12deg);
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(0deg);
+  }
+}

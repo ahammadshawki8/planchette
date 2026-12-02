@@ -240,8 +240,14 @@ describe('QuickPhraseEditor', () => {
 
     const addButton = screen.getByRole('button', { name: /Add phrase/i });
     fireEvent.click(addButton);
+    // Nothing is stored until the new phrase is saved; an empty phrase is never stored.
+    expect(onChange).not.toHaveBeenCalled();
 
-    expect(onChange).toHaveBeenCalledWith(['Phrase 1', '']);
+    fireEvent.change(screen.getByRole('textbox', { name: 'New phrase' }), {
+      target: { value: 'Turn on the fan' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save/i }));
+    expect(onChange).toHaveBeenCalledWith(['Phrase 1', 'Turn on the fan']);
   });
 
   it('allows editing a phrase', () => {

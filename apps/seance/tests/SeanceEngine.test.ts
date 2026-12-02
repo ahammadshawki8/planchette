@@ -222,6 +222,12 @@ describe('SeanceEngine', () => {
     expect(engine.store.getSnapshot().history[0]?.atMs).toBe(1_764_590_400_000);
   });
 
+  it('keeps an empty saved-phrase list instead of restoring the defaults', () => {
+    const engine = new SeanceEngine(createDeps());
+    engine.setSettings({ quickPhrases: [] });
+    expect(engine.store.getSnapshot().settings.quickPhrases).toEqual([]);
+  });
+
   it('shows "Nothing to say yet" when speaking empty text', () => {
     const deps = createDeps();
     const engine = new SeanceEngine(deps);

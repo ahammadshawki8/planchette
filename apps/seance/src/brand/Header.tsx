@@ -34,6 +34,7 @@ export function Header({
 
       <div
         className={styles.switcher}
+        data-tour="switcher"
         role="radiogroup"
         aria-label={t('boardSwitcher')}
         data-switch-ignore=""
@@ -75,6 +76,7 @@ export function Header({
           type="button"
           className={styles.action}
           onClick={onSettingsClick}
+          data-tour="settings"
           aria-label={t('settingsHeading')}
         >
           <Settings2 size={16} aria-hidden="true" />

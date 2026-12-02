@@ -15,7 +15,10 @@
   --ember-deep: #e2530a;
   --ember-wash: rgb(255 122 26 / 12%);
   --ember-halo: rgb(255 122 26 / 34%);
+  --ember-ring: rgb(255 122 26 / 55%);
   --on-ember: #170b02;
+  --board-bg: linear-gradient(180deg, #0e0c0c, #070606);
+  --panel-bg: linear-gradient(180deg, #141111, #0a0808);
   --danger: #ff6b5e;
 
   --font: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
@@ -46,20 +49,28 @@
   color-scheme: dark;
 }
 
-/* Calm mode: pure black and white, no glow, no motion (for photosensitivity and low vision). */
+/*
+ * Calm mode: quiet and peaceful. Soft slate instead of black, a gentle sage accent instead of
+ * ember, no decoration and no motion (for photosensitivity, fatigue or simply a calmer room).
+ */
 [data-mode='calm'] {
-  --ink: #000;
-  --velvet: #000;
-  --velvet-raised: #000;
-  --line: #8a8a8a;
-  --line-strong: #fff;
-  --bone: #fff;
-  --ash: #d6d6d6;
-  --ember: #ffb347;
-  --ember-light: #ffb347;
-  --ember-wash: transparent;
+  --ink: #12171b;
+  --velvet: #172025;
+  --velvet-raised: #1d272d;
+  --line: #27333b;
+  --line-strong: #34434d;
+  --bone: #e7ecee;
+  --ash: #9aa8b1;
+  --ember: #8fcfb9;
+  --ember-light: #a9dccb;
+  --ember-deep: #77b9a3;
+  --ember-wash: rgb(143 207 185 / 13%);
   --ember-halo: transparent;
-  --glow-ember: 0 0 0 3px var(--ember);
+  --ember-ring: rgb(143 207 185 / 50%);
+  --on-ember: #0e1b17;
+  --board-bg: #161e23;
+  --panel-bg: #172025;
+  --glow-ember: 0 0 0 2px var(--ember);
 }
 
 *,

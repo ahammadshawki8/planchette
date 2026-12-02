@@ -29,7 +29,7 @@ export interface CameraViewProps {
   subscribe: (listener: (sample: SignalSample) => void) => () => void;
   /** Score at which a blink selects. */
   threshold: number;
-  size?: 'small' | 'large';
+  size?: 'small' | 'column' | 'large';
   /** When given, the view is a button (for example to pop out a bigger view). */
   onClick?: () => void;
   label?: string;

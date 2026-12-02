@@ -48,7 +48,9 @@ export function validateSettings(raw: unknown): Settings {
       .map((p) => p.trim())
       .filter((p) => p.length > 0 && p.length <= 60)
       .slice(0, 8);
-    if (filtered.length > 0) {
+    // An empty list is a real choice (every phrase deleted); a list of only invalid entries is
+    // damaged data, so it falls back to the defaults.
+    if (filtered.length > 0 || obj.quickPhrases.length === 0) {
       quickPhrases = filtered;
     }
   }

@@ -2,104 +2,89 @@
   position: relative;
   display: inline-block;
   flex: none;
-  aspect-ratio: 100 / 118;
+  aspect-ratio: 170 / 184;
 }
 
-.body {
+.svg {
   display: block;
   width: 100%;
   overflow: visible;
-  animation: float 3.6s ease-in-out infinite;
+}
+
+.figure {
+  transform-box: view-box;
+  transform-origin: 84px 120px;
+  animation: float 3.4s ease-in-out infinite;
 }
 
 @keyframes float {
   50% {
-    translate: 0 -6%;
-    rotate: -3deg;
+    translate: 0 -6px;
+    rotate: -2deg;
   }
 }
 
+/* The hem ripples like cloth in a draft. */
 .sheet {
-  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 50%));
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: ripple 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 35%));
 }
 
-.shadow {
-  position: absolute;
-  left: 22%;
-  right: 22%;
-  bottom: 0;
-  height: 7%;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 55%);
-  filter: blur(2px);
-  animation: shadow 3.6s ease-in-out infinite;
-}
-
-@keyframes shadow {
+@keyframes ripple {
   50% {
-    scale: 0.8 1;
-    opacity: 0.6;
+    transform: scaleX(1.025) skewX(-2deg);
+  }
+}
+
+.hat {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: hat 3.4s ease-in-out infinite;
+}
+
+@keyframes hat {
+  50% {
+    rotate: -4deg;
   }
 }
 
 .eyes ellipse {
-  fill: #140c0a;
+  fill: #120c18;
 }
 
 .eyes {
   transform-box: fill-box;
   transform-origin: center;
-  animation: blink 4.2s ease-in-out infinite;
-  transition: translate 400ms var(--ease, ease);
+  animation: blink 4s ease-in-out infinite;
+  transition: translate 400ms ease;
 }
 
 @keyframes blink {
   0%,
-  92%,
+  93%,
   100% {
     scale: 1 1;
   }
-  95% {
-    scale: 1 0.1;
+  96% {
+    scale: 1 0.12;
   }
 }
 
-.glint {
-  fill: #fff;
-}
-
-.cheek {
-  fill: var(--ember, #ff7a1a);
-  opacity: 0.32;
-}
-
+.closed path,
 .smile {
   fill: none;
-  stroke: #140c0a;
-  stroke-width: 2.6;
+  stroke: #120c18;
+  stroke-width: 3;
   stroke-linecap: round;
 }
 
 .mouth {
-  fill: #140c0a;
-  opacity: 0;
+  fill: #120c18;
   transform-box: fill-box;
   transform-origin: center;
-}
-
-/* Thinking: eyes drift up and to the side while the board narrows down. */
-.ghost[data-mood='thinking'] .eyes {
-  translate: 3px -3px;
-}
-
-/* Speaking: the mouth moves with the voice. */
-.ghost[data-mood='speaking'] .smile {
-  opacity: 0;
-}
-
-.ghost[data-mood='speaking'] .mouth {
-  opacity: 1;
-  animation: talk 280ms ease-in-out infinite alternate;
+  animation: talk 260ms ease-in-out infinite alternate;
 }
 
 @keyframes talk {
@@ -108,40 +93,249 @@
   }
 }
 
-.ghost[data-mood='happy'] .body {
-  animation: hop 700ms var(--spring, ease) 2;
+.blush path {
+  stroke: #f2a1a8;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.armLeft,
+.armRight {
+  transform-box: fill-box;
+}
+
+.armLeft {
+  transform-origin: 100% 50%;
+}
+
+.armRight {
+  transform-origin: 0% 60%;
+  transition: rotate 300ms ease;
+}
+
+.wandGlow {
+  animation: glow 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes glow {
+  50% {
+    scale: 1.25;
+    opacity: 0.6;
+  }
+}
+
+.sparkles path {
+  fill: #ffc66b;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+.sparkles path:nth-child(2) {
+  animation-delay: -0.6s;
+}
+
+.sparkles path:nth-child(3) {
+  animation-delay: -1.2s;
+}
+
+@keyframes twinkle {
+  50% {
+    scale: 0.4;
+    opacity: 0.3;
+  }
+}
+
+.shadow {
+  fill: rgb(80 60 120 / 35%);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shadow 3.4s ease-in-out infinite;
+}
+
+@keyframes shadow {
+  50% {
+    scale: 0.82 1;
+    opacity: 0.6;
+  }
+}
+
+.dash {
+  fill: none;
+  stroke: #f5a341;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Wave: the arm swings and "Hi!" pops up. */
+.ghost[data-mood='wave'] .armRight {
+  animation: wave 420ms ease-in-out infinite alternate;
+}
+
+@keyframes wave {
+  from {
+    rotate: 10deg;
+  }
+  to {
+    rotate: -45deg;
+  }
+}
+
+.hi text {
+  fill: #a596e6;
+  font: 700 22px var(--font-display, sans-serif);
+}
+
+.hi {
+  animation: pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+/* Thinking: eyes drift up, a hand goes to the chin, a question mark bobs. */
+.ghost[data-mood='thinking'] .eyes {
+  translate: 3px -3px;
+}
+
+.ghost[data-mood='thinking'] .armRight {
+  rotate: 55deg;
+}
+
+.question {
+  fill: #a596e6;
+  font: 700 30px var(--font-display, sans-serif);
+  animation: bob 1.6s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -5px;
+    rotate: 8deg;
+  }
+}
+
+/* Happy: a hop and little bursts. */
+.ghost[data-mood='happy'] .figure {
+  animation:
+    hop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 2,
+    float 3.4s ease-in-out 1.4s infinite;
 }
 
 @keyframes hop {
   40% {
-    translate: 0 -16%;
-    scale: 1.04 0.98;
+    translate: 0 -16px;
+    scale: 1.03 0.98;
   }
 }
 
-.ghost[data-mood='happy'] .cheek {
-  opacity: 0.6;
+.pop {
+  animation: pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
 
-/* Alert: a short shiver when the guide needs your attention. */
-.ghost[data-mood='alert'] .body {
-  animation: shiver 400ms ease-in-out 2;
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+/* Speaking: the arm lifts a little as if talking with its hands. */
+.ghost[data-mood='speaking'] .armRight {
+  animation: gesture 900ms ease-in-out infinite alternate;
+}
+
+@keyframes gesture {
+  to {
+    rotate: -20deg;
+  }
+}
+
+/* Alert: a short shiver and a worried scribble. */
+.ghost[data-mood='alert'] .figure {
+  animation:
+    shiver 400ms ease-in-out 2,
+    float 3.4s ease-in-out 0.8s infinite;
 }
 
 @keyframes shiver {
   25% {
-    rotate: -6deg;
+    rotate: -5deg;
   }
   75% {
-    rotate: 6deg;
+    rotate: 5deg;
   }
 }
 
-.ghost[data-mood='alert'] .smile {
-  opacity: 0;
+.scribble path {
+  fill: none;
+  stroke: #a596e6;
+  stroke-width: 2.2;
+  stroke-linecap: round;
 }
 
-.ghost[data-mood='alert'] .mouth {
-  opacity: 1;
-  scale: 0.7 0.7;
+.scribble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 2.4s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Sleepy: slower breathing and drifting z's. */
+.ghost[data-mood='sleepy'] .figure {
+  animation: breathe 4.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    scale: 1.02 0.97;
+    translate: 0 2px;
+  }
+}
+
+.zzz text {
+  fill: #a596e6;
+  font: 700 18px var(--font-display, sans-serif);
+  animation: drift 2.4s ease-in-out infinite;
+}
+
+.zzz text:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.zzz text:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+@keyframes drift {
+  0% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 6px -8px;
+  }
+}
+
+/* Love: a heart floats up. */
+.heart {
+  fill: #a596e6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heart 1.8s ease-in-out infinite;
+}
+
+@keyframes heart {
+  50% {
+    translate: 0 -5px;
+    scale: 1.12;
+  }
 }

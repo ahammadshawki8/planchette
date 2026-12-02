@@ -53,13 +53,13 @@
   top: 30%;
   width: 11cqh;
   fill: none;
-  stroke: rgb(255 122 26 / 55%);
+  stroke: var(--ember-ring);
   stroke-width: 1.2;
   stroke-linecap: round;
 }
 
 .sun .dot {
-  fill: rgb(255 122 26 / 45%);
+  fill: var(--ember-ring);
   stroke: none;
 }
 

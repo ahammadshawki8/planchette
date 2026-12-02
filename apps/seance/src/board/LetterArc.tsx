@@ -23,7 +23,7 @@ export function LetterArc({
   ornament = true,
 }: LetterArcProps): JSX.Element {
   return (
-    <div className={styles.boardBox}>
+    <div className={styles.boardBox} data-tour="board">
       {ornament && <Ornament />}
       <div className={styles.arcContainer}>
         {UPPER_LETTERS.map((letter, i) => {
@@ -239,6 +239,7 @@ function ControlSlots({
         ref={speakRef}
         type="button"
         className={`${styles.control} ${styles.speak}`}
+        data-tour="goodbye"
         data-focus={highlightedIds.has('control:SPEAK') ? 'in' : 'out'}
         onClick={() => {
           onSelectSlot('control:SPEAK');

@@ -12,11 +12,10 @@ export function QuickPhraseEditor({ phrases, onChange }: QuickPhraseEditorProps)
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const [editValue, setEditValue] = useState('');
 
+  // A new phrase is a draft row until it is saved: an empty phrase is never stored.
   const handleAdd = (): void => {
     if (phrases.length >= 8) return;
-    const newPhrases = [...phrases, ''];
-    onChange(newPhrases);
-    setEditIndex(newPhrases.length - 1);
+    setEditIndex(phrases.length);
     setEditValue('');
   };
 
@@ -30,7 +29,8 @@ export function QuickPhraseEditor({ phrases, onChange }: QuickPhraseEditorProps)
     const trimmed = editValue.trim();
     if (trimmed.length === 0 || trimmed.length > 60) return;
     const newPhrases = [...phrases];
-    newPhrases[editIndex] = trimmed;
+    if (editIndex >= phrases.length) newPhrases.push(trimmed);
+    else newPhrases[editIndex] = trimmed;
     onChange(newPhrases);
     setEditIndex(null);
     setEditValue('');
@@ -142,8 +142,37 @@ export function QuickPhraseEditor({ phrases, onChange }: QuickPhraseEditorProps)
             )}
           </div>
         ))}
+        {editIndex === phrases.length && (
+          <div className={styles.item}>
+            <div className={styles.editRow}>
+              <input
+                type="text"
+                value={editValue}
+                onChange={handleEditChange}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSaveEdit();
+                  if (e.key === 'Escape') {
+                    e.stopPropagation();
+                    handleCancelEdit();
+                  }
+                }}
+                maxLength={60}
+                placeholder="New phrase"
+                aria-label="New phrase"
+                className={styles.editInput}
+                autoFocus
+              />
+              <button type="button" className={styles.iconButton} onClick={handleSaveEdit}>
+                Save
+              </button>
+              <button type="button" className={styles.iconButton} onClick={handleCancelEdit}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
       </div>
-      {phrases.length < 8 && (
+      {phrases.length < 8 && editIndex !== phrases.length && (
         <button type="button" className={styles.addButton} onClick={handleAdd}>
           <Plus size={16} />
           {t('quickPhrasesAdd')}

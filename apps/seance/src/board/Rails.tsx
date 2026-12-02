@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type JSX } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type JSX, type ReactNode } from 'react';
 import type { Candidate } from '@planchette/core';
 import type { SlotId } from './layout.js';
 import type { SlotRegistry } from './Board.js';
@@ -26,21 +26,28 @@ function padded<T>(items: T[], rows: number): (T | null)[] {
   return Array.from({ length: rows }, (_, i) => items[i] ?? null);
 }
 
-/** Left column: the person's saved quick phrases. */
-export function SavedColumn(props: ColumnProps): JSX.Element {
+/** Left column: the person's saved quick phrases, and the camera below them in blink mode. */
+export function SavedColumn({
+  footer,
+  ...props
+}: ColumnProps & { footer?: ReactNode }): JSX.Element {
   const quick = props.candidates
     .filter((c) => c.id.startsWith('quick:'))
     .sort((a, b) => parseInt(a.id.slice(6), 10) - parseInt(b.id.slice(6), 10));
 
   return (
-    <section className={styles.column} aria-label="Saved phrases">
+    <section className={styles.column} aria-label="Saved phrases" data-tour="saved">
       <h2 className={styles.heading}>Saved phrases</h2>
+      {/* With the camera below, only real phrases take a row; otherwise all eight slots show. */}
       <div
         className={styles.rows}
         data-intro={props.intro}
-        style={{ gridTemplateRows: `repeat(${String(SAVED_ROWS)}, 1fr)` }}
+        data-compact={footer !== undefined}
+        style={{
+          gridTemplateRows: `repeat(${String(footer !== undefined ? Math.max(1, quick.length) : SAVED_ROWS)}, 1fr)`,
+        }}
       >
-        {padded(quick, SAVED_ROWS).map((c, i) =>
+        {padded(quick, footer !== undefined ? quick.length : SAVED_ROWS).map((c, i) =>
           c === null ? (
             <Empty key={`q${String(i)}`} order={i} />
           ) : (
@@ -48,6 +55,7 @@ export function SavedColumn(props: ColumnProps): JSX.Element {
           ),
         )}
       </div>
+      {footer}
     </section>
   );
 }
@@ -64,7 +72,7 @@ export function SuggestedColumn(props: ColumnProps): JSX.Element {
     .slice(0, WORD_ROWS);
 
   return (
-    <section className={styles.column} aria-label="Suggestions">
+    <section className={styles.column} aria-label="Suggestions" data-tour="suggestions">
       <h2 className={styles.heading}>Suggestions</h2>
       <div
         className={styles.rows}

@@ -20,6 +20,8 @@ export interface SetupChoice {
   /** Threshold from a successful camera calibration, otherwise null. */
   blinkThreshold: number | null;
   calmMode: boolean;
+  /** True when setup ran to the end (not skipped): offer the guided tour next. */
+  offerTour?: boolean;
 }
 
 export interface SetupPanelProps {
@@ -126,7 +128,7 @@ export function SetupPanel({
 
   const finish = (): void => {
     const threshold = inputType === 'blink' ? (calibration?.result?.threshold ?? null) : null;
-    onComplete({ inputType, blinkThreshold: threshold, calmMode: calm });
+    onComplete({ inputType, blinkThreshold: threshold, calmMode: calm, offerTour: true });
   };
 
   const useKeyboard = (): void => {

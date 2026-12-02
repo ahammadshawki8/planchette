@@ -21,6 +21,27 @@
   box-shadow: 0 0 0 1px var(--line-strong);
 }
 
+.camera[data-size='column'] {
+  width: 100%;
+  max-height: 100%;
+  margin-top: 4px;
+  border-radius: var(--radius-m);
+}
+
+.camera[data-size='column'] .meter {
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  height: 5px;
+}
+
+.camera[data-size='column'] .badge {
+  top: 10px;
+  right: 10px;
+  padding: 3px 10px;
+  font-size: 0.8125rem;
+}
+
 .camera[data-size='large'] {
   width: 100%;
   border-radius: var(--radius-m);
@@ -129,8 +150,8 @@
 /* The popped-out view: large enough to line up a face, above everything but the dialogs. */
 .popout {
   position: fixed;
-  top: calc(var(--bar-h) + 200px);
-  right: var(--gutter);
+  top: calc(var(--bar-h) + 140px);
+  left: var(--gutter);
   z-index: 25;
   width: min(440px, 90vw);
   padding: 12px;

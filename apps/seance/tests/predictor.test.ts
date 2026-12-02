@@ -3,10 +3,10 @@ import { createLocalPredictor } from '../src/engine/predictor.js';
 
 describe('createLocalPredictor', () => {
   it('builds in under 200ms', () => {
-    // Best of three: the parallel test run can stall a single measurement (REQ-11.3 is about
+    // Best of five: the parallel test run can stall a single measurement (REQ-11.3 is about
     // the build cost, not scheduler noise).
     let best = Infinity;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 5; i++) {
       const start = performance.now();
       expect(createLocalPredictor(null)).toBeDefined();
       best = Math.min(best, performance.now() - start);

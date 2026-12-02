@@ -6,7 +6,7 @@
   container-type: size;
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
-  background: linear-gradient(180deg, #0e0c0c, #070606);
+  background: var(--board-bg);
   box-shadow:
     0 30px 80px rgb(0 0 0 / 70%),
     inset 0 1px 0 rgb(255 255 255 / 5%);
@@ -80,8 +80,8 @@
   inset: 0;
   z-index: -1;
   border-radius: 999px;
-  background: rgb(255 122 26 / 13%);
-  box-shadow: inset 0 0 0 1.5px rgb(255 122 26 / 55%);
+  background: var(--ember-wash);
+  box-shadow: inset 0 0 0 1.5px var(--ember-ring);
   opacity: 0;
   scale: 0.5;
   transition:
@@ -161,20 +161,4 @@
   from {
     opacity: 0;
   }
-}
-
-[data-mode='calm'] .slot,
-[data-mode='calm'] .corner,
-[data-mode='calm'] .control {
-  opacity: 0.7;
-}
-
-[data-mode='calm'] .slot[data-focus='in'],
-[data-mode='calm'] .corner[data-focus='in'],
-[data-mode='calm'] .control[data-focus='in'] {
-  opacity: 1;
-  scale: 1;
-  text-decoration: underline;
-  text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.12em;
 }

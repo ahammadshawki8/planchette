@@ -14,10 +14,12 @@ import type { Settings } from './engine/types.js';
 import { createBrowserEngine } from './engine/createEngine.js';
 import { parseImport } from './engine/personalData.js';
 import { Atmosphere } from './atmosphere/Atmosphere.js';
+import { GuidedTour } from './tour/GuidedTour.js';
 import styles from './App.module.css';
 
 export function App(): JSX.Element {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [guidedTour, setGuidedTour] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   // Created once per mount; the engine owns its store, predictor, speaker and input adapters.
   const [engine] = useState(createBrowserEngine);
@@ -53,11 +55,19 @@ export function App(): JSX.Element {
       inputType: choice.inputType,
       calmMode: choice.calmMode,
     });
+    if (choice.offerTour === true) setGuidedTour(true);
   };
 
+  // The Tour button opens Wisp's guided tour; its last step can run the self-playing demo.
   const handleTourStart = (): void => {
-    engine.startTour();
+    setGuidedTour(true);
   };
+  const pauseInput = useCallback(
+    (paused: boolean) => {
+      engine.setInputPaused(paused);
+    },
+    [engine],
+  );
 
   const handleTourEnd = (): void => {
     engine.endTour();
@@ -154,6 +164,18 @@ export function App(): JSX.Element {
         }}
         importError={importError}
       />
+      {guidedTour && (
+        <GuidedTour
+          onClose={() => {
+            setGuidedTour(false);
+          }}
+          onShowDemo={() => {
+            engine.startTour();
+          }}
+          pauseInput={pauseInput}
+          subscribe={subscribeSignal}
+        />
+      )}
     </EngineProvider>
   );
 }
@@ -222,22 +244,13 @@ function AppContent({
         onBoardChange={onBoardChange}
       />
       <main className={styles.main}>
-        <section className={styles.message} aria-label="Message">
+        <section className={styles.message} aria-label="Message" data-tour="message">
           <GuideAvatar />
           <div className={styles.messageBody}>
             <GuideLine />
             <ComposeBar onPartnerTranscript={onPartnerTranscript} />
             <SpokenBanner />
           </div>
-          {blinkActive && (
-            <CameraView
-              {...camera}
-              label="Camera preview; click for a larger view"
-              onClick={() => {
-                setCameraLarge((v) => !v);
-              }}
-            />
-          )}
         </section>
         {blinkActive && cameraLarge && (
           <CameraPopout
@@ -247,7 +260,21 @@ function AppContent({
             }}
           />
         )}
-        <Board onSelectSlot={onSelectSlot} />
+        <Board
+          onSelectSlot={onSelectSlot}
+          savedFooter={
+            blinkActive ? (
+              <CameraView
+                {...camera}
+                size="column"
+                label="Camera preview; click for a larger view"
+                onClick={() => {
+                  setCameraLarge((v) => !v);
+                }}
+              />
+            ) : undefined
+          }
+        />
       </main>
       <LiveRegion />
       {!setupDone && <SetupPanel onComplete={onSetupComplete} switchKey={switchKey} />}

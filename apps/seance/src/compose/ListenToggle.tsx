@@ -154,6 +154,7 @@ export function ListenToggle({
     <button
       type="button"
       className={styles.button}
+      data-tour="listen"
       aria-label="Listen to partner"
       aria-pressed={active}
       data-active={active}

@@ -1,7 +1,12 @@
 .avatar {
   display: grid;
   place-items: center;
-  width: 64px;
+  width: 72px;
+}
+
+/* While Wisp is out giving the tour, its seat is empty. */
+:global([data-tour-open]) .avatar {
+  visibility: hidden;
 }
 
 .line {

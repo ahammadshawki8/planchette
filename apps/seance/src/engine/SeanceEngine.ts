@@ -94,6 +94,8 @@ export class SeanceEngine {
   private started = false;
   private blinkThreshold: number | null = null;
   private readonly signalListeners = new Set<(sample: SignalSample) => void>();
+  /** While a guided tour talks, the switch belongs to the tour, not the board. */
+  private inputPaused = false;
 
   constructor(private readonly deps: EngineDeps) {
     const initialState = this.createInitialState();
@@ -204,6 +206,7 @@ export class SeanceEngine {
 
     this.currentAdapter.onSample((sample: SignalSample) => {
       for (const listener of this.signalListeners) listener(sample);
+      if (this.inputPaused) return;
       if ((this.deps.isSwitchBlocked ?? activeElementBlocksSwitch)()) return;
       const intent = this.signalProcessor?.processSample(sample, this.deps.now());
       if (intent) {
@@ -228,6 +231,11 @@ export class SeanceEngine {
     return () => {
       this.signalListeners.delete(listener);
     };
+  }
+
+  /** Hands the switch to (true) or back from (false) the guided tour. */
+  setInputPaused(paused: boolean): void {
+    this.inputPaused = paused;
   }
 
   /** The camera stream while blink input runs, otherwise null. */
@@ -539,6 +547,12 @@ export class SeanceEngine {
       newSettings.switchKey !== state.settings.switchKey;
     if (this.started && inputChanged) {
       this.startAdapter(newSettings.inputType);
+    }
+    // Saved phrases live on the board: show an edited list right away, not after the next choice.
+    const phrasesChanged =
+      JSON.stringify(newSettings.quickPhrases) !== JSON.stringify(state.settings.quickPhrases);
+    if (this.started && phrasesChanged) {
+      this.requestPrediction();
     }
   }
 

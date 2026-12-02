@@ -83,3 +83,7 @@
     min-height: 100dvh;
   }
 }
+
+:global([data-mode='calm']) .message::after {
+  display: none;
+}

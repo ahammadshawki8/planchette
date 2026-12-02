@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
+import { useCallback, useEffect, useRef, useState, type JSX, type ReactNode } from 'react';
 import { useSeance } from '../engine/context.js';
 import { assignWordAndPhraseSlots } from './layout.js';
 import { LetterArc } from './LetterArc.js';
@@ -15,12 +15,19 @@ export interface SlotRegistry {
   getPosition(id: SlotId): { x: number; y: number } | null;
 }
 
-export function Board({ onSelectSlot }: { onSelectSlot: (id: string) => void }): JSX.Element {
+export function Board({
+  onSelectSlot,
+  savedFooter,
+}: {
+  onSelectSlot: (id: string) => void;
+  /** Shown under the saved phrases (the camera in blink mode). */
+  savedFooter?: ReactNode;
+}): JSX.Element {
   const activeBoard = useSeance((s) => s.activeBoard);
   const board = getBoard(activeBoard);
   // Separate components keep each board's hooks unconditional.
   return board.id === 'spirit' ? (
-    <SpiritBoard onSelectSlot={onSelectSlot} />
+    <SpiritBoard onSelectSlot={onSelectSlot} savedFooter={savedFooter} />
   ) : (
     <div className={styles.customStage}>
       <CustomBoard board={board} onSelectSlot={onSelectSlot} />
@@ -28,7 +35,13 @@ export function Board({ onSelectSlot }: { onSelectSlot: (id: string) => void }):
   );
 }
 
-function SpiritBoard({ onSelectSlot }: { onSelectSlot: (id: string) => void }): JSX.Element {
+function SpiritBoard({
+  onSelectSlot,
+  savedFooter,
+}: {
+  onSelectSlot: (id: string) => void;
+  savedFooter?: ReactNode;
+}): JSX.Element {
   const candidatesMap = useSeance((s) => s.candidates);
   const highlightedGroupIndex = useSeance((s) => s.chooser.highlightedGroupIndex);
   const groups = useSeance((s) => s.chooser.groups);
@@ -117,7 +130,7 @@ function SpiritBoard({ onSelectSlot }: { onSelectSlot: (id: string) => void }): 
   return (
     <div ref={boardRef} className={styles.stage}>
       <div className={styles.grid}>
-        <SavedColumn {...columnProps} />
+        <SavedColumn {...columnProps} footer={savedFooter} />
         <LetterArc
           registry={registry}
           onSelectSlot={onSelectSlot}

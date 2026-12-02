@@ -76,6 +76,7 @@ export function Planchette({
           refs.current[0] = el;
         }}
         className={styles.planchette}
+        data-tour="planchette"
         aria-hidden="true"
       >
         {choiceSeq > 0 && <span key={choiceSeq} className={styles.ripple} />}

@@ -60,7 +60,7 @@
 @keyframes swap {
   from {
     border-color: var(--ember);
-    background: rgb(255 122 26 / 10%);
+    background: var(--ember-wash);
   }
 }
 
@@ -120,7 +120,7 @@
 
 .card[data-focus='in'] {
   scale: 1.02;
-  background: rgb(255 122 26 / 12%);
+  background: var(--ember-wash);
   border-color: var(--ember);
   box-shadow: 0 0 0 1px var(--ember);
 }
@@ -143,7 +143,8 @@
   scale: 1 1;
 }
 
-[data-mode='calm'] .card[data-focus='in'] {
-  scale: 1;
-  box-shadow: 0 0 0 2px var(--ember);
+/* Blink mode: phrase rows keep a comfortable fixed height and the camera takes the rest. */
+.rows[data-compact='true'] {
+  flex: 0 1 auto;
+  grid-auto-rows: minmax(40px, 56px);
 }

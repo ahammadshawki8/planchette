@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { skipSetup, expectNoSeriousA11yViolations } from './helpers.js';
+import { dismissTour, skipSetup, expectNoSeriousA11yViolations } from './helpers.js';
 
 test('first run shows the setup panel; Skip setup hides it and the board shows letters A to Z as buttons', async ({
   page,
 }) => {
   await page.goto('/');
+  await dismissTour(page);
   await expect(page.getByRole('heading', { name: 'Set up Planchette', exact: true })).toBeVisible();
   await skipSetup(page);
   await expect(

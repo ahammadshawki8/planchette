@@ -19,9 +19,31 @@ import { installAudioUnlock, whenAudioReady } from './sound/audio.js';
 import { Ambience } from './sound/ambience.js';
 import styles from './App.module.css';
 
+const TOUR_SEEN_KEY = 'planchette:v1:tourSeen';
+
+/** Whether this browser has already been through Wisp's tour (first visits start with it). */
+function tourSeen(): boolean {
+  try {
+    return localStorage.getItem(TOUR_SEEN_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function markTourSeen(): void {
+  try {
+    localStorage.setItem(TOUR_SEEN_KEY, '1');
+  } catch {
+    // Storage unavailable: the tour simply shows again next time.
+  }
+}
+
 export function App(): JSX.Element {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [guidedTour, setGuidedTour] = useState(false);
+  // A first visit starts with Wisp's tour (setup follows it); the Tour button replays it anytime.
+  const [guidedTour, setGuidedTour] = useState(
+    () => !tourSeen() && new URLSearchParams(window.location.search).get('tour') !== '1',
+  );
   const [importError, setImportError] = useState<string | null>(null);
   // Created once per mount; the engine owns its store, predictor, speaker and input adapters.
   const [engine] = useState(createBrowserEngine);
@@ -61,7 +83,7 @@ export function App(): JSX.Element {
       inputType: choice.inputType,
       calmMode: choice.calmMode,
     });
-    if (choice.offerTour === true) setGuidedTour(true);
+    if (choice.offerTour === true && !tourSeen()) setGuidedTour(true);
   };
 
   // The Tour button opens Wisp's guided tour; its last step can run the self-playing demo.
@@ -141,6 +163,7 @@ export function App(): JSX.Element {
   return (
     <EngineProvider store={engine.store}>
       <AppContent
+        tourOpen={guidedTour}
         camera={{
           getStream: getCameraStream,
           subscribe: subscribeSignal,
@@ -173,6 +196,7 @@ export function App(): JSX.Element {
       {guidedTour && (
         <GuidedTour
           onClose={() => {
+            markTourSeen();
             setGuidedTour(false);
           }}
           onShowDemo={() => {
@@ -187,6 +211,8 @@ export function App(): JSX.Element {
 }
 
 interface AppContentProps {
+  /** While the tour runs, setup waits: a first visit is tour first, then setup. */
+  tourOpen: boolean;
   camera: CameraViewProps;
   settingsOpen: boolean;
   onSettingsOpen: () => void;
@@ -206,6 +232,7 @@ interface AppContentProps {
 }
 
 function AppContent({
+  tourOpen,
   camera,
   settingsOpen,
   onSettingsOpen,
@@ -302,7 +329,7 @@ function AppContent({
         />
       </main>
       <LiveRegion />
-      {!setupDone && <SetupPanel onComplete={onSetupComplete} switchKey={switchKey} />}
+      {!setupDone && !tourOpen && <SetupPanel onComplete={onSetupComplete} switchKey={switchKey} />}
       <SettingsDrawer
         isOpen={settingsOpen}
         onClose={onSettingsClose}

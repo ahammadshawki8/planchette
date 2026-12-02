@@ -14,6 +14,8 @@ beforeEach(() => {
     },
   );
   localStorage.clear();
+  // These tests start as a returning visitor; the first-visit tour has its own test below.
+  localStorage.setItem('planchette:v1:tourSeen', '1');
 });
 
 afterEach(() => {
@@ -21,6 +23,19 @@ afterEach(() => {
 });
 
 describe('App', () => {
+  it('a first visit starts with the tour by Wisp, and setup follows it', async () => {
+    localStorage.clear();
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Hi, I am Wisp' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /set up planchette/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    // Wisp flies back to its seat first, then setup appears.
+    expect(
+      await screen.findByRole('heading', { name: /set up planchette/i }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(localStorage.getItem('planchette:v1:tourSeen')).toBe('1');
+  });
+
   it('renders the brand, the full board and the first-run setup', () => {
     render(<App />);
     for (const letter of ['a', 'm', 'z']) {

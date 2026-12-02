@@ -3,6 +3,7 @@ import { SignalProcessor, type SignalSample } from '@planchette/core';
 import { useSeance } from '../engine/context.js';
 import { Ghost, type GhostMood } from '../guide/Ghost.js';
 import { humLine } from '../sound/wispVoice.js';
+import { whenAudioReady } from '../sound/audio.js';
 import styles from './GuidedTour.module.css';
 
 interface Step {
@@ -203,11 +204,20 @@ export function GuidedTour({
 
   // Wisp hums each line as it types, in the mood of the moment (off in Settings).
   const guideVoice = useSeance((s) => s.settings.guideVoice);
+  // On a first visit the tour opens before any click; Wisp speaks as soon as audio is allowed.
+  const [audioReady, setAudioReady] = useState(false);
+  useEffect(
+    () =>
+      whenAudioReady(() => {
+        setAudioReady(true);
+      }),
+    [],
+  );
   const mood: GhostMood = practiceDone ? 'happy' : step.mood;
   useEffect(() => {
-    if (!guideVoice) return undefined;
+    if (!guideVoice || !audioReady) return undefined;
     return humLine(text, mood);
-  }, [text, mood, guideVoice]);
+  }, [text, mood, guideVoice, audioReady]);
 
   // Follow the spotlighted element as the layout moves.
   useEffect(() => {
@@ -411,7 +421,9 @@ export function GuidedTour({
                 />
               ))}
             </ol>
-            {practicing ? (
+            {index === 0 || last ? (
+              <span className={styles.hint} />
+            ) : practicing ? (
               <span className={styles.hint}>Waiting for your choice on the board</span>
             ) : (
               <span className={styles.hint}>

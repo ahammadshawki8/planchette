@@ -232,6 +232,25 @@ export function SettingsDrawer({
             </div>
           </Section>
 
+          <Section title="Sound">
+            <Toggle
+              checked={settings.ambientSound}
+              onChange={(v) => {
+                onSettingsChange({ ambientSound: v });
+              }}
+              label="Background sound"
+              hint="A quiet, eerie ambience; soft and pleasant in calm mode."
+            />
+            <Toggle
+              checked={settings.guideVoice}
+              onChange={(v) => {
+                onSettingsChange({ guideVoice: v });
+              }}
+              label="Wisp's humming"
+              hint="Wisp hums along while it talks you through the tour."
+            />
+          </Section>
+
           <Section title="Display and privacy">
             <Toggle
               checked={settings.calmMode}

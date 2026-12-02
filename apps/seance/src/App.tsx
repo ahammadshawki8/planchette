@@ -15,6 +15,8 @@ import { createBrowserEngine } from './engine/createEngine.js';
 import { parseImport } from './engine/personalData.js';
 import { Atmosphere } from './atmosphere/Atmosphere.js';
 import { GuidedTour } from './tour/GuidedTour.js';
+import { installAudioUnlock, whenAudioReady } from './sound/audio.js';
+import { Ambience } from './sound/ambience.js';
 import styles from './App.module.css';
 
 export function App(): JSX.Element {
@@ -23,6 +25,10 @@ export function App(): JSX.Element {
   const [importError, setImportError] = useState<string | null>(null);
   // Created once per mount; the engine owns its store, predictor, speaker and input adapters.
   const [engine] = useState(createBrowserEngine);
+
+  useEffect(() => {
+    installAudioUnlock();
+  }, []);
 
   useEffect(() => {
     engine.start();
@@ -224,6 +230,25 @@ function AppContent({
   const activeBoard = useSeance((s) => s.activeBoard);
   const blinkActive = useSeance((s) => s.input.active === 'blink');
   const [cameraLarge, setCameraLarge] = useState(false);
+
+  // Background sound: eerie by default, a soft pad in calm mode, off in Settings.
+  const ambientSound = useSeance((s) => s.settings.ambientSound);
+  const [ambience] = useState(() => new Ambience());
+  useEffect(() => {
+    if (!ambientSound) {
+      ambience.stop();
+      return undefined;
+    }
+    return whenAudioReady(() => {
+      ambience.start(calmMode ? 'calm' : 'eerie');
+    });
+  }, [ambientSound, calmMode, ambience]);
+  useEffect(
+    () => () => {
+      ambience.stop();
+    },
+    [ambience],
+  );
 
   useEffect(() => {
     if (calmMode) {

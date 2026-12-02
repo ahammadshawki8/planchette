@@ -11,6 +11,10 @@ export interface Settings {
   speechRate: number;
   calmMode: boolean;
   privacyMode: boolean;
+  /** Quiet background ambience (eerie normally, a soft pad in calm mode). */
+  ambientSound: boolean;
+  /** Wisp's humming voice while it talks in the tour. */
+  guideVoice: boolean;
   quickPhrases: string[];
   setupDone: boolean;
 }

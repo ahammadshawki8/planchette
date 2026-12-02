@@ -23,8 +23,6 @@ afterEach(() => {
 describe('App', () => {
   it('renders the brand, the full board and the first-run setup', () => {
     render(<App />);
-    expect(screen.getByText(/where every blink/i)).toBeInTheDocument();
-    expect(screen.getByText(/becomes a conversation/i)).toBeInTheDocument();
     for (const letter of ['a', 'm', 'z']) {
       expect(
         screen.getByRole('button', { name: new RegExp(`^${letter}$`, 'i') }),

@@ -9,6 +9,8 @@ export const DEFAULT_SETTINGS: Settings = {
   speechRate: 1.0,
   calmMode: false,
   privacyMode: false,
+  ambientSound: true,
+  guideVoice: true,
   quickPhrases: [
     'I want water',
     'I am in pain',

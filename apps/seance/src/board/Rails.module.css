@@ -148,3 +148,12 @@
   flex: 0 1 auto;
   grid-auto-rows: minmax(40px, 56px);
 }
+
+/* The camera block sits at the bottom of the column, level with the board's lower edge. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+}

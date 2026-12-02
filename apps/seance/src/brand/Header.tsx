@@ -6,6 +6,7 @@ import { t } from '../i18n/t.js';
 import styles from './Header.module.css';
 
 interface HeaderProps {
+  /** Kept for callers; the header no longer changes after the first selection. */
   firstSelectionDone: boolean;
   activeBoard: string;
   onTourClick: () => void;
@@ -14,7 +15,6 @@ interface HeaderProps {
 }
 
 export function Header({
-  firstSelectionDone,
   activeBoard,
   onTourClick,
   onSettingsClick,
@@ -25,11 +25,6 @@ export function Header({
       <div className={styles.brand}>
         <LogoMark size={30} className={styles.logo} />
         <h1 className={styles.wordmark}>{t('appName')}</h1>
-        {!firstSelectionDone && (
-          <p className={styles.tagline}>
-            <span>{t('taglineLine1')}</span> <span>{t('taglineLine2')}</span>
-          </p>
-        )}
       </div>
 
       <div

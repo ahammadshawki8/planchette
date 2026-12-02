@@ -40,6 +40,10 @@ export function validateSettings(raw: unknown): Settings {
   const privacyMode =
     typeof obj.privacyMode === 'boolean' ? obj.privacyMode : DEFAULT_SETTINGS.privacyMode;
   const setupDone = typeof obj.setupDone === 'boolean' ? obj.setupDone : DEFAULT_SETTINGS.setupDone;
+  const ambientSound =
+    typeof obj.ambientSound === 'boolean' ? obj.ambientSound : DEFAULT_SETTINGS.ambientSound;
+  const guideVoice =
+    typeof obj.guideVoice === 'boolean' ? obj.guideVoice : DEFAULT_SETTINGS.guideVoice;
 
   let quickPhrases = DEFAULT_SETTINGS.quickPhrases;
   if (Array.isArray(obj.quickPhrases)) {
@@ -64,6 +68,8 @@ export function validateSettings(raw: unknown): Settings {
     speechRate,
     calmMode,
     privacyMode,
+    ambientSound,
+    guideVoice,
     quickPhrases,
     setupDone,
   };

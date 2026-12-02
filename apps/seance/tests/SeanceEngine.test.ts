@@ -159,6 +159,8 @@ describe('SeanceEngine', () => {
       speechRate: 1.0,
       calmMode: true,
       privacyMode: false,
+      ambientSound: true,
+      guideVoice: true,
       quickPhrases: ['custom'],
       setupDone: true,
     };

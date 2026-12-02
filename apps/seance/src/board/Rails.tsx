@@ -55,7 +55,12 @@ export function SavedColumn({
           ),
         )}
       </div>
-      {footer}
+      {footer !== undefined && (
+        <div className={styles.footer}>
+          <h2 className={styles.heading}>Camera</h2>
+          {footer}
+        </div>
+      )}
     </section>
   );
 }

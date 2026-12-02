@@ -27,6 +27,8 @@ function createMockState(partial?: Partial<EngineState>): EngineState {
       speechRate: 1.0,
       calmMode: false,
       privacyMode: true,
+      ambientSound: true,
+      guideVoice: true,
       quickPhrases: [],
       setupDone: false,
     },

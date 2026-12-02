@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type JSX 
 import { SignalProcessor, type SignalSample } from '@planchette/core';
 import { useSeance } from '../engine/context.js';
 import { Ghost, type GhostMood } from '../guide/Ghost.js';
+import { humLine } from '../sound/wispVoice.js';
 import styles from './GuidedTour.module.css';
 
 interface Step {
@@ -196,6 +197,14 @@ export function GuidedTour({
     };
   }, [text, still]);
 
+  // Wisp hums each line as it types, in the mood of the moment (off in Settings).
+  const guideVoice = useSeance((s) => s.settings.guideVoice);
+  const mood: GhostMood = practiceDone ? 'happy' : step.mood;
+  useEffect(() => {
+    if (!guideVoice) return undefined;
+    return humLine(text, mood, (text.length * TYPE_MS) / 1000);
+  }, [text, mood, guideVoice]);
+
   // Follow the spotlighted element as the layout moves.
   useEffect(() => {
     const update = (): void => {
@@ -317,7 +326,6 @@ export function GuidedTour({
 
   // Dialogue sits opposite the spotlight, so it never covers what it talks about.
   const dialogAtTop = rect !== null && rect.top + rect.height / 2 > window.innerHeight * 0.55;
-  const mood: GhostMood = practiceDone ? 'happy' : step.mood;
 
   if (flight !== null) {
     return (

@@ -159,6 +159,10 @@ export class SeanceEngine {
   start(): void {
     if (this.started) return;
     this.started = true;
+    // Load the on-device natural voice in the background, so the first message can use it.
+    this.deps.setTimeout(() => {
+      this.deps.speaker.warmUp?.(this.speakOptions());
+    }, 4000);
     const state = this.store.getSnapshot();
     this.startAdapter(state.settings.inputType);
     this.requestPrediction();

@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, type JSX, type ChangeEvent, type ReactNode } from 'react';
 import { useSeance } from '../engine/context.js';
 import { DEFAULT_SETTINGS } from '../data/defaults.js';
-import { AI_VOICES, AI_VOICE_PREFIX } from '../engine/voices.js';
+import { AI_VOICES, AI_VOICE_PREFIX, LOCAL_VOICES, LOCAL_VOICE_PREFIX } from '../engine/voices.js';
 import { t } from '../i18n/t.js';
 import { QuickPhraseEditor } from './QuickPhraseEditor.js';
 import { Download, Trash2, Upload, Volume2, X } from 'lucide-react';
@@ -202,6 +202,13 @@ export function SettingsDrawer({
                       </option>
                     ))}
                   </optgroup>
+                  <optgroup label="Natural voices made on this device">
+                    {LOCAL_VOICES.map((v) => (
+                      <option key={v.id} value={`${LOCAL_VOICE_PREFIX}${v.id}`}>
+                        {v.name}
+                      </option>
+                    ))}
+                  </optgroup>
                   {voices.length > 0 && (
                     <optgroup label="Voices on this device">
                       {voices.map((voice) => (
@@ -220,8 +227,8 @@ export function SettingsDrawer({
                 )}
               </div>
               <p className={styles.hint}>
-                AI voices need a connection and are off in privacy mode; the device voice takes over
-                then.
+                AI voices need a connection. When they cannot be used, the natural voice made on
+                this device takes over; it also works in privacy mode.
               </p>
             </div>
 

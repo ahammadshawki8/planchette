@@ -24,6 +24,37 @@ export function aiVoiceId(voiceURI: string | null): AiVoiceId | null {
   return AI_VOICES.some((v) => v.id === id) ? (id as AiVoiceId) : null;
 }
 
+/**
+ * Natural voices made on this device (Kokoro, free and open source). Stored as `local:<id>`.
+ * They also step in for the AI voices whenever those are unavailable, and they work in privacy
+ * mode, because the text never leaves the device.
+ */
+export const LOCAL_VOICES = [
+  { id: 'af_heart', name: 'Heart' },
+  { id: 'af_bella', name: 'Bella' },
+  { id: 'af_nicole', name: 'Nicole' },
+  { id: 'bf_emma', name: 'Emma (British)' },
+  { id: 'am_michael', name: 'Michael' },
+  { id: 'bm_george', name: 'George (British)' },
+] as const;
+
+export const LOCAL_VOICE_PREFIX = 'local:';
+const MALE_AI_VOICES = new Set<string>(['troy', 'daniel', 'austin']);
+
+/** The on-device natural voice for a setting, or null when a device voice was chosen. */
+export function localVoiceId(voiceURI: string | null): string | null {
+  if (voiceURI === null) return 'af_heart';
+  if (voiceURI.startsWith(LOCAL_VOICE_PREFIX)) {
+    const id = voiceURI.slice(LOCAL_VOICE_PREFIX.length);
+    return LOCAL_VOICES.some((v) => v.id === id) ? id : 'af_heart';
+  }
+  if (voiceURI.startsWith(AI_VOICE_PREFIX)) {
+    // Standing in for an AI voice: keep its gender.
+    return MALE_AI_VOICES.has(voiceURI.slice(AI_VOICE_PREFIX.length)) ? 'am_michael' : 'af_heart';
+  }
+  return null;
+}
+
 /** Device voices ranked by how natural they usually sound (neural and online voices first). */
 export function rankDeviceVoice(voice: Pick<SpeechSynthesisVoice, 'name' | 'lang'>): number {
   const name = voice.name.toLowerCase();

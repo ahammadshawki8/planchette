@@ -171,6 +171,11 @@ times in a row and Claude finished the task with minimal changes:
   sequence, the planchette's trail, a ripple on each choice, letters written in as they are
   chosen), all off in calm mode and for reduced motion.
 
+- Natural voice without any service (Claude): Kokoro-82M (Apache-2.0) runs in the browser in a
+  background worker through `kokoro-js`. Spoken lines try the Orpheus AI voice first, then this
+  on-device voice (also in privacy mode, since the text never leaves the device), then the device
+  voice. The model (about 90 MB) downloads once in the background and is cached.
+
 ## License
 
 MIT - see LICENSE.

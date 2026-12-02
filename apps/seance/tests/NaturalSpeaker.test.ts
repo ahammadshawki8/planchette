@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FakeSpeaker, NaturalSpeaker, type AudioLike } from '../src/engine/Speaker.js';
-import { bestDeviceVoice } from '../src/engine/voices.js';
+import { bestDeviceVoice, localVoiceId } from '../src/engine/voices.js';
+import type { LocalVoice } from '../src/engine/LocalVoice.js';
 
 function fakeAudio(): { audio: AudioLike; played: () => boolean } {
   let played = false;
@@ -112,5 +113,74 @@ describe('bestDeviceVoice', () => {
       { name: 'Google US English', lang: 'en-US' },
     ];
     expect(bestDeviceVoice(voices)?.name).toContain('Aria Online (Natural)');
+  });
+});
+
+describe('NaturalSpeaker with the on-device voice', () => {
+  function withLocal(fetchImpl: typeof fetch, localAudio: Blob | null) {
+    const device = new FakeSpeaker();
+    const { audio, played } = fakeAudio();
+    const synthesize = vi.fn<LocalVoice['synthesize']>().mockResolvedValue(localAudio);
+    const local: LocalVoice = { warmUp: vi.fn(), synthesize };
+    const speaker = new NaturalSpeaker(device, {
+      fetch: fetchImpl,
+      createAudio: () => audio,
+      createObjectURL: () => 'blob:x',
+      revokeObjectURL: () => undefined,
+      isOnline: () => true,
+      local,
+    });
+    return { device, speaker, synthesize, played };
+  }
+
+  it('uses the on-device natural voice when the AI voice is unavailable', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}', { status: 503 }));
+    const { device, speaker, synthesize, played } = withLocal(
+      fetchImpl,
+      new Blob([new Uint8Array(4)]),
+    );
+
+    await speaker.speak('I want water', { voiceURI: null, rate: 1 });
+
+    expect(synthesize).toHaveBeenCalledWith('I want water', 'af_heart');
+    expect(played()).toBe(true);
+    expect(device.calls).toHaveLength(0);
+  });
+
+  it('stops asking the AI voice for a while after it fails', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}', { status: 503 }));
+    const { speaker } = withLocal(fetchImpl, new Blob([new Uint8Array(4)]));
+
+    await speaker.speak('One', { voiceURI: null, rate: 1 });
+    await speaker.speak('Two', { voiceURI: null, rate: 1 });
+
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps privacy mode on the device and still sounds natural', async () => {
+    const fetchImpl = vi.fn();
+    const { speaker, synthesize, played } = withLocal(fetchImpl, new Blob([new Uint8Array(4)]));
+
+    await speaker.speak('I am in pain', { voiceURI: null, rate: 1, privacy: true });
+
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(synthesize).toHaveBeenCalled();
+    expect(played()).toBe(true);
+  });
+
+  it('falls back to the device voice while the on-device voice is still loading', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}', { status: 503 }));
+    const { device, speaker } = withLocal(fetchImpl, null);
+
+    await speaker.speak('Thank you', { voiceURI: null, rate: 1 });
+
+    expect(device.calls[0]?.text).toBe('Thank you');
+  });
+
+  it('keeps the gender of a chosen AI voice when standing in for it', () => {
+    expect(localVoiceId('ai:troy')).toBe('am_michael');
+    expect(localVoiceId('ai:hannah')).toBe('af_heart');
+    expect(localVoiceId('local:bf_emma')).toBe('bf_emma');
+    expect(localVoiceId('device-voice-1')).toBeNull();
   });
 });

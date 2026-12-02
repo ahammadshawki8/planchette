@@ -1,4 +1,5 @@
-import { aiVoiceId, bestDeviceVoice, type AiVoiceId } from './voices.js';
+import { aiVoiceId, bestDeviceVoice, localVoiceId, type AiVoiceId } from './voices.js';
+import type { LocalVoice } from './LocalVoice.js';
 import { duckAmbience } from '../sound/audio.js';
 
 export interface SpeakOptions {
@@ -14,6 +15,8 @@ export interface Speaker {
   speak(text: string, opts: SpeakOptions): Promise<void>;
   /** Optional: start getting the audio ready (called while the person confirms). */
   prepare?(text: string, opts: SpeakOptions): void;
+  /** Optional: load voices in the background soon after start. */
+  warmUp?(opts: SpeakOptions): void;
 }
 
 export class WebSpeaker implements Speaker {
@@ -89,7 +92,13 @@ export interface NaturalSpeakerDeps {
   revokeObjectURL?: (url: string) => void;
   isOnline?: () => boolean;
   timeoutMs?: number;
+  /** The on-device natural voice (Kokoro), used when the AI voice is unavailable. */
+  local?: LocalVoice;
+  now?: () => number;
 }
+
+/** After the AI voice fails, skip it for this long so each message is not held back by it. */
+const AI_RETRY_MS = 5 * 60_000;
 
 const MAX_CACHED_LINES = 24;
 
@@ -108,6 +117,10 @@ export class NaturalSpeaker implements Speaker {
   private readonly revokeObjectURL: (url: string) => void;
   private readonly isOnline: () => boolean;
   private readonly timeoutMs: number;
+  private readonly local: LocalVoice | undefined;
+  private readonly now: () => number;
+  private aiFailedAt = -Infinity;
+  private readonly localCache = new Map<string, Promise<Blob | null>>();
 
   constructor(
     private readonly device: WebSpeaker | Speaker,
@@ -119,6 +132,13 @@ export class NaturalSpeaker implements Speaker {
     this.revokeObjectURL = deps.revokeObjectURL ?? ((url) => URL.revokeObjectURL(url));
     this.isOnline = deps.isOnline ?? (() => typeof navigator === 'undefined' || navigator.onLine);
     this.timeoutMs = deps.timeoutMs ?? 4000;
+    this.local = deps.local;
+    this.now = deps.now ?? (() => Date.now());
+  }
+
+  /** Starts loading the on-device voice in the background, so it is ready when needed. */
+  warmUp(opts: SpeakOptions): void {
+    if (localVoiceId(opts.voiceURI) !== null) this.local?.warmUp();
   }
 
   voices(): SpeechSynthesisVoice[] {
@@ -127,12 +147,41 @@ export class NaturalSpeaker implements Speaker {
 
   private aiVoice(opts: SpeakOptions): AiVoiceId | null {
     if (opts.privacy === true || !this.isOnline()) return null;
+    if (this.now() - this.aiFailedAt < AI_RETRY_MS) return null;
     return aiVoiceId(opts.voiceURI);
   }
 
   prepare(text: string, opts: SpeakOptions): void {
+    if (text.trim() === '') return;
     const voice = this.aiVoice(opts);
-    if (voice !== null && text.trim() !== '') void this.audioFor(text, voice);
+    const local = localVoiceId(opts.voiceURI);
+    if (voice !== null) {
+      // If the AI voice turns out to be unavailable, start the on-device voice right away.
+      void this.audioFor(text, voice).then((blob) => {
+        if (blob !== null) return;
+        this.aiFailedAt = this.now();
+        if (local !== null) void this.localFor(text, local);
+      });
+    } else if (local !== null) {
+      void this.localFor(text, local);
+    }
+  }
+
+  private localFor(text: string, voice: string): Promise<Blob | null> {
+    if (this.local === undefined) return Promise.resolve(null);
+    const key = `local:${voice}:${text}`;
+    const cached = this.localCache.get(key);
+    if (cached !== undefined) return cached;
+    const pending = this.local.synthesize(text, voice);
+    this.localCache.set(key, pending);
+    void pending.then((blob) => {
+      if (blob === null) this.localCache.delete(key);
+    });
+    if (this.localCache.size > 24) {
+      const oldest = this.localCache.keys().next().value;
+      if (oldest !== undefined) this.localCache.delete(oldest);
+    }
+    return pending;
   }
 
   async speak(text: string, opts: SpeakOptions): Promise<void> {
@@ -143,8 +192,15 @@ export class NaturalSpeaker implements Speaker {
     if (voice !== null) {
       const audio = await this.audioFor(text, voice);
       if (audio !== null && (await this.play(audio, opts.rate))) return;
+      if (audio === null) this.aiFailedAt = this.now();
     }
-    // A device voice was chosen, or the AI voice is unavailable: let the device pick its best.
+    // Next, the natural voice made on this device (also fine in privacy mode).
+    const local = localVoiceId(opts.voiceURI);
+    if (local !== null) {
+      const audio = await this.localFor(text, local);
+      if (audio !== null && (await this.play(audio, opts.rate))) return;
+    }
+    // A device voice was chosen, or no natural voice is ready: let the device pick its best.
     const deviceVoice = aiVoiceId(opts.voiceURI) === null ? opts.voiceURI : null;
     await this.device.speak(text, { voiceURI: deviceVoice, rate: opts.rate });
   }

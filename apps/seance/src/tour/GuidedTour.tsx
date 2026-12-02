@@ -202,7 +202,7 @@ export function GuidedTour({
   const mood: GhostMood = practiceDone ? 'happy' : step.mood;
   useEffect(() => {
     if (!guideVoice) return undefined;
-    return humLine(text, mood, (text.length * TYPE_MS) / 1000);
+    return humLine(text, mood);
   }, [text, mood, guideVoice]);
 
   // Follow the spotlighted element as the layout moves.

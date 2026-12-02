@@ -38,6 +38,19 @@ export function SettingsDrawer({
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [capturingKey, setCapturingKey] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Stay on screen while the drawer slides out; unmount when the exit has played.
+  const [rendered, setRendered] = useState(isOpen);
+  if (isOpen && !rendered) setRendered(true);
+  const closing = !isOpen && rendered;
+  useEffect(() => {
+    if (!closing) return undefined;
+    const timer = window.setTimeout(() => {
+      setRendered(false);
+    }, 320);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [closing]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent): void => {
@@ -56,7 +69,7 @@ export function SettingsDrawer({
     };
   }, [isOpen, onClose, capturingKey, onSettingsChange]);
 
-  if (!isOpen) return null;
+  if (!isOpen && !rendered) return null;
 
   const handleDwellChange = (e: ChangeEvent<HTMLInputElement>): void => {
     const value = parseInt(e.target.value, 10);
@@ -89,7 +102,7 @@ export function SettingsDrawer({
   const voices = getEnglishVoices();
 
   return (
-    <div className={styles.overlay} data-switch-ignore="">
+    <div className={styles.overlay} data-switch-ignore="" data-closing={closing}>
       <button type="button" className={styles.backdrop} aria-label="Close" onClick={onClose} />
       <aside className={styles.drawer} aria-labelledby="settings-heading">
         <header className={styles.header}>

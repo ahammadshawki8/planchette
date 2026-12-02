@@ -366,6 +366,7 @@ export function GuidedTour({
       />
 
       <section
+        key={step.target === undefined ? 'center' : dialogAtTop ? 'top' : 'bottom'}
         className={styles.dialog}
         data-position={step.target === undefined ? 'center' : dialogAtTop ? 'top' : 'bottom'}
         role="dialog"

@@ -1,4 +1,5 @@
 import { aiVoiceId, bestDeviceVoice, type AiVoiceId } from './voices.js';
+import { duckAmbience } from '../sound/audio.js';
 
 export interface SpeakOptions {
   voiceURI: string | null;
@@ -136,6 +137,8 @@ export class NaturalSpeaker implements Speaker {
 
   async speak(text: string, opts: SpeakOptions): Promise<void> {
     this.stop();
+    // The background steps aside while the message is said (about 70 ms a character).
+    duckAmbience(Math.min(12, 1 + text.length * 0.07));
     const voice = this.aiVoice(opts);
     if (voice !== null) {
       const audio = await this.audioFor(text, voice);

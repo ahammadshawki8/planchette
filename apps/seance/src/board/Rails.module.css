@@ -85,11 +85,11 @@
   font-weight: 500;
   text-align: left;
   transition:
-    background 220ms var(--ease),
-    border-color 220ms var(--ease),
-    box-shadow 260ms var(--ease),
-    translate 300ms var(--spring),
-    scale 300ms var(--spring);
+    background 340ms var(--glide),
+    border-color 340ms var(--glide),
+    box-shadow 340ms var(--glide),
+    translate 420ms var(--glide),
+    scale 480ms var(--glide);
 }
 
 .card:hover {
@@ -136,7 +136,7 @@
   border-radius: 0 3px 3px 0;
   background: var(--ember);
   scale: 1 0;
-  transition: scale 300ms var(--spring);
+  transition: scale 420ms var(--glide);
 }
 
 .card[data-focus='in']::before {

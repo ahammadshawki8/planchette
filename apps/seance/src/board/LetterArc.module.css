@@ -40,9 +40,9 @@
   line-height: 1;
   opacity: 0.5;
   transition:
-    opacity 200ms var(--ease),
-    color 200ms var(--ease),
-    scale 360ms var(--spring);
+    opacity 320ms var(--glide),
+    color 320ms var(--glide),
+    scale 480ms var(--glide);
 }
 
 /* The opening: letters surface one after another, like a spirit spelling the alphabet. */
@@ -85,8 +85,8 @@
   opacity: 0;
   scale: 0.5;
   transition:
-    opacity 200ms var(--ease),
-    scale 360ms var(--spring);
+    opacity 320ms var(--glide),
+    scale 480ms var(--glide);
 }
 
 .slot[data-focus='in'],

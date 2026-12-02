@@ -28,6 +28,8 @@ export function Planchette({
   registry,
 }: PlanchetteProps): JSX.Element {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const lastX = useRef<number | null>(null);
+  const settle = useRef<number | undefined>(undefined);
   // A new announcement means something was just chosen: remount the ripple to replay it.
   const choiceSeq = useSeance((s) => s.announcement?.seq ?? 0);
 
@@ -53,6 +55,17 @@ export function Planchette({
       for (const el of refs.current) {
         if (el) el.style.transform = transform;
       }
+      // Lean into the move, then settle upright, like a planchette under the fingers.
+      const main = refs.current[0];
+      if (main && lastX.current !== null) {
+        const lean = Math.max(-9, Math.min(9, (position.x - lastX.current) / 18));
+        main.style.setProperty('--lean', `${lean.toFixed(1)}deg`);
+        window.clearTimeout(settle.current);
+        settle.current = window.setTimeout(() => {
+          main.style.setProperty('--lean', '0deg');
+        }, 320);
+      }
+      lastX.current = position.x;
     }
   }, [groups, highlightedGroupIndex, slotMap, registry]);
 
@@ -79,6 +92,7 @@ export function Planchette({
         data-tour="planchette"
         aria-hidden="true"
       >
+        <span className={styles.halo} />
         {choiceSeq > 0 && <span key={choiceSeq} className={styles.ripple} />}
         <LogoMark size={MARK_SIZE_PX} className={styles.mark} />
       </div>

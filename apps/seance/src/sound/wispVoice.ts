@@ -1,5 +1,5 @@
 import type { GhostMood } from '../guide/Ghost.js';
-import { audio } from './audio.js';
+import { audio, duckAmbience } from './audio.js';
 
 /**
  * Wisp talks. Not in words: in a soft, breathy murmur that follows the line it is saying, the way
@@ -211,6 +211,7 @@ export function humLine(text: string, mood: GhostMood): () => void {
   }
 
   const end = t;
+  duckAmbience(end - ctx.currentTime + 0.4);
   env.gain.setTargetAtTime(0, end, 0.12);
   const sources = [glottal, air, vibrato];
   for (const node of sources) {

@@ -32,6 +32,8 @@
   --gutter: clamp(16px, 2.4vw, 36px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* The house motion: a long, soft deceleration with no bounce (ease-out quint). */
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Older names still used by a few modules. */
   --color-night: var(--ink);

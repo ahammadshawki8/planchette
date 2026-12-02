@@ -40,9 +40,9 @@
   white-space: nowrap;
   opacity: 0.45;
   transition:
-    opacity 220ms var(--ease),
-    color 220ms var(--ease),
-    scale 380ms var(--spring);
+    opacity 320ms var(--glide),
+    color 320ms var(--glide),
+    scale 480ms var(--glide);
   animation: materialize 800ms var(--ease) 300ms backwards;
 }
 
@@ -63,7 +63,7 @@
   background: var(--ember-wash);
   box-shadow: inset 0 0 0 1.5px var(--ember-ring);
   opacity: 0;
-  transition: opacity 140ms var(--ease);
+  transition: opacity 320ms var(--glide);
 }
 
 .slot:hover {

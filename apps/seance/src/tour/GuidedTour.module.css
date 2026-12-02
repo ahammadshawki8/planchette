@@ -13,11 +13,11 @@
     0 0 0 2px var(--ember),
     0 0 0 200vmax rgb(0 0 0 / 74%);
   transition:
-    top 520ms var(--ease),
-    left 520ms var(--ease),
-    width 520ms var(--ease),
-    height 520ms var(--ease),
-    box-shadow 300ms var(--ease);
+    top 640ms var(--glide),
+    left 640ms var(--glide),
+    width 640ms var(--glide),
+    height 640ms var(--glide),
+    box-shadow 400ms var(--glide);
 }
 
 .spot[data-empty='true'] {
@@ -52,7 +52,7 @@
   transition:
     top 420ms var(--ease),
     bottom 420ms var(--ease);
-  animation: rise 420ms var(--spring) backwards;
+  animation: rise 520ms var(--glide) backwards;
 }
 
 .dialog[data-position='bottom'] {

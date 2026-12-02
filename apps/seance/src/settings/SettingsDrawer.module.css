@@ -26,7 +26,7 @@
   box-shadow:
     -40px 0 80px rgb(0 0 0 / 70%),
     -1px 0 30px rgb(255 100 20 / 8%);
-  animation: slide 420ms var(--ease);
+  animation: slide 420ms var(--glide);
 }
 
 @keyframes slide {
@@ -324,4 +324,40 @@
 
 .restoreButton:hover {
   color: var(--bone);
+}
+
+/* Closing: the drawer slides back out and the page behind clears. */
+.overlay[data-closing='true'] {
+  pointer-events: none;
+}
+
+.overlay[data-closing='true'] .drawer {
+  animation: slide-out 300ms var(--glide) forwards;
+}
+
+.overlay[data-closing='true'] .backdrop {
+  animation: clear 300ms var(--glide) forwards;
+}
+
+.backdrop {
+  animation: dim 300ms var(--glide);
+}
+
+@keyframes slide-out {
+  to {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
 }

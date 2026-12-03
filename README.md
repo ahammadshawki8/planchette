@@ -17,7 +17,10 @@ developer drive the Kiro agent by blinking.
 
 ## Status
 
-In active development for the Kiroween 2026 hackathon, Skeleton Crew category.
+Built for the Kiroween 2026 hackathon, Skeleton Crew category.
+
+Try Seance live: https://planchette.planchette-seance.workers.dev (Chrome or Edge on a computer
+for the blink camera and the Arduino switch).
 
 ## Repository layout
 

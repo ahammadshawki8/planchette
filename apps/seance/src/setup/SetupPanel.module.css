@@ -10,7 +10,7 @@
 }
 
 .card {
-  width: min(100%, 520px);
+  width: min(100%, 640px);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   background: linear-gradient(180deg, #120d0c, #070505);
@@ -96,7 +96,7 @@
 
 .choices {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
 
@@ -117,7 +117,12 @@
     translate 300ms var(--spring);
 }
 
-.choice:hover {
+.choice:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.choice:hover:not(:disabled) {
   border-color: var(--ember);
   background: linear-gradient(180deg, var(--ember-wash), rgb(255 122 26 / 5%));
   translate: 0 -3px;
@@ -312,7 +317,7 @@
   font-size: 0.8125rem;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 600px) {
   .choices {
     grid-template-columns: 1fr;
   }

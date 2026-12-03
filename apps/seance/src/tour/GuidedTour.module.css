@@ -25,7 +25,12 @@
   left: 50%;
   width: 0;
   height: 0;
-  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 80%);
+  /* Same two shadows as the lit state (the ring just invisible), so moving between them only
+     fades the ring in. With one shadow here, the screen-wide dim would blend into the orange
+     ring and flash the whole screen orange. */
+  box-shadow:
+    0 0 0 2px rgb(255 122 26 / 0%),
+    0 0 0 200vmax rgb(0 0 0 / 80%);
 }
 
 /* During practice the board stays live and in full view. */

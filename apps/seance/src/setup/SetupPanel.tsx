@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type JSX } from 'react';
 import {
   BlinkAdapter,
   Calibration,
@@ -8,10 +8,11 @@ import {
   type SignalAdapter,
   type SignalSample,
 } from '@planchette/core';
-import { Camera, Check, Keyboard, X } from 'lucide-react';
+import { Camera, Check, Cpu, Keyboard, X } from 'lucide-react';
 import { Ghost } from '../guide/Ghost.js';
 import { CameraView } from '../camera/CameraView.js';
 import { t } from '../i18n/t.js';
+import { serialSwitch, type SerialSwitch } from '../hardware/serialSwitch.js';
 import type { InputType } from '../engine/types.js';
 import styles from './SetupPanel.module.css';
 
@@ -32,9 +33,11 @@ export interface SetupPanelProps {
   createBlinkAdapter?: () => SignalAdapter;
   /** Calibration gives up after this long (REQ-2.5). */
   calibrationTimeoutMs?: number;
+  /** The Arduino switch (injected for tests). */
+  hardware?: SerialSwitch;
 }
 
-type Step = 'input' | 'switchTest' | 'camera' | 'calmMode';
+type Step = 'input' | 'hardware' | 'switchTest' | 'camera' | 'calmMode';
 const MIN_CONFIDENCE = 0.5;
 const defaultSwitchAdapter = (key: string): SignalAdapter =>
   new KeyboardAdapter({ triggerKey: key });
@@ -46,7 +49,9 @@ export function SetupPanel({
   createSwitchAdapter = defaultSwitchAdapter,
   createBlinkAdapter = defaultBlinkAdapter,
   calibrationTimeoutMs = 20000,
+  hardware = serialSwitch,
 }: SetupPanelProps): JSX.Element {
+  const hardwareStatus = useSyncExternalStore(hardware.subscribe, hardware.getStatus);
   const [step, setStep] = useState<Step>('input');
   const [inputType, setInputType] = useState<InputType>('keyboard');
   const [switchTestDone, setSwitchTestDone] = useState(false);
@@ -202,6 +207,64 @@ export function SetupPanel({
                   <span className={styles.choiceText}>
                     A long, deliberate blink selects. Video stays on this device.
                   </span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.choice}
+                  disabled={hardwareStatus.state === 'unsupported'}
+                  onClick={() => {
+                    setInputType('keyboard');
+                    setStep(hardwareStatus.state === 'connected' ? 'switchTest' : 'hardware');
+                  }}
+                >
+                  <Cpu size={22} aria-hidden="true" className={styles.choiceIcon} />
+                  <span className={styles.choiceTitle}>Arduino switch</span>
+                  <span className={styles.choiceText}>
+                    {hardwareStatus.state === 'unsupported'
+                      ? 'A button or sensor on a USB board. Needs Chrome or Edge on a computer.'
+                      : 'A button, pedal or touchless sensor on a USB board.'}
+                  </span>
+                </button>
+              </div>
+            </>
+          )}
+
+          {step === 'hardware' && (
+            <>
+              <p className={styles.prompt}>Plug in the board, then connect it.</p>
+              <p className={styles.choiceText}>
+                Upload hardware/arduino/planchette-switch to it once (see the README). Wire a button
+                between pin 2 and GND, or an IR sensor to pin 3.
+              </p>
+              {hardwareStatus.state === 'error' && hardwareStatus.message !== null && (
+                <p className={styles.choiceText} role="alert">
+                  Could not use the board: {hardwareStatus.message}
+                </p>
+              )}
+              <div className={styles.row}>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => {
+                    setStep('input');
+                  }}
+                >
+                  Back
+                </button>
+                <button
+                  type="button"
+                  className={styles.primary}
+                  disabled={hardwareStatus.state === 'connecting'}
+                  onClick={() => {
+                    hardware.setKey(switchKey);
+                    void hardware.connect().then(() => {
+                      if (hardware.getStatus().state === 'connected') setStep('switchTest');
+                    });
+                  }}
+                >
+                  {hardwareStatus.state === 'connecting'
+                    ? 'Choose the board...'
+                    : 'Connect Arduino'}
                 </button>
               </div>
             </>

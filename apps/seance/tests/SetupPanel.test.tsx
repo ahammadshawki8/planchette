@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SetupPanel, type SetupChoice } from '../src/setup/SetupPanel.js';
 import type { SignalAdapter, SignalSample } from '@planchette/core';
+import { SerialSwitch } from '../src/hardware/serialSwitch.js';
 
 class FakeSwitchAdapter implements SignalAdapter {
   readonly source = 'keyboard' as const;
@@ -197,5 +198,40 @@ describe('SetupPanel', () => {
     await waitFor(() => {
       expect(screen.getByText(/Press and hold Space/i)).toBeInTheDocument();
     });
+  });
+});
+
+describe('SetupPanel Arduino switch', () => {
+  it('is unavailable without Web Serial', () => {
+    render(
+      <SetupPanel onComplete={vi.fn()} hardware={new SerialSwitch(undefined, new EventTarget())} />,
+    );
+    expect(screen.getByRole('button', { name: /Arduino switch/ })).toBeDisabled();
+  });
+
+  it('connects the board, then tests the switch', async () => {
+    const port = {
+      open: vi.fn(() => Promise.resolve()),
+      close: vi.fn(() => Promise.resolve()),
+      readable: new ReadableStream<Uint8Array>(),
+    };
+    const hardware = new SerialSwitch(
+      { requestPort: vi.fn(() => Promise.resolve(port)) },
+      new EventTarget(),
+    );
+    render(
+      <SetupPanel
+        onComplete={vi.fn()}
+        hardware={hardware}
+        createSwitchAdapter={() => new FakeSwitchAdapter()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Arduino switch/ }));
+    expect(screen.getByText(/Plug in the board/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Arduino' }));
+    await waitFor(() => {
+      expect(screen.getByText(/Press and hold Space/i)).toBeInTheDocument();
+    });
+    expect(hardware.getStatus().state).toBe('connected');
   });
 });

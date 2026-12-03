@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS } from '../data/defaults.js';
 import { AI_VOICES, AI_VOICE_PREFIX, LOCAL_VOICES, LOCAL_VOICE_PREFIX } from '../engine/voices.js';
 import { t } from '../i18n/t.js';
 import { QuickPhraseEditor } from './QuickPhraseEditor.js';
+import { HardwareSwitch } from './HardwareSwitch.js';
 import { Download, Trash2, Upload, Volume2, X } from 'lucide-react';
 import styles from './SettingsDrawer.module.css';
 
@@ -178,6 +179,15 @@ export function SettingsDrawer({
                 </span>
               </button>
             </div>
+          </Section>
+
+          <Section title="Hardware switch">
+            <HardwareSwitch
+              switchKey={settings.switchKey}
+              onConnected={() => {
+                if (settings.inputType !== 'keyboard') onSettingsChange({ inputType: 'keyboard' });
+              }}
+            />
           </Section>
 
           <Section title="Voice">

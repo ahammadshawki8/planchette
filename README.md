@@ -29,6 +29,21 @@ In active development for the Kiroween 2026 hackathon, Skeleton Crew category.
 /benchmark                simulated-user harness, datasets, results
 ```
 
+## Hardware switch (Arduino)
+
+Seance accepts a physical switch through any Arduino-compatible board, connected over USB with
+Web Serial (Chrome or Edge on a computer; no drivers, nothing to install).
+
+1. Wire a push button, foot pedal or accessibility switch between pin 2 and GND. In sensor mode an
+   analog sensor on A0 works instead: a muscle (EMG) sensor, a sip-and-puff pressure sensor or a
+   flex sensor, with an on and an off level to stop flicker.
+2. Upload `hardware/arduino/planchette-switch/planchette-switch.ino` with the Arduino IDE.
+3. In Seance open Settings, Hardware switch, Connect Arduino, and pick the board.
+
+The board sends `D` when the switch closes and `U` when it opens. Each press acts as the switch
+key, so the hardware switch drives setup, the tour and the board exactly like a keypress. Standard
+USB or Bluetooth accessibility switches that send a key press work with no board at all.
+
 ## Tooling disclosure
 
 Claude (Anthropic) was used for planning, writing Kiro prompts, reviewing diffs, and running

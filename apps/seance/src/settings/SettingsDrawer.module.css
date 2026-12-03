@@ -362,3 +362,36 @@
     opacity: 0;
   }
 }
+
+.hwStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hwLight {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--line-strong);
+  transition:
+    background-color 120ms var(--ease),
+    box-shadow 120ms var(--ease),
+    transform 120ms var(--ease);
+}
+
+.hwLight[data-state='connected'] {
+  background: var(--ash);
+}
+
+.hwLight[data-state='error'] {
+  background: var(--danger);
+}
+
+.hwLight[data-pressed='true'] {
+  background: var(--ember);
+  box-shadow: 0 0 0 4px var(--ember-wash);
+  transform: scale(1.25);
+}

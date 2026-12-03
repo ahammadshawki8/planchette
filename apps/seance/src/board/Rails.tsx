@@ -84,12 +84,22 @@ export function SuggestedColumn(props: ColumnProps): JSX.Element {
         data-intro={props.intro}
         style={{ gridTemplateRows: `repeat(${String(PHRASE_ROWS + WORD_ROWS)}, 1fr)` }}
       >
-        {padded(phrases, PHRASE_ROWS).map((c, i) =>
-          c === null ? (
-            <Empty key={`p${String(i)}`} order={i} />
-          ) : (
-            <Card key={c.id} candidate={c} variant="phrase" order={i} {...props} />
-          ),
+        {phrases.length === 0 ? (
+          // No sentences yet: one quiet note where they will appear, in the same three rows.
+          <p
+            className={styles.phraseHint}
+            style={{ ...orderStyle(0), gridRow: `span ${String(PHRASE_ROWS)}` }}
+          >
+            Whole sentences appear here as you write, or after Listen hears your partner.
+          </p>
+        ) : (
+          padded(phrases, PHRASE_ROWS).map((c, i) =>
+            c === null ? (
+              <Empty key={`p${String(i)}`} order={i} />
+            ) : (
+              <Card key={c.id} candidate={c} variant="phrase" order={i} {...props} />
+            ),
+          )
         )}
         {padded(words, WORD_ROWS).map((c, i) =>
           c === null ? (

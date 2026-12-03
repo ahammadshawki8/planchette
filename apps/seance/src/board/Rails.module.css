@@ -118,6 +118,25 @@
   border: 1px dashed rgb(255 255 255 / 6%);
 }
 
+.phraseHint {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px dashed rgb(255 255 255 / 8%);
+  border-radius: var(--radius-s);
+  color: var(--ash);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.rows[data-intro='true'] > .phraseHint {
+  animation: card-in 600ms var(--ease) backwards;
+  animation-delay: 600ms;
+}
+
 .card[data-focus='in'] {
   scale: 1.02;
   background: var(--ember-wash);

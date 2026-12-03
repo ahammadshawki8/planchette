@@ -3,7 +3,6 @@
   "references": [
     { "path": "./packages/planchette-core/tsconfig.build.json" },
     { "path": "./apps/seance/tsconfig.build.json" },
-    { "path": "./apps/possession/tsconfig.build.json" },
     { "path": "./benchmark/tsconfig.build.json" }
   ]
 }

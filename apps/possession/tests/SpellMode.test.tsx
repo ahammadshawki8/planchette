@@ -114,7 +114,7 @@ describe('Spell mode', () => {
     const tasks = [{ specName: 'spec-a', taskId: 'TASK-1', title: 'Test task' }];
 
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = (input: RequestInfo | URL, _init?: RequestInit) => {
+    globalThis.fetch = ((input: RequestInfo | URL, _init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       if (url.includes('/api/projects')) {
         return respond({ projects }, 200);
@@ -138,7 +138,7 @@ describe('Spell mode', () => {
         return respond({ summary: 'Test' }, 200);
       }
       return respond({}, 200);
-    };
+    }) as typeof fetch;
 
     render(<App ctx={{ fetch: globalThis.fetch }} />);
 

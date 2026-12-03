@@ -10,6 +10,8 @@ inclusion: always
 /apps/seance/                web communication board (React, Cloudflare)
 /apps/possession/            Kiro Crew app (UI + Node backend + agents + skills)
 /benchmark/                  simulated-user harness, datasets, results
+/hardware/arduino/           firmware for the one-button Arduino switch
+/powers/planchette/          the Kiro power (board-building skill and steering)
 /scripts/                    repo-wide tooling (check-text.mjs, etc.)
 /Plan.md  /README.md  /LICENSE
 ```
@@ -37,7 +39,7 @@ boundary is one-way and must not be crossed.
 - Test files: `*.test.ts` or `*.test.tsx` placed in the `tests/` subdirectory of each workspace,
   not co-located with source. Exception: React component tests may live beside the component if the
   workspace has no `tests/` dir yet.
-- Board definitions (Tier 1+): `apps/*/src/boards/*.board.ts`.
+- Board definitions: `apps/seance/src/boards/<id>.ts`, registered in `boards/index.ts`.
 - Cloudflare Worker source: `apps/seance/worker/` (added in Tier 0.4).
 
 ## TypeScript config split

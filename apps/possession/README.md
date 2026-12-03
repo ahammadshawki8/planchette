@@ -24,14 +24,18 @@ Then open `http://localhost:4600` in your browser.
 
 ## Running in Kiro Crew
 
-Install the app in Kiro Crew:
+Package the app into a self-contained folder, then install that folder with the Crew CLI:
 
 ```bash
-# From the Crew dashboard or CLI
-kiro crew install ./apps/possession
+# From the repository root
+npm install
+npm run pack:crew --workspace @planchette/possession   # writes apps/possession/crew-dist
+kirocrew app install apps/possession/crew-dist
+kirocrew app enable possession
 ```
 
-The app appears at `/apps/possession` in the Crew gateway.
+Possession then appears in the Crew dashboard at `/apps/possession`, with the Familiar agent and
+its two crons (3 AM priors rebuild, 8 AM caregiver summary).
 
 ## Configuration
 
@@ -55,6 +59,7 @@ Environment variables:
 - **Space key**: SELECT (advance through groups, choose option)
 - **Space long hold (1s)**: UNDO
 - Blink mode (optional): requires camera permission, calibrated on first use
+- Any USB or Bluetooth accessibility switch that sends Space works as the switch
 
 ## Development
 

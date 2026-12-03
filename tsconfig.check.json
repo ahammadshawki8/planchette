@@ -15,7 +15,6 @@
     "apps/seance/src/**/*.tsx",
     "apps/seance/tests/**/*.ts",
     "apps/seance/tests/**/*.tsx",
-    "apps/possession/src/**/*.ts",
     "apps/possession/tests/**/*.ts",
     "apps/possession/backend/src/**/*.ts",
     "apps/possession/ui/src/**/*.ts",

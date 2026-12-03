@@ -3,12 +3,12 @@
   "hooks": [
     {
       "name": "new-board-wiring",
-      "description": "When a new board definition file is created under apps/*/src/boards/, automatically wire it into the app. Boards are the core extensibility point of the Planchette skeleton: each file exports a BoardDefinition validated by the core schema.",
+      "description": "When a new board definition file is created in apps/seance/src/boards/, wire it into the app: register it, add its tests and run them. Boards are the main extension point of the Planchette skeleton: each file exports one BoardDefinition (apps/seance/src/boards/types.ts).",
       "trigger": "PostFileCreate",
-      "matcher": "[\\\\/]boards[\\\\/][^\\\\/]+\\.board\\.ts$",
+      "matcher": "apps[\\\\/]seance[\\\\/]src[\\\\/]boards[\\\\/][^\\\\/]+\\.ts$",
       "action": {
         "type": "agent",
-        "prompt": "A new board file was created at {filePath}. Do the following, following structure.md and testing.md:\n\n1. Open the new file and read its exported BoardDefinition name and id.\n2. Locate or create the board registry file for this app (apps/{app}/src/boards/index.ts). Add an import and register the new board in the registry object. If the registry does not exist yet, create it with the standard shape: a Record<string, BoardDefinition> exported as 'boards'.\n3. In the app's tests/ directory, create a test file named {boardId}.board.test.ts with two tests:\n   a. A schema validation test: import the BoardDefinition and assert that validateBoardSchema(board) returns true (no thrown error).\n   b. A smoke test: assert that the board has at least one option source, a non-empty id, and a non-empty title.\n4. Run npm run test --workspace {workspaceName} and show the output.\n5. Report what was changed and confirm the board is reachable from the registry."
+        "prompt": "A file was created at {filePath}. If it is index.ts or types.ts, stop: those are not boards. Otherwise, following structure.md, testing.md and accessibility-and-safety.md:\n\n1. Read the file and find its exported BoardDefinition (its id and title).\n2. Register it in apps/seance/src/boards/index.ts: import it and add it to the 'boards' record under its id. getBoard(id) must then return it, so the board opens at /?board=<id>.\n3. Create apps/seance/tests/boards/<id>.test.ts, modeled on apps/seance/tests/boards/voodoo.test.ts: unique candidate ids, every position inside 0..100, every slot rendered as a button with an accessible name, compose() for a full and a partial selection, compose() never throws for any subset of selections, text-on-surface contrast of at least 7:1, and no rapid animation.\n4. Run npm run test --workspace @planchette/seance and show the output.\n5. Report what changed and confirm the board is reachable from the registry (apps/seance/tests/boards/registry.test.ts must still pass)."
       }
     }
   ]

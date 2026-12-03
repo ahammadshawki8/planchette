@@ -57,7 +57,7 @@ describe('App phase rendering', () => {
     ];
 
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = (input: RequestInfo | URL, _init?: RequestInit) => {
+    globalThis.fetch = ((input: RequestInfo | URL, _init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       if (url.includes('/api/projects')) {
         return respond({ projects }, 200);
@@ -80,7 +80,7 @@ describe('App phase rendering', () => {
         return respond({ summary: 'Test summary' }, 200);
       }
       return respond({ error: 'not found' }, 404);
-    };
+    }) as typeof fetch;
 
     render(<App ctx={{ fetch: globalThis.fetch }} />);
 
@@ -102,7 +102,7 @@ describe('App phase rendering', () => {
     const originalFetch = globalThis.fetch;
     let eventSeq = 0;
 
-    globalThis.fetch = (input: RequestInfo | URL, _init?: RequestInit) => {
+    globalThis.fetch = ((input: RequestInfo | URL, _init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       if (url.includes('/api/projects')) {
         return respond({ projects }, 200);
@@ -141,7 +141,7 @@ describe('App phase rendering', () => {
         return respond({ summary: 'Test' }, 200);
       }
       return respond({ error: 'not found' }, 404);
-    };
+    }) as typeof fetch;
 
     render(<App ctx={{ fetch: globalThis.fetch }} />);
 

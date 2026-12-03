@@ -47,7 +47,7 @@ const VOICES: Record<GhostMood, Voice> = {
   love: { pitch: 380, range: 1.8, syllable: 0.115 },
 };
 
-const VOLUME = 0.15;
+const VOLUME = 0.24; // about 4 dB above the ambience-friendly level it had
 const MAX_SECONDS = 2.8;
 
 interface Syllable {

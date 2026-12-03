@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.check.json && tsc -p apps/seance/worker/tsconfig.json",
-    "lint": "eslint .",
+    "lint": "npm run build -w @planchette/core && eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",

@@ -299,7 +299,9 @@ Arduino Uno with a push button and an IR proximity module.
 
 ## Run it yourself
 
-Requirements: Node 22 or newer (`.nvmrc` pins 24), npm.
+Requirements: Node 22 or newer (`.nvmrc` pins 24), npm. On Linux x64, install with
+`ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm install` (a dependency of the on-device voice otherwise
+tries to download a GPU build it does not need).
 
 ```bash
 npm install

@@ -6,194 +6,434 @@
 
 Spirit boards were for hearing the dead. We built one for the living.
 
-Planchette is an open-source skeleton for interfaces controlled by a single signal: a blink, a
-keypress, or one physical switch. Instead of stepping through every letter, a prediction engine
-moves the planchette toward what the user most likely means. One blink can choose a letter, a
+Planchette is an open-source skeleton for interfaces controlled by a single signal: one blink, one
+key, or one physical switch. A classic scanning keyboard steps through every letter and waits for
+the person to press at the right moment. Planchette instead lets a prediction engine move the
+planchette toward what the person most likely means, so one press can choose a letter, a whole
 word, or a whole sentence.
 
-Two applications are built from the skeleton: Seance, a communication board for people with ALS,
-locked-in syndrome, or anyone temporarily voiceless, and Possession, a Kiro Crew app that lets a
-developer drive the Kiro agent by blinking.
+Two applications are built on the same skeleton:
 
-## Status
+| App            | For whom                                                                                 | What it does                                                                                                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Seance**     | People with ALS/MND, locked-in syndrome, high spinal injury, or anyone briefly voiceless | A web communication board. It hears the question a partner asks, ranks likely answers, and speaks the reply in a natural voice.                                                |
+| **Possession** | Developers who have lost motor function                                                  | A Kiro Crew app. It drives the Kiro agent by blink or switch: pick a spec task, answer the agent, approve or reject each action. Familiar, its cron agent, learns from Seance. |
 
-Built for the Kiroween 2026 hackathon, Skeleton Crew category.
+**Try Seance now:** https://planchette.planchette-seance.workers.dev (Chrome or Edge on a computer
+for the blink camera and the Arduino switch; any browser for the keyboard switch).
 
-Try Seance live: https://planchette.planchette-seance.workers.dev (Chrome or Edge on a computer
-for the blink camera and the Arduino switch).
+Built for Kiroween 2026, Skeleton Crew category.
+
+---
+
+## Contents
+
+- [Why it matters](#why-it-matters)
+- [Seance](#seance)
+- [Possession and Familiar](#possession-and-familiar)
+- [The skeleton: planchette-core](#the-skeleton-planchette-core)
+- [How we used Kiro](#how-we-used-kiro)
+- [Results](#results)
+- [Hardware switch (Arduino)](#hardware-switch-arduino)
+- [Run it yourself](#run-it-yourself)
+- [Architecture](#architecture)
+- [Privacy and safety](#privacy-and-safety)
+- [Repository layout](#repository-layout)
+- [Tooling disclosure](#tooling-disclosure)
+- [License](#license)
+
+---
+
+## Why it matters
+
+Hundreds of thousands of people worldwide live with ALS/MND, more are locked in after a stroke or
+injury, and many lose their voice for days on a ventilator. When the last reliable movement is a blink,
+the usual tools are slow: a row-column scanning board needs about two presses and six waits for
+every letter. Eye-tracking hardware is fast but costly, and a lot to set up for a family at a
+bedside.
+
+Planchette runs in a browser on any laptop with a webcam. It needs one signal, it learns the
+person's own phrases, and it listens to the person they are talking to, so the likely answer is
+often one press away.
+
+---
+
+## Seance
+
+A communication board shaped like a spirit board. Letters sit on two arcs, YES and NO in the upper
+corners, SPACE, GOODBYE and BACK along the bottom.
+
+**How it is used**
+
+1. The board highlights one group of choices at a time.
+2. The person holds their signal for about half a second when their choice is lit. The group
+   narrows until one item is chosen.
+3. Choosing GOODBYE twice speaks the message aloud.
+4. A long hold (about one second) is UNDO, at any moment.
+
+**What makes it fast**
+
+- **Prediction-ordered scanning.** The core chooser groups candidates by probability, so likely
+  letters, words and sentences are reached in fewer steps than in alphabetical order.
+- **Three kinds of candidates on one board:** letters (character n-gram model), word completions
+  (word model) and whole sentences (an AI phrase model, through the Worker).
+- **Partner context.** Press Listen and the partner's question is transcribed; the next sentence
+  suggestions answer that question.
+- **Personal adaptation.** Every spoken line updates a personal cache, so the person's own phrases
+  rise over time. Saved phrases are always one press away.
+- **Adaptive speed.** The dwell time adapts between 0.8 and 2.4 seconds per group as the person
+  uses it.
+
+**Input methods** (all single signal)
+
+- Keyboard or any USB or Bluetooth switch that sends a key press (Space by default).
+- Camera blink: MediaPipe face landmarks on the device, with a short calibration and a live camera
+  preview with a blink meter.
+- An Arduino switch: a button, a foot pedal, or a touchless IR proximity sensor (see
+  [Hardware switch](#hardware-switch-arduino)).
+
+**Voice**
+
+Spoken lines try an AI voice (Orpheus, through the Worker) first, then Kokoro-82M, an open-source
+natural voice that runs inside the browser in a background worker, then the best voice the device
+has. The Kokoro model (about 90 MB) downloads once in the background and is cached; it works
+offline and in privacy mode because the text never leaves the device.
+
+**Wisp, the guide**
+
+A small ghost in a violet witch hat greets new visitors and gives a game-style guided tour: a
+spotlight moves from section to section while Wisp explains each one, with a practice step on the
+live board. Wisp hums softly as it talks, then settles in a corner and offers one context tip at a
+time. The last step can run a self-playing demo.
+
+**Boards**
+
+- Spirit board: the full letter board.
+- Pain map (`/?board=voodoo`): a body map with a 0 to 10 scale and pain types that composes a
+  sentence such as "My chest hurts, 7 out of 10, sharp." It was generated by the `board-smith`
+  Kiro agent from a one-page spec.
+
+**Comfort and settings**
+
+- Calm mode: soft slate and sage instead of black and ember, no motion, no ornament.
+- A quiet, generated ambient score (eerie by default, warm in calm mode) that ducks under speech.
+  Background sound and Wisp's humming each have an off switch.
+- Quick phrases editor, export, import and delete of all personal data.
+
+---
+
+## Possession and Familiar
+
+Possession lets a developer who can only blink keep working with Kiro.
+
+- The backend spawns `kiro-cli acp` and speaks the Agent Client Protocol (JSON-RPC over stdio).
+- The single-switch board lists the open tasks from the project's Kiro specs
+  (`.kiro/specs/*/tasks.md`). Choosing one starts a real Kiro agent session on that task.
+- The agent's progress streams into an activity feed. When the agent asks for permission to run a
+  tool, the board shows the request with large YES and NO choices. Nothing is ever approved
+  automatically.
+- Spell mode lets the developer type a free-text answer to the agent with the same board.
+- Inside Kiro Crew, requests arrive through the Crew gateway with a signed proxy header; the
+  backend verifies the HMAC signature and only opens project folders under the allowed roots.
+
+**Familiar** is the app's Kiro Crew agent, with a skill and two crons declared in `app.json`:
+
+- 3 AM: rebuild personal phrase priors from the communication history imported from Seance.
+- 8 AM: write a short, kind morning summary for a caregiver (what was said, how often, nothing
+  clinical).
+
+Possession runs on the developer's own machine next to Kiro, so it is not hosted. See
+[Run it yourself](#run-it-yourself).
+
+---
+
+## The skeleton: planchette-core
+
+`packages/planchette-core` is the shared TypeScript library. Both apps and the benchmark use it,
+and it never imports from them.
+
+| Module      | What it does                                                                                                                                                                        |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `signal`    | Signal adapters (keyboard, MediaPipe blink), a processor that turns raw samples into SELECT and UNDO intents with hold, long-hold and refractory timing, and blink calibration.     |
+| `chooser`   | A pure state machine for probability-ordered group scanning: `partition()` builds balanced groups by probability, `transition()` steps through them, a timer driver runs the dwell. |
+| `predictor` | A character n-gram model (Kneser-Ney), a word trie model, a decaying personal cache and a mixture predictor that blends them with phrase providers.                                 |
+
+Every invariant of the chooser, processor and predictor is covered by property-based tests
+(fast-check), alongside the unit tests.
+
+---
+
+## How we used Kiro
+
+Kiro is how this project was specified, steered and checked. Everything below is in the repository
+under `/.kiro` (or `/powers`) and can be opened in Kiro directly.
+
+### Specs (`.kiro/specs`, 8 specs)
+
+Each feature started as a Kiro spec with `requirements.md` (EARS requirements), `design.md` and
+`tasks.md`: 224 numbered requirements and 172 tasks in all.
+
+| Spec                  | Covers                                                                     |
+| --------------------- | -------------------------------------------------------------------------- |
+| `core-signal`         | Signal adapters, intent processor, blink calibration                       |
+| `core-chooser`        | Probability-ordered partition, transitions, timer driver                   |
+| `core-predictor`      | N-gram, word, personal cache and mixture models                            |
+| `seance-app`          | The board, compose rules, speech, settings, setup, tour                    |
+| `partner-context`     | Listen, transcription, partner-aware phrase suggestions, the Worker routes |
+| `possession-crew-app` | The ACP bridge, task parser, HTTP API, single-switch UI, Crew manifest     |
+| `boards`              | The board registry and custom boards                                       |
+| `benchmark`           | The simulated-user harness, baselines, metrics and reports                 |
+
+The specs drove the build: Kiro CLI ran the tasks headless, one spec tier at a time (32 task
+prompts, with a retry wrapper for throttling), and requirement IDs such as `REQ-2.4` are cited in
+the code and tests they produced. Possession then closes the loop: it
+reads these same `tasks.md` files and lets a blinking developer hand a task to the Kiro agent.
+
+### Steering (`.kiro/steering`, 7 documents)
+
+| File                          | What it keeps consistent                                                   |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `product.md`                  | The two apps, the users, the single-signal principle, safety rules         |
+| `tech.md`                     | Versions, the Groq-through-Worker rule, free tiers only, offline fallbacks |
+| `structure.md`                | Workspace layout and the one-way dependency rule                           |
+| `testing.md`                  | Unit plus property tests for every invariant                               |
+| `accessibility-and-safety.md` | WCAG targets, no auto-approve, undo always available, no flashing          |
+| `design-language.md`          | Tokens, typography, motion and banned patterns (scoped to UI files only)   |
+| `writing-style.md`            | Plain language and the text rules for patient-facing copy                  |
+
+### Hooks (`.kiro/hooks`, 4 hooks)
+
+| Hook                  | Trigger               | Action                                                                               |
+| --------------------- | --------------------- | ------------------------------------------------------------------------------------ |
+| `core-property-tests` | Save in core `src/`   | Runs the core test suite, so a broken invariant shows up at save time                |
+| `text-rules`          | Save of any text file | Runs `check:text` (no em or en dashes, no emoji in tracked files)                    |
+| `new-board-wiring`    | New file in `boards/` | Agent hook: registers the board, writes its tests, runs them                         |
+| `pre-commit-review`   | Manual                | Agent hook: full check, then a review of the staged diff for secrets and rule breaks |
+
+### Custom agent (`.kiro/agents/board-smith.json`)
+
+`board-smith` turns a one-page board description (`.kiro/boards/*.md`) into a working board: the
+`BoardDefinition`, its registration, tests and a contrast and safety check. Its permissions only
+allow writes to the boards folder, its tests and the strings file. The Pain map board was generated
+this way from `.kiro/boards/voodoo.md`.
+
+### Kiro power (`powers/planchette`)
+
+The `planchette` power packages the skeleton for other builders: a `build-board` skill, steering
+for single-switch boards and instructions, so anyone can add a new single-signal board to their own
+project with Kiro.
+
+### MCP servers (`.kiro/settings/mcp.json`)
+
+Configured for every Kiro session in this workspace:
+
+- Context7: current library documentation (React 19, Vite 8, MediaPipe, fast-check 4).
+- Playwright: drives the real UI in a browser.
+- Cloudflare docs: Workers, static assets, limits and Wrangler.
+
+### Kiro CLI and the Agent Client Protocol
+
+Possession is built on `kiro-cli acp`: it starts sessions, sends prompts, streams updates, answers
+permission requests and cancels turns over JSON-RPC. It was verified live against the real Kiro
+agent.
+
+### Kiro Crew
+
+Possession is packaged as a Kiro Crew app (`apps/possession/app.json`): a UI page, a Node backend
+behind the Crew gateway, the Familiar agent, the caregiver-summary skill and two crons. It installs
+with `kirocrew app install` and runs inside the Crew dashboard.
+
+---
+
+## Results
+
+A simulated single-switch user types real everyday messages: 100 sentences from Keith Vertanen's
+COMM2 AAC corpus (ASSETS 2013). Full method and tables: `benchmark/results/results.md`.
+
+| Condition                                                                | Words per minute           |
+| ------------------------------------------------------------------------ | -------------------------- |
+| Row-column scanning (alphabetical)                                       | 1.50                       |
+| Linear scanning (frequency order)                                        | 0.86                       |
+| Planchette: letters only                                                 | 3.95                       |
+| Planchette: letters and word cards                                       | **4.10** (2.7x row-column) |
+| Planchette: AI phrases + partner question (30 question and answer pairs) | **6.16**                   |
+
+With 2% accidental and missed presses, Planchette still reaches 3.34 words per minute and every
+message comes out exactly right, because UNDO recovers each mistake. The AI answers are cached in
+the repository, so the run is reproducible.
+
+Test suite: 504 unit and property tests (Vitest, with 56 fast-check property checks) and 7 browser
+tests (Playwright with an axe accessibility check), all run by `npm run check` and `npm run e2e`.
+
+---
+
+## Hardware switch (Arduino)
+
+Seance accepts a physical switch through any Arduino-compatible board over USB, using Web Serial
+(Chrome or Edge on a computer; no drivers, nothing to install).
+
+**Wiring**
+
+```
+BUTTON     one leg -> pin 2, other leg -> GND        (internal pull-up, no resistor)
+IR SENSOR  VCC -> 5V, GND -> GND, OUT -> pin 3       (touchless: a hand or cheek close to it)
+LED        pin 13 -> 220-330 ohm resistor -> LED -> GND   (optional, shows each press)
+```
+
+The button and the IR sensor can both be wired; either one presses the switch. A sensor mode reads
+an analog sensor on A0 instead (a muscle sensor, a sip-and-puff pressure sensor or a flex sensor),
+with separate on and off levels so it never flickers.
+
+**Use**
+
+1. Upload `hardware/arduino/planchette-switch/planchette-switch.ino` with the Arduino IDE or
+   `arduino-cli`.
+2. In Seance, choose **Arduino switch** in setup (or Settings, Hardware switch) and pick the board.
+3. Hold the switch about half a second when your choice lights up.
+
+The board sends `D` when the switch closes and `U` when it opens. Each press acts as the switch
+key, so the Arduino drives setup, the tour and the board exactly like a key press. Tested on an
+Arduino Uno with a push button and an IR proximity module.
+
+---
+
+## Run it yourself
+
+Requirements: Node 22 or newer (`.nvmrc` pins 24), npm.
+
+```bash
+npm install
+npm run check        # text rules, format, types, lint, all tests, build
+npm run e2e          # browser tests for Seance
+```
+
+**Seance**
+
+```bash
+npm run dev -w @planchette/seance          # http://localhost:5173
+```
+
+AI sentence suggestions, transcription and the AI voice go through the Cloudflare Worker. To run it
+locally, put a free Groq key in `apps/seance/.dev.vars` (gitignored) as `GROQ_API_KEY=...`, then:
+
+```bash
+npm run dev:worker -w @planchette/seance     # http://localhost:8787; Vite proxies /api to it
+```
+
+Without the Worker, Seance still works fully: local letter and word prediction, the on-device voice
+and every input method.
+
+Deploy: `npm run deploy -w @planchette/seance` (Cloudflare free plan; set the key with
+`npx wrangler secret put GROQ_API_KEY`).
+
+**Possession**
+
+Standalone, for development:
+
+```bash
+npm run build -w @planchette/possession
+POSSESSION_ROOTS="/path/to/projects" npm run dev -w @planchette/possession   # http://localhost:4600
+npm run dev:ui -w @planchette/possession                                     # UI dev server, 4601
+```
+
+`npm run dev` sets `POSSESSION_DEV=1` (no Crew signature check). On Windows, separate roots with
+`;`.
+
+In Kiro Crew:
+
+```bash
+npm run pack:crew -w @planchette/possession        # writes apps/possession/crew-dist
+kirocrew app install apps/possession/crew-dist
+kirocrew app enable possession
+```
+
+It needs `kiro-cli` on the PATH (or `KIRO_CLI_PATH`). More options: `apps/possession/README.md`.
+
+**Benchmark**
+
+```bash
+npm run fetch-data -w @planchette/benchmark   # downloads COMM2 locally (not redistributed)
+npm run bench -w @planchette/benchmark
+```
+
+---
+
+## Architecture
+
+```
+                 one signal: key, USB switch, blink (MediaPipe), Arduino (Web Serial)
+                                          |
+                                          v
+ planchette-core   signal adapters -> processor (SELECT / UNDO) -> chooser (probability groups)
+                                                                       ^
+                   predictor: n-gram + word trie + personal cache + phrase providers
+                                          |
+          +-------------------------------+-------------------------------+
+          v                                                               v
+ Seance (React 19, Vite)                                   Possession (React UI + Node backend)
+  board, setup, tour, settings                              task board, permission board, spell mode
+  speech: Orpheus -> Kokoro (worker) -> device voice        ACP bridge -> kiro-cli acp (JSON-RPC)
+          |                                                 Kiro Crew: gateway, Familiar agent, crons
+          v
+ Cloudflare Worker (free plan): /api/phrases, /api/transcribe, /api/speak -> Groq
+```
+
+- Hosting: Cloudflare Workers with static assets, free plan, no credit card.
+- AI: Groq free tier, only through the Worker; the key is a Worker secret, never in the browser.
+- Models: `openai/gpt-oss-20b` (sentences), `whisper-large-v3-turbo` (partner speech),
+  `canopylabs/orpheus-v1-english` (AI voice), Kokoro-82M (on-device voice).
+
+---
+
+## Privacy and safety
+
+- Privacy mode: nothing the person writes leaves the device. AI suggestions and the AI voice turn
+  off; local prediction and the on-device voice keep working.
+- Camera frames are processed on the device and never uploaded.
+- Personal data lives in the browser and can be exported, imported or deleted from Settings.
+- Nothing is spoken without a confirmation (GOODBYE twice). UNDO is always one long hold away.
+- In Possession, every agent action needs a deliberate YES on the board.
+- No flashing or flicker anywhere; calm mode and reduced-motion turn all motion off.
+- Planchette is a communication aid, not a medical device.
+
+---
 
 ## Repository layout
 
 ```
-/.kiro/                   specs, steering, hooks, agents, settings
-/packages/planchette-core shared TypeScript library used by every app
-/apps/seance              web communication board (React, Cloudflare)
-/apps/possession          Kiro Crew app: blink-driven Kiro agent control
-/benchmark                simulated-user harness, datasets, results
+/.kiro/                     specs, steering, hooks, the board-smith agent, MCP settings
+/packages/planchette-core/  the shared skeleton: signal, chooser, predictor
+/apps/seance/               web communication board (React) and its Cloudflare Worker
+/apps/possession/           Kiro Crew app: UI, Node backend, Familiar agent and skill
+/benchmark/                 simulated-user harness, baselines, data and results
+/hardware/arduino/          firmware for the one-button Arduino switch
+/powers/planchette/         the Kiro power for building single-signal boards
+/scripts/                   repository checks
+/assets/brand/              the poster
 ```
 
-## Hardware switch (Arduino)
-
-Seance accepts a physical switch through any Arduino-compatible board, connected over USB with
-Web Serial (Chrome or Edge on a computer; no drivers, nothing to install).
-
-1. Wire a push button, foot pedal or accessibility switch between pin 2 and GND. In sensor mode an
-   analog sensor on A0 works instead: a muscle (EMG) sensor, a sip-and-puff pressure sensor or a
-   flex sensor, with an on and an off level to stop flicker.
-2. Upload `hardware/arduino/planchette-switch/planchette-switch.ino` with the Arduino IDE.
-3. In Seance open Settings, Hardware switch, Connect Arduino, and pick the board.
-
-The board sends `D` when the switch closes and `U` when it opens. Each press acts as the switch
-key, so the hardware switch drives setup, the tour and the board exactly like a keypress. Standard
-USB or Bluetooth accessibility switches that send a key press work with no board at all.
+---
 
 ## Tooling disclosure
 
-Claude (Anthropic) was used for planning, writing Kiro prompts, reviewing diffs, and running
-verification. Kiro wrote the product code. Exceptions, when the Kiro service was throttled three
-times in a row and Claude finished the task with minimal changes:
+Kiro was used throughout, as described above. Some of the code was written with a different AI
+coding assistant rather than Kiro, mostly where Kiro runs were throttled or out of quota, and at
+review:
 
-- Tier 0.4 (Cloudflare Worker setup):
-  - Kiro wrote the Worker, its config and its tests.
-  - Claude removed a duplicate test file and an unused tsconfig, upgraded Wrangler to v4.
-  - Claude fixed five lint findings: typed `res.json`, non-async fakes, and an ESLint rule that ignores
-    underscore-prefixed arguments.
+- fixes found in review across the core, Seance, Possession and the Worker, and the Kiro Crew
+  integration of Possession;
+- the benchmark's simulation core, metrics and speed experiments, and the generated training
+  corpus;
+- the visual redesign of both apps, Wisp's guided tour, the ambient sound and Wisp's voice;
+- the natural voice chain (the AI voice route and the on-device Kokoro voice);
+- the Arduino switch (firmware and the Web Serial connection) and the final cleanup.
 
-- Tier 1.2 chooser fix (Kiro account hit its monthly usage limit):
-  - Kiro implemented the whole chooser spec and its property tests. One property test found an
-    empty-group bug in `partition()`.
-  - Claude applied the fix specified in the review prompt: seed one candidate per group before the
-    greedy pass. Claude also added the regression tests, fixed two test typing issues and removed an
-    unused variable.
+The same assistant helped with planning and review throughout. Third-party data: COMM2 (fetched
+locally, not redistributed). Third-party models: MediaPipe Face Landmarker, Groq-hosted models,
+Kokoro-82M (Apache-2.0).
 
-- Tier 1.4 predictor test fixes (the Kiro fix run was throttled three times):
-  - Kiro implemented the whole predictor spec: n-gram, word, personal cache and mixture models, with
-    unit and property tests.
-  - Claude ported one property-test generator to the fast-check 4 API (`fc.stringOf` to
-    `fc.string({ unit })`), removed unused test imports, and made two test fakes return promises
-    instead of being `async` without `await`. No product code was changed.
-
-- Tier 1.5 Seance spec (the Kiro spec run was throttled three times before writing anything):
-  - Claude wrote `.kiro/specs/seance-app/` (requirements, design, tasks) from the plan, the brand
-    poster and the core engine APIs. Kiro implements the tasks.
-
-- Tier 1.5b Seance engine review fixes (workflow from here on: Kiro builds each task, Claude fixes
-  what the review finds):
-  - Kiro wrote the Seance tokens, brand mark, header, settings, candidate preparation, compose
-    rules, board geometry, seed corpus, speaker, store and engine, with their tests.
-  - Claude fixed the review failures: calls to the core predictor and signal APIs, two bugs in
-    `prepareCandidates` (dropped control scores, multi-character labels, the second found by a
-    property test), the speak-confirmation timeout, the switch-key guard, live-region
-    announcements, holding predictions during a confirmation, and typing in tests. Claude also
-    replaced two placeholder property tests (P-SEA-7, P-SEA-8) with real ones.
-
-- Tier 1.5c Seance UI review fixes:
-  - Kiro wrote the board, letter arcs, rails, planchette, ornament, compose bar, spoken banner,
-    history, live region, setup panel, settings drawer, quick-phrase editor, tour overlay and the
-    app assembly.
-  - Claude fixed the review failures: the board box collapsing to zero height (letters piled in
-    one row), crossing letter arcs (a geometry error in the Claude-written spec), the planchette
-    not reaching its first target and covering the letter it points at, the setup switch test
-    and camera calibration (wired to the real core `Calibration` and adapters), restarting the
-    input adapter when the input type or switch key changes, camera-failure fallback to the
-    keyboard, the spoken banner timer, and the app smoke test.
-
-- Tier 1.5d Seance tour and component tests:
-  - Kiro wrote the scripted adapter, the tour driver and overlay, and the component tests for the
-    board, compose bar, setup panel and settings.
-  - Claude fixed the review failures: the tour driver stalling or looping (it now derives the next
-    target from the text and board, and selects through the real chooser), a dwell timer that kept
-    its old schedule after a selection and could run two tick chains at once (found while tracing
-    the tour; a regression test was added), the tour dwell not reaching the chooser, the tour
-    overlay intro, and test stubs, timers and typings.
-
-- Tier 3 Possession review fixes:
-  - Kiro wrote the possession-crew-app spec, the ACP client and session manager, the spec task
-    parser, the HTTP API, the single-switch UI, the Crew manifest and the Familiar agent.
-  - Claude fixed the review failures: tsconfig paths that stopped the tests from loading, an
-    injectable process for ACP tests with its own line framing, the open-task endpoint (it returned
-    nothing), project discovery, a sibling-folder bypass in the project path guard, prompts that
-    held the HTTP request for a whole agent turn, `session/cancel` sent as a request instead of a
-    notification, the server never starting on Windows, the UI board's core API calls, and a
-    detached `fetch` that failed in browsers. Verified live against `kiro-cli acp`.
-
-- Tier 2 partner context review fixes:
-  - Kiro wrote the partner-context spec, the Worker phrase and transcription routes, the fetch
-    phrase provider, the Listen toggle, the partner question line and their tests.
-  - Claude fixed the review failures: the Worker cache keyed on a string instead of a URL, the
-    reasoning model's token budget, the Whisper upload name, a Listen button that created a
-    recognizer and asked for the microphone on every render and uploaded audio in a format the
-    Worker rejects, a detached `fetch`, timeout tests that never exercised the abort, a shared rate
-    limit across tests, and test typings.
-
-- Tier 3b Possession polish review fixes:
-  - Kiro wrote the brand header, scan highlight, progress cards, permission board, spell mode and
-    the Familiar import and summary.
-  - Claude moved the Familiar logic into a tested module (its tests had re-implemented the logic
-    instead of calling it) with a kinder summary, wired the new UI tests into the root test run,
-    and fixed test fakes that read the request body from the wrong place.
-
-- Tier 3c Possession input toggle (Kiro hit its usage limit while writing the tests):
-  - Kiro wrote the keyboard or camera-blink toggle, the spec headings and the favicon.
-  - Claude routed adapter errors through the board so the camera fallback actually fires (the
-    board's own error handler was replacing the app's), made the camera adapter injectable, and
-    finished the tests.
-- Tier 4 benchmark:
-  - Kiro wrote the benchmark spec, the original test sentences and partner pairs, the COMM2
-    loader and fetch script, the row-column and frequency baselines, and the output scaffolding.
-  - Claude rewrote the simulation core after review: the simulated user (it never completed a
-    sentence), the metrics (they divided by the length of a label string), the runner (the partner
-    question never reached the predictor), real LLM phrases through a disk cache, the results
-    writers and the tests.
-
-- Tier 4b board system and Voodoo:
-  - Kiro wrote the boards spec, the board registry and custom board rendering, the `board-smith`
-    custom agent, the Voodoo one-page spec and the `planchette` power. The `board-smith` agent then
-    generated the Voodoo board and its tests from `.kiro/boards/voodoo.md`.
-  - Claude fixed hooks called conditionally in the board component, custom slots registered under
-    the wrong key (the planchette could not find them), a registry type error and test typings, and
-    gave the character model the sentence context (it only ever saw the current word).
-- Speed research: Claude generated `benchmark/data/generated-corpus.txt` (original AAC-style
-  messages written by an LLM, in the spirit of Vertanen and Kristensson's crowdsourced AAC corpus)
-  and wrote the speed experiments in `benchmark/src/experiments.ts` and `experiment-abbrev.ts`.
-
-- Accidental-press recovery (found by Claude's benchmark noise model): stepping down into a group
-  saved no undo snapshot, so a long-hold UNDO after an accidental press jumped back to the previous
-  letter's choices and also deleted a correct letter. Claude fixed the core chooser (UNDO now steps
-  back up one level) and the Seance engine (only undoing a choice removes text), with property
-  tests. At 2% false and missed presses the simulated speed went from 0.92 to 3.17 wpm.
-- Tier 2b personal data (Kiro: persistent personal adaptation, export, import and delete of
-  personal data, with tests): Claude made the engine and predictor share one personal cache (spoken
-  lines only improved predictions after a reload), replaced type-cast access with engine methods
-  so "Delete my data" and import really reset and restore it, and fixed test generators and fakes.
-
-- Kiro Crew integration (Claude): matched Crew's proxy signature (header name, timestamp in
-  seconds, raw request target, secret variable), read request bodies once, exported the page as a
-  default React component, fixed the `ui.entry` path, defaulted project roots to the usual folders,
-  and added `npm run pack:crew` for a clean install.
-- Familiar end to end (Claude, found by running it inside Crew): Seance stamped spoken history with
-  the page's monotonic clock, so every import looked decades old and the summary was always empty.
-  History now uses the wall clock; the summary keeps the spoken casing and says "last 24 hours".
-- Corpus and speed (Claude): regenerated the AAC corpus to 5,535 lines and memoized the n-gram
-  training (same model, about 3x faster) so the predictor still builds in under 200 ms.
-
-- UI redesign and natural voice (Claude, at the owner's request; UI work is not given to Kiro):
-  one design system for Seance and Possession (plum dark, bone letterforms, one ember accent for
-  the group that can be picked now, Atkinson Hyperlegible Next), a symmetrical three-column board
-  with fixed slots so nothing moves while scanning, a setup dialog, grouped settings, and an
-  Orpheus AI voice through the Worker's `/api/speak` that falls back to the most natural device
-  voice when offline, in privacy mode, or when the AI voice is unavailable.
-- Second UI pass (Claude, from the owner's review): black and ember palette, rounded planchette
-  logo, a ghost guide that gives one context tip at a time in both apps, a live camera preview with
-  a blink meter during blink input and calibration, purposeful motion (letters appearing in
-  sequence, the planchette's trail, a ripple on each choice, letters written in as they are
-  chosen), all off in calm mode and for reduced motion.
-
-- Natural voice without any service (Claude): Kokoro-82M (Apache-2.0) runs in the browser in a
-  background worker through `kokoro-js`. Spoken lines try the Orpheus AI voice first, then this
-  on-device voice (also in privacy mode, since the text never leaves the device), then the device
-  voice. The model (about 90 MB) downloads once in the background and is cached.
+---
 
 ## License
 
-MIT - see LICENSE.
+MIT. See [LICENSE](LICENSE).

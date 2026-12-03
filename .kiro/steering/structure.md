@@ -25,7 +25,7 @@ inclusion: always
 | `packages/planchette-core` | `@planchette/core`       |
 | `apps/seance`              | `@planchette/seance`     |
 | `apps/possession`          | `@planchette/possession` |
-| `benchmark`                | `benchmark`              |
+| `benchmark`                | `@planchette/benchmark`  |
 
 ## Dependency rule
 

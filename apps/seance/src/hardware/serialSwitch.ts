@@ -42,6 +42,16 @@ interface SerialLike {
 
 export const BAUD_RATE = 115200;
 
+function describeError(err: unknown): string {
+  // Windows lets only one program use a port at a time.
+  if (
+    err instanceof DOMException &&
+    (err.name === 'NetworkError' || err.name === 'InvalidStateError')
+  )
+    return 'another tab or program is using it. Close other Planchette tabs and any serial monitor, or unplug the board and plug it back in, then try again.';
+  return err instanceof Error ? err.message : 'Could not connect';
+}
+
 export class SerialSwitch {
   private status: SerialSwitchStatus;
   private readonly listeners = new Set<() => void>();
@@ -93,7 +103,7 @@ export class SerialSwitch {
       const cancelled = err instanceof DOMException && err.name === 'NotFoundError';
       this.update({
         state: cancelled ? 'idle' : 'error',
-        message: cancelled ? null : err instanceof Error ? err.message : 'Could not connect',
+        message: cancelled ? null : describeError(err),
       });
     }
   }

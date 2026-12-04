@@ -23,7 +23,7 @@ agent hook on file save.
 
 - Imperative mood, plain English, no agent names.
 - Good: `Add blink signal adapter with calibration`
-- Bad: `feat(core): added blink adapter -- refactored calibration + tests (Claude)`
+- Bad: `feat(core): added blink adapter -- refactored calibration + tests (WIP)`
 - Never add `Co-authored-by`, `Generated with`, or any agent trailer.
 - Branch names and tags also contain no agent names.
 

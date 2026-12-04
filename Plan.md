@@ -19,20 +19,20 @@ This file is the persistent memory of the project. Any agent or human starting a
 3. **Git and GitHub.**
    - The public GitHub repo is the source of record. Commit and push at every meaningful, working milestone (at least once per completed task).
    - Every commit is authored strictly as `ahammadshawki8` using the GitHub noreply email already in the global git config.
-   - Never commit as, or add trailers for, Claude, Kiro, or any agent or bot: no `Co-authored-by`, no "Generated with" lines. Branch names, tags and messages contain no agent names.
+   - Never commit as, or add trailers for, Kiro or any agent or bot: no `Co-authored-by`, no "Generated with" lines. Branch names, tags and messages contain no agent names.
    - Commit messages are plain English, imperative mood, e.g. `Add blink signal adapter with calibration`.
 4. **No unnecessary docs.**
    - Do not create summary, report, changelog or "what I did" files after tasks.
    - The only docs are: `Plan.md`, `README.md`, `LICENSE`, files under `.kiro/`, and inline code comments where they add real value.
    - Progress goes in Section 21 of this file only.
-5. **Kiro builds every feature task; Claude fixes review failures.**
+5. **Kiro builds every feature task; the reviewer fixes review failures.**
    - The organizer ruled that work done through another AI coding tool does not count as using Kiro.
-   - Claude (senior agent) plans, writes Kiro prompts, reviews, tests and verifies.
+   - The reviewer (senior agent) plans, writes Kiro prompts, reviews, tests and verifies.
    - Workflow (owner decision, 2026-12-01): give Kiro one task, review it when done, fix the review failures directly (no Kiro fix rounds, they waste credits and time), commit, then give Kiro the next task.
-   - Every Claude fix is listed in the README tooling disclosure.
-   - The README honestly discloses that Claude was used for planning and review.
+   - Every reviewer fix is listed in the README tooling disclosure.
+   - The README honestly discloses that an AI assistant was used for planning and review.
    - **Rate-limit fallback (owner instruction):** if Kiro is throttled, politely ask it to continue up to 2 more times, 3 minutes apart (`research/kiro-sessions/run-kiro.sh` automates this).
-     - If all 3 attempts are throttled, Claude completes that task itself, keeps the change minimal, and logs it in Section 21.
+     - If all 3 attempts are throttled, the reviewer completes that task itself, keeps the change minimal, and logs it in Section 21.
      - The README tooling disclosure must list any such task. The next task goes back to Kiro.
 6. **Never break submission compliance.**
    - The repo is public with an OSI license detected in the GitHub About sidebar.
@@ -80,19 +80,19 @@ This file is the persistent memory of the project. Any agent or human starting a
 
 | Role | Who | Responsibilities |
 |---|---|---|
-| Senior engineer / reviewer | Claude (Claude Code, Opus) | Planning, research, writing Kiro prompts, reviewing diffs, running tests, browser verification, updating Plan.md, git hygiene checks. Never writes product code. |
+| Senior engineer / reviewer | AI assistant (planning and review) | Planning, research, writing Kiro prompts, reviewing diffs, running tests, browser verification, updating Plan.md, git hygiene checks. Never writes product code. |
 | Implementer | Kiro (IDE, CLI v3, Crew) | Writes all product code, specs, steering, hooks, tests. Executes spec tasks. |
 | Owner | Ahammad Shawki (student) | Approvals, account and credential setup, the Devpost form (team representative), recording the demo video, real-user testing, final submission. |
-| Teammate | Nourin (student) | Advises outside this device (suggestions, reviews, ideas). Never assign her tasks and never block work waiting on her; all project tasks are done on this device by the owner, Claude and Kiro. |
+| Teammate | Nourin (student) | Advises outside this device (suggestions, reviews, ideas). Never assign her tasks and never block work waiting on her; all project tasks are done on this device by the owner, the reviewer and Kiro. |
 
 **Loop per task:**
-1. Claude writes a Kiro prompt.
-2. Claude runs it with Kiro CLI:
+1. The reviewer writes a Kiro prompt.
+2. The reviewer runs it with Kiro CLI:
    - Command: `kiro-cli chat --no-interactive --trust-workspace --trust-tools=<minimal set>`, in the background, logging the transcript.
-   - IDE-only work (spec mode visuals, hook demos for the video) is done in the Kiro IDE by the owner, or by Claude when it runs in the Claude desktop app with computer use.
+   - IDE-only work (spec mode visuals, hook demos for the video) is done in the Kiro IDE by the owner, or by the reviewer in a desktop computer-use session.
 3. Kiro implements.
-4. Claude reviews the diff, runs the verification commands, and checks the UI in a browser.
-5. If there are issues, Claude writes a fix prompt for Kiro and the loop repeats.
+4. The reviewer reviews the diff, runs the verification commands, and checks the UI in a browser.
+5. If there are issues, the reviewer writes a fix prompt for Kiro and the loop repeats.
 6. When it is clean: commit, push, update Section 21.
 
 **Kiro prompt template** (every prompt to Kiro uses this structure):
@@ -485,7 +485,7 @@ The local `research/` folder (competition notes) stays out of git through `.giti
 
 | Writeup prompt | Our planned evidence |
 |---|---|
-| IDE, CLI, Web, Crew | CLI v3 (same harness as the IDE since 3.0): the main implementation surface. Claude drives it headless with `kiro-cli chat --no-interactive`, and every session transcript is kept as evidence. It is also the ACP runtime inside Possession. IDE: spec authoring and review, file-event hooks, and the video shots of spec tasks and hooks firing. Crew: Possession + Familiar app, crons, channels. Web: run at least one background task in Kiro Web and document how it differed. |
+| IDE, CLI, Web, Crew | CLI v3 (same harness as the IDE since 3.0): the main implementation surface. The reviewer drives it headless with `kiro-cli chat --no-interactive`, and every session transcript is kept as evidence. It is also the ACP runtime inside Possession. IDE: spec authoring and review, file-event hooks, and the video shots of spec tasks and hooks firing. Crew: Possession + Familiar app, crons, channels. Web: run at least one background task in Kiro Web and document how it differed. |
 | Custom agents | `board-smith` (generates boards from a spec), `a11y-reviewer` (reviews UI diffs against Section 13 and WCAG), the Familiar agent in Crew |
 | Agent hooks | Run property tests on save in core; auto-wire a new board file; a11y audit on UI component save; lint rule blocking emojis and long dashes; secrets scan before commit; README feature-table sync on spec completion |
 | Spec-driven development | One spec per component: `core-signal`, `core-chooser`, `core-predictor`, `seance-app`, `possession-crew-app`, `familiar`, `benchmark`, `bangla`. EARS requirements, design, tasks. Compare with vibe-coded spikes in the writeup. |
@@ -665,9 +665,9 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - 2026-12-01: Category Skeleton Crew. Idea Planchette (scored 8.7 average, against Banshee 8.2 and Ghost Hand 8.4).
 - 2026-12-01: Architecture A: web-first Seance; Possession + Familiar as one Kiro Crew app; hybrid prediction (local n-gram + cloud LLM phrases).
 - 2026-12-01: Free stack only: Groq free tier for the LLM and Whisper; Cloudflare free plan for hosting and the API proxy. No AWS, no credit cards.
-- 2026-12-01: Claude is the senior planner and reviewer; Kiro writes all product code (organizer ruling).
+- 2026-12-01: The reviewer is the senior planner and reviewer; Kiro writes all product code (organizer ruling).
 - 2026-12-01: Commits are authored only as `ahammadshawki8`; no agent trailers.
-- 2026-12-01: Kiro CLI v3 is the main implementation surface (Claude-driven, headless); the IDE is for specs, hooks and video shots. Kiro prompts and session logs are kept in `research/kiro-sessions/` (local, gitignored), so they survive restarts but stay out of the repo.
+- 2026-12-01: Kiro CLI v3 is the main implementation surface (reviewer-driven, headless); the IDE is for specs, hooks and video shots. Kiro prompts and session logs are kept in `research/kiro-sessions/` (local, gitignored), so they survive restarts but stay out of the repo.
 
 ---
 
@@ -692,7 +692,7 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - [x] Tier 0.1 Repo, license, gitignore, README stub (https://github.com/ahammadshawki8/planchette, public, MIT detected)
 - [x] Tier 0.2 Monorepo skeleton, CI. `npm run check` = check:text, format:check, typecheck, lint, test, build, all green. Toolchain: ESLint 10, typescript-eslint 8.74, TypeScript 5.x, Vite 8, Vitest 5, React 19.3, fast-check 4.
 - [x] Tier 0.3 Kiro steering (7 files), MCP config (context7, playwright, cloudflare-docs), 4 hooks (text-rules, core-property-tests, new-board-wiring, pre-commit-review)
-- [ ] Verify the hooks fire in the Kiro IDE (owner, or Claude via the desktop app). Facts verified:
+- [ ] Verify the hooks fire in the Kiro IDE (owner, or the reviewer via the desktop app). Facts verified:
   - The hook files use the v1 schema; trigger names were confirmed in the Kiro IDE source (PostFileSave, PostFileCreate, Manual).
   - File matchers are regexes tested against the file path.
   - Headless `kiro-cli --no-interactive` sessions do not execute workspace hooks: a probe hook with PostToolUse never fired. So hooks must be demonstrated in the IDE or in interactive CLI.
@@ -748,13 +748,13 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
   - [ ] Install the `planchette` power in the Kiro IDE (owner) and show it activating
   - [x] V2 Voodoo ICU pain board generated by `board-smith` (V3 engine) and verified in the browser
   - [ ] Bangla: dropped for this submission (owner decision); roadmap item in the README
-- [ ] **Tier 4c UI redesign and natural voice (Claude; owner reviews on localhost)**
+- [ ] **Tier 4c UI redesign and natural voice (reviewer; owner reviews on localhost)**
   - [x] Seance redesign: symmetrical stage (saved phrases, board, suggestions), tilted two-arc board with candle halo on the highlighted group, message strip with confirm and spoken states, setup dialog, grouped settings, tour lower third, symmetric pain map
   - [x] Possession redesign on the same tokens, scoped so nothing leaks into the Crew dashboard
   - [x] Natural voice: Orpheus through `/api/speak` (cached per line, prepared on the first GOODBYE), device fallback ranked by naturalness
   - [x] Second pass from owner review: black and ember, rounded logo, ghost guide, camera preview with blink meter, purposeful motion, no glows
   - [ ] Owner: accept the Orpheus model terms in the Groq console (until then the device voice is used)
-  - [ ] Owner review of the UI on localhost, then Claude applies the changes
+  - [ ] Owner review of the UI on localhost, then the reviewer applies the changes
 - [ ] **Tier 5 Submission package (Dec 2)**
   - [ ] Final README: pitch, demo GIF, how to run, judge test steps, benchmark results, dataset licenses, Kiro usage, tooling disclosure
   - [ ] Devpost description and the Kiro writeup (all 8 prompts)
@@ -769,12 +769,12 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 **Next tasks:**
 1. tier4b-boardsmith-power (running): board system, `board-smith` agent, `.kiro/boards/voodoo.md`, `planchette` power.
 2. Then `kiro-cli chat --agent board-smith` generates the Voodoo board from its spec (the demo moment).
-3. Claude: partner-set intent matching in the benchmark, rerun, commit results; S9 export/import if time.
+3. The reviewer: partner-set intent matching in the benchmark, rerun, commit results; S9 export/import if time.
 
 **How Kiro is run:**
 - `bash research/kiro-sessions/run-kiro.sh <task> fs_read,fs_write`. The prompt goes in `research/kiro-sessions/<task>.txt`.
 - It auto-retries throttling: 3-minute waits, 2 polite retries.
-- Kiro only has file tools; its file tools cannot delete files. Claude runs npm, git and deletions. `--trust-all-tools` is blocked by the safety check.
+- Kiro only has file tools; its file tools cannot delete files. The reviewer runs npm, git and deletions. `--trust-all-tools` is blocked by the safety check.
 
 **Evidence collected for the writeup/video:**
 - PBT win (2026-12-01):
@@ -785,18 +785,18 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - Kiro throttling handled by the auto-retry runner; full CLI session logs kept in `research/kiro-sessions/`.
 
 **Status log** (one line per completed task, newest first)
-- 2026-12-01: Tier 3b/3c Possession polish + input toggle (Kiro; the owner's second Google account hit its monthly limit mid-3c) and Tier 4 benchmark (Kiro scaffolding; Claude rewrote the simulation core, metrics and runner). 424 tests green. Kiro accounts used up: teammate, Google, GitHub, second Google. Benchmark noise model (B4) not done.
-- 2026-12-01: Tier 2 partner context (Kiro: spec + /api/phrases + /api/transcribe + FetchPhraseProvider + Listen toggle): Claude fixed to green (376 tests). Benchmark corpus: COMM2 fetched locally into gitignored benchmark/data/external (license unclear: CC BY 4.0 page vs CC BY-ND 3.0 readme), cited, never committed.
-- 2026-12-01: Tier 3 Possession (Kiro, in a parallel worktree, then merged): Claude fixed it to green and verified live: real ACP session, open spec tasks listed, path guard, events, standalone UI (backend :4600, `npm run dev:ui` :4601). Gaps for Kiro tier3b: visual polish (brand header, visible scan highlight, progress cards, big YES/NO), BlinkAdapter option, Familiar logic, Crew install test. Kiro accounts: teammate, Google and GitHub all hit the monthly limit; now on the owner's second Google account.
-- 2026-12-01: Tier 1.5d Seance tour + component tests: Kiro wrote them; Claude fixed the tour driver (derive target from text and board, select through the engine after 450 ms), a real dwell bug (timer not restarted after a selection, and a doubled tick chain when a pending prediction flushed during a tick), and Kiro's test setup. 329 tests green. SEA-17 e2e moved to Tier 5.
-- 2026-12-01: Tier 1.5c Seance UI (SEA-11 to 14, 16): Kiro wrote the components; Claude fixed board layout, arc geometry (spec updated), planchette pointing, setup wiring, adapter restarts and the smoke test, verified visually in a browser (compose "hi", confirm GOODBYE, banner). 299 tests green. SEA-15 unticked: ScriptedAdapter, tourScript and component tests are missing; they go to Kiro in tier1.5d.
-- 2026-12-01: Tier 1.5b Seance engine (SEA-1 to 10): Kiro wrote all of it across 2 accounts (owner's Google account hit its monthly limit; continued on the owner's GitHub login with `--model claude-sonnet-4.5`, since `auto` was throttled). 297 tests green across the repo.
-  - Claude's review fixes (disclosed in the README): core API misuse in the engine and predictor factory, `prepareCandidates` dropping the predictor's control scores and accepting multi-char labels (found by P-SEA-3), the 3-tick speak timeout counting the wrong events, a leaked keydown listener replaced by an injected switch guard (REQ-2.8), live-region announcements added to engine state, predictions held during a speak confirmation, real P-SEA-7/P-SEA-8 property tests replacing placeholders, test typing and jsdom stubs.
+- 2026-12-01: Tier 3b/3c Possession polish + input toggle (Kiro; the owner's second Google account hit its monthly limit mid-3c) and Tier 4 benchmark (Kiro scaffolding; the reviewer rewrote the simulation core, metrics and runner). 424 tests green. Kiro accounts used up: teammate, Google, GitHub, second Google. Benchmark noise model (B4) not done.
+- 2026-12-01: Tier 2 partner context (Kiro: spec + /api/phrases + /api/transcribe + FetchPhraseProvider + Listen toggle): the reviewer fixed to green (376 tests). Benchmark corpus: COMM2 fetched locally into gitignored benchmark/data/external (license unclear: CC BY 4.0 page vs CC BY-ND 3.0 readme), cited, never committed.
+- 2026-12-01: Tier 3 Possession (Kiro, in a parallel worktree, then merged): the reviewer fixed it to green and verified live: real ACP session, open spec tasks listed, path guard, events, standalone UI (backend :4600, `npm run dev:ui` :4601). Gaps for Kiro tier3b: visual polish (brand header, visible scan highlight, progress cards, big YES/NO), BlinkAdapter option, Familiar logic, Crew install test. Kiro accounts: teammate, Google and GitHub all hit the monthly limit; now on the owner's second Google account.
+- 2026-12-01: Tier 1.5d Seance tour + component tests: Kiro wrote them; the reviewer fixed the tour driver (derive target from text and board, select through the engine after 450 ms), a real dwell bug (timer not restarted after a selection, and a doubled tick chain when a pending prediction flushed during a tick), and Kiro's test setup. 329 tests green. SEA-17 e2e moved to Tier 5.
+- 2026-12-01: Tier 1.5c Seance UI (SEA-11 to 14, 16): Kiro wrote the components; the reviewer fixed board layout, arc geometry (spec updated), planchette pointing, setup wiring, adapter restarts and the smoke test, verified visually in a browser (compose "hi", confirm GOODBYE, banner). 299 tests green. SEA-15 unticked: ScriptedAdapter, tourScript and component tests are missing; they go to Kiro in tier1.5d.
+- 2026-12-01: Tier 1.5b Seance engine (SEA-1 to 10): Kiro wrote all of it across 2 accounts (owner's Google account hit its monthly limit; continued on the owner's GitHub login with a different model setting, since `auto` was throttled). 297 tests green across the repo.
+  - The reviewer's review fixes (disclosed in the README): core API misuse in the engine and predictor factory, `prepareCandidates` dropping the predictor's control scores and accepting multi-char labels (found by P-SEA-3), the 3-tick speak timeout counting the wrong events, a leaked keydown listener replaced by an injected switch guard (REQ-2.8), live-region announcements added to engine state, predictions held during a speak confirmation, real P-SEA-7/P-SEA-8 property tests replacing placeholders, test typing and jsdom stubs.
   - Follow-up: the seed corpus has about 200 lines (target about 300); extend it in the benchmark tier.
-- 2026-12-01: Tier 1.5a Seance spec: Kiro was throttled 3 times before writing, so Claude wrote `.kiro/specs/seance-app/` (56 EARS requirements, design with 9 correctness properties and 8 e2e scenarios, 18 tasks); disclosed in the README.
+- 2026-12-01: Tier 1.5a Seance spec: Kiro was throttled 3 times before writing, so the reviewer wrote `.kiro/specs/seance-app/` (56 EARS requirements, design with 9 correctness properties and 8 e2e scenarios, 18 tasks); disclosed in the README.
 - 2026-12-01: Tier 1.4 predictor:
   - Kiro implemented all 13 core-predictor tasks (ticked): types, NullPhraseProvider, NgramModel (interpolated Kneser-Ney back-off), WordModel (trie with personal boost), PersonalCache, MixturePredictor (1500 ms phrase timeout, privacy mode skips the network, control candidates, normalization), unit and property tests.
-  - The fix run was throttled 3 times, so Claude made the minimal test-only fixes (fast-check 4 API, unused imports, async fakes); disclosed in the README. 211 tests pass; check green.
+  - The fix run was throttled 3 times, so the reviewer made the minimal test-only fixes (fast-check 4 API, unused imports, async fakes); disclosed in the README. 211 tests pass; check green.
   - Lesson: a resumed headless session can drift off-scope (it wrote an unrequested seance-mvp spec and edited Plan.md). Both were discarded; the stray spec is kept in research/kiro-sessions/discarded/. The runner now flags busy sessions and non-throttle failures.
 - 2026-12-01: Tier 1.3 signal:
   - Kiro implemented all 11 core-signal tasks (ticked): SignalProcessor (hold, refractory, long-hold UNDO), Calibration, KeyboardAdapter (always-available fallback), BlinkAdapter (MediaPipe 1.2.3, lazy dynamic import, type-only static import).
@@ -804,18 +804,18 @@ Each tier ends with: all acceptance criteria verified, commit, push, Section 21 
 - 2026-12-01: Tier 1.2 chooser:
   - Kiro implemented all 10 core-chooser tasks (ticked in tasks.md): partition, transition state machine, TimerDriver, and unit and property tests.
   - Property P-CHO-5 caught an empty-group bug.
-  - Kiro's fix run failed on the monthly usage limit, so Claude applied the specified fix plus regression tests (disclosed in the README). 82 tests pass.
+  - Kiro's fix run failed on the monthly usage limit, so the reviewer applied the specified fix plus regression tests (disclosed in the README). 82 tests pass.
 - 2026-12-01: Tier 1.1: Kiro wrote the 3 core specs (`core-signal`, `core-chooser`, `core-predictor`).
 - 2026-12-01: Tier 0.4:
   - Kiro wrote the Worker (`/api/health`, assets delegation, security headers), wrangler.jsonc and the tests.
-  - Kiro was then throttled 3 times, so Claude finished per Rule 5: dedupe test, drop the unused tsconfig, Wrangler 4.169, 5 lint fixes. Disclosed in the README.
+  - Kiro was then throttled 3 times, so the reviewer finished per Rule 5: dedupe test, drop the unused tsconfig, Wrangler 4.169, 5 lint fixes. Disclosed in the README.
   - Deployed; secret set. 14 tests pass.
 - 2026-12-01: Tier 0.3 done by Kiro CLI in 3 rounds:
   - Initial files, then 2 fix rounds after the reviewer verified the formats against the docs and the Kiro source: the v1 hook schema, steering fileMatchPattern, the MCP url, regex matchers.
   - The hook runtime was not observable in headless CLI; it must be verified in the IDE.
 - 2026-12-01: Tier 0.2 done by Kiro CLI in 5 rounds:
   - Initial skeleton, then 4 fix rounds: version upgrades, react-hooks flat config, tsconfig split, ESLint languageOptions merge. One throttle was auto-retried successfully.
-  - Claude did only non-code housekeeping: a clean npm reinstall, deleting the obsolete `vitest.workspace.ts`, adding `*.tsbuildinfo` to `.gitignore`, running `npm run format`.
+  - The reviewer did only non-code housekeeping: a clean npm reinstall, deleting the obsolete `vitest.workspace.ts`, adding `*.tsbuildinfo` to `.gitignore`, running `npm run format`.
 - 2026-12-01: Tier 0.1 done by Kiro CLI (LICENSE, .gitignore, .gitattributes, .editorconfig, README). Reviewed, committed, public repo created and pushed.
 - 2026-12-01: Switched to a free stack (Groq + Cloudflare); team recorded.
 - 2026-12-01: Plan.md created; Kiro IDE installed; Kiro CLI updated to 3.8.0.

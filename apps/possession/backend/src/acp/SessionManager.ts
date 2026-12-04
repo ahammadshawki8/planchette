@@ -43,7 +43,6 @@ export class SessionManager {
   private sessions = new Map<string, Session>();
   private eventHandlers: EventHandler[] = [];
   private initialized = false;
-  private textChunks = new Map<string, string[]>();
   private pendingPermissions = new Map<
     string,
     {
@@ -127,7 +126,6 @@ export class SessionManager {
     };
 
     this.sessions.set(projectPath, session);
-    this.textChunks.set(result.sessionId, []);
 
     this.emit({ kind: 'session_ready', sessionId: result.sessionId });
 
@@ -184,23 +182,14 @@ export class SessionManager {
     }
 
     try {
-      // Try with 'prompt' first, fallback to 'content' if rejected
-      let params: SessionPromptParams = {
+      const params: SessionPromptParams = {
         sessionId: session.sessionId,
         prompt: [{ type: 'text', text: item.text }],
       };
-
-      let result: SessionPromptResult;
-      try {
-        result = (await this.client.request('session/prompt', params)) as SessionPromptResult;
-      } catch {
-        // Retry with 'content' field
-        params = {
-          sessionId: session.sessionId,
-          content: [{ type: 'text', text: item.text }],
-        };
-        result = (await this.client.request('session/prompt', params)) as SessionPromptResult;
-      }
+      // No timeout: the turn ends when Kiro ends it, or when the person cancels it.
+      const result = (await this.client.request('session/prompt', params, {
+        timeoutMs: null,
+      })) as SessionPromptResult;
 
       this.emit({
         kind: 'turn_complete',
@@ -235,16 +224,15 @@ export class SessionManager {
     const { sessionId, update } = params;
 
     if (update.sessionUpdate === 'agent_message_chunk') {
-      const chunks = this.textChunks.get(sessionId) ?? [];
+      // Each chunk is new text; the UI appends it to the current message.
       if (update.content?.type === 'text' && update.content.text !== undefined) {
-        chunks.push(update.content.text);
-        this.textChunks.set(sessionId, chunks);
-
-        // Emit merged text
-        const mergedText = chunks.join('');
-        this.emit({ kind: 'agent_message', sessionId, text: mergedText });
+        this.emit({ kind: 'agent_message', sessionId, text: update.content.text });
       }
-    } else if (update.sessionUpdate === 'tool_call') {
+    } else if (
+      update.sessionUpdate === 'tool_call' ||
+      update.sessionUpdate === 'tool_call_update'
+    ) {
+      // Updates carry the step's new status (for example completed), so the feed can settle it.
       this.emit({
         kind: 'tool_call',
         sessionId,

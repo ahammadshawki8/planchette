@@ -24,7 +24,7 @@ type RequestRejecter = (error: Error) => void;
 interface PendingRequest {
   resolve: RequestResolver;
   reject: RequestRejecter;
-  timer: NodeJS.Timeout;
+  timer: NodeJS.Timeout | undefined;
 }
 
 type NotificationHandler = (params: unknown) => void;
@@ -103,7 +103,15 @@ export class AcpClient {
     }
   }
 
-  request(method: string, params: unknown): Promise<unknown> {
+  /**
+   * Sends a JSON-RPC request. `timeoutMs: null` waits as long as it takes: a prompt turn can run
+   * for minutes, and may wait on a permission that a person answers with a slow blink.
+   */
+  request(
+    method: string,
+    params: unknown,
+    options: { timeoutMs?: number | null } = {},
+  ): Promise<unknown> {
     if (this.process === null) {
       return Promise.reject(new Error('AcpClient not started'));
     }
@@ -117,10 +125,14 @@ export class AcpClient {
     };
 
     return new Promise<unknown>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(id);
-        reject(new Error(`Request ${method} timed out after ${this.requestTimeoutMs}ms`));
-      }, this.requestTimeoutMs);
+      const timeoutMs = options.timeoutMs === undefined ? this.requestTimeoutMs : options.timeoutMs;
+      const timer =
+        timeoutMs === null
+          ? undefined
+          : setTimeout(() => {
+              this.pending.delete(id);
+              reject(new Error(`Request ${method} timed out after ${timeoutMs}ms`));
+            }, timeoutMs);
 
       this.pending.set(id, { resolve, reject, timer });
       this.send(message);

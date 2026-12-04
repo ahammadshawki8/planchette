@@ -212,10 +212,12 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
       });
       setActivity((items) => {
         const at = items.findIndex((i) => i.kind === 'tool' && i.id === event.toolCallId);
+        const previous = at >= 0 ? items[at] : undefined;
         const item: ActivityItem = {
           kind: 'tool',
           id: event.toolCallId,
-          title: event.title,
+          // An update may carry only the status; keep the step's title.
+          title: event.title !== '' ? event.title : previous?.kind === 'tool' ? previous.title : '',
           status: event.status,
         };
         return at >= 0 ? items.map((i, n) => (n === at ? item : i)) : [...items, item];
@@ -257,15 +259,13 @@ export function App({ ctx, createBlinkAdapter = defaultBlinkAdapter }: AppProps)
       const project = state.projects.find((p) => `project:${p.path}` === candidate.id);
       if (project === undefined) return;
       const projectPath = project.path;
-      apiRef.current
-        ?.createSession(projectPath)
-        .then(() => {
-          setLiveText(`Creating session for ${projectPath}`);
-          setSession({ project: project.name, task: null });
-        })
-        .catch((err: Error) => {
-          setState({ phase: 'Error', error: err.message });
-        });
+      // Show the choice at once; the session itself is ready when the backend says so.
+      setSession({ project: project.name, task: null });
+      setLiveText(`Creating session for ${projectPath}`);
+      apiRef.current?.createSession(projectPath).catch((err: Error) => {
+        setSession({ project: null, task: null });
+        setState({ phase: 'Error', error: err.message });
+      });
     } else if (state.phase === 'SessionIdle' || state.phase === 'TurnComplete') {
       const tasks = state.phase === 'SessionIdle' ? state.tasks : state.tasks;
       if (candidate.id === 'cancel_turn') {

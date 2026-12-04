@@ -49,6 +49,7 @@
   color: var(--bone);
   font-size: 0.9375rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .card[data-kind='tool_call'][data-status='in_progress'] .icon {

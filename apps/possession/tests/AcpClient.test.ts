@@ -66,6 +66,26 @@ describe('AcpClient', () => {
 
       await expect(responsePromise).rejects.toThrow('Invalid request');
     });
+
+    it('times out a request by default, but a prompt turn (timeoutMs: null) waits for its answer', async () => {
+      vi.useFakeTimers();
+      try {
+        const quick = client.request('quick_method', {});
+        const turn = client.request('session/prompt', {}, { timeoutMs: null });
+        const quickResult = expect(quick).rejects.toThrow('timed out');
+        await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+        await quickResult;
+
+        // Ten minutes later (a slow answer to a permission), the turn still completes.
+        emitLine(
+          fakeProcess,
+          JSON.stringify({ jsonrpc: '2.0', id: 2, result: { stopReason: 'end_turn' } }),
+        );
+        await expect(turn).resolves.toEqual({ stopReason: 'end_turn' });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe('onNotification', () => {

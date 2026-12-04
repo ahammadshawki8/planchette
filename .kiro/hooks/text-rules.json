@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "text-rules",
-      "description": "Run npm run check:text whenever a text file is saved. Reports any em dash (U+2014), en dash (U+2013), or emoji character found in git-tracked files. These characters are banned by Plan.md Rule 1 and writing-style.md.",
+      "description": "Run npm run check:text whenever a text file is saved. Reports any em dash (U+2014), en dash (U+2013), or emoji character found in git-tracked files. These characters are banned by writing-style.md.",
       "trigger": "PostFileSave",
       "matcher": "\\.(md|ts|tsx|js|mjs|css|html|json)$",
       "action": {

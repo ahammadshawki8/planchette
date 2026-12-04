@@ -5,7 +5,6 @@ coverage
 .wrangler
 research
 package-lock.json
-Plan.md
 
 # Generated benchmark output
 benchmark/results/

@@ -13,7 +13,7 @@ inclusion: always
 /hardware/arduino/           firmware for the one-button Arduino switch
 /powers/planchette/          the Kiro power (board-building skill and steering)
 /scripts/                    repo-wide tooling (check-text.mjs, etc.)
-/Plan.md  /README.md  /LICENSE
+/README.md  /LICENSE
 ```
 
 `research/` is local only (gitignored). Do not create files there.

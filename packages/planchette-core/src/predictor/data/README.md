@@ -23,7 +23,7 @@ artifact.
 A single plain UTF-8 text file. The script lowercases the entire corpus and strips any
 character outside the default alphabet (a-z, space, newline) before counting.
 
-Recommended corpora (see Plan.md Section 8):
+Recommended corpora (see the project plan, section 8):
 
 - COMM2 (1,506 communications), CC BY 4.0
 - Turk dialogues (1,419 dialogues), CC BY 4.0
@@ -58,7 +58,7 @@ runtime converts them on load.
 
 ### Size budget
 
-The output file must be 2 MB or less (Plan.md Section 15, REQ-2.2). With order 5 and the
+The output file must be 2 MB or less (the project plan, section 15, REQ-2.2). With order 5 and the
 default 28-character alphabet, the number of distinct context keys grows with the corpus but
 is bounded by `28^4 = 614,656` for 4-character contexts. In practice, only contexts that
 appear in the corpus are stored; a 2 MB budget is achievable with pruning (drop contexts with

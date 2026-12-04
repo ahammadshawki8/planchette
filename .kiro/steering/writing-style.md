@@ -47,7 +47,6 @@ agent hook on file save.
 
 ## Docs
 
-- Only these doc files exist: `Plan.md`, `README.md`, `LICENSE`, files under `.kiro/`, and inline
-  code comments.
+- Only these doc files exist: `README.md`, `LICENSE`, files under `.kiro/`, the files under
+  `submission/`, and inline code comments.
 - Do not create summary, changelog, or "what I did" files after tasks.
-- Progress goes in Plan.md Section 21 only.

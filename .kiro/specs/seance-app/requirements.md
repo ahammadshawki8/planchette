@@ -1,6 +1,6 @@
 # seance-app: Requirements
 
-Covers the Seance P0 features S1, S2, S3, S5, S6, S7 (core settings) and S10 from Plan.md
+Covers the Seance P0 features S1, S2, S3, S5, S6, S7 (core settings) and S10 from the project plan
 Section 9.2, wired to the core engine (core-chooser, core-signal, core-predictor). English only.
 Partner listening (S4), Bangla (S8) and export (S9) are later specs; this spec only leaves
 extension points for them.

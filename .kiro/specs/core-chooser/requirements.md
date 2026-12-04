@@ -1,6 +1,6 @@
 # core-chooser: Requirements
 
-Covers feature C4 from Plan.md Section 9.1 and the chooser design in Section 11.3.
+Covers feature C4 from the project plan, section 9.1 and the chooser design in Section 11.3.
 
 ---
 
@@ -89,7 +89,7 @@ SYSTEM SHALL increase the dwell interval by a configurable `missedCycleBoostMs` 
 **REQ-4.4** WHEN any intent event arrives, THE SYSTEM SHALL reset the missed-cycle counter.
 
 **REQ-4.5** THE SYSTEM SHALL make UNDO reachable from any scanning or descending state, not
-only the undo_window phase, satisfying the safety requirement in Plan.md Section 14.
+only the undo_window phase, satisfying the safety requirement in the project plan, section 14.
 
 ---
 
@@ -112,15 +112,15 @@ the scan position, so caregiver settings take effect immediately.
 
 **REQ-6.1** THE SYSTEM SHALL ensure that the LETTERS control candidate is always reachable in
 at most `ceil(log_k(n)) + 1` scan steps from any state, where n is the total candidate count,
-satisfying the Plan.md Section 1.8 requirement that letter-by-letter spelling is always
+satisfying the project plan, section 1.8 requirement that letter-by-letter spelling is always
 reachable.
 
 **REQ-6.2** THE SYSTEM SHALL ensure that SPEAK is never executed without an explicit confirm
-step (REQ-3.6), satisfying the Plan.md Section 14 safety rule that nothing is spoken without
+step (REQ-3.6), satisfying the project plan, section 14 safety rule that nothing is spoken without
 confirmation.
 
 **REQ-6.3** THE SYSTEM SHALL ensure that UNDO is always offered within one full dwell cycle of
-any committed selection (REQ-4.1), satisfying Plan.md Section 1.8 and 14.
+any committed selection (REQ-4.1), satisfying the project plan, section 1.8 and 14.
 
 **REQ-6.4** WHEN `prefers-reduced-motion` is in effect (communicated via a flag in
 `ChooserConfig`), THE SYSTEM SHALL still fire state transitions correctly so the UI can render

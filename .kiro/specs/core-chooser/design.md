@@ -288,7 +288,7 @@ ensures they are always reachable.
 
 ## Performance Budgets
 
-- `transition()` must complete in under 1 ms for up to 100 candidates (Plan.md 15 select
+- `transition()` must complete in under 1 ms for up to 100 candidates (project plan, section 15 select
   event to planchette move under 100 ms; the transition is a synchronous step in that path).
 - `partition()` for 100 candidates: O(n log n), well under 1 ms in V8.
 - History snapshots copy the groups array reference shallowly; deep copy is not needed

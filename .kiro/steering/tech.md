@@ -68,7 +68,7 @@ Every feature that depends on a server call must degrade gracefully to an offlin
   privacy mode), then the best device voice.
 - Keyboard/switch mode is always available without a camera or server.
 
-## Performance budgets (from Plan.md Section 15)
+## Performance budgets (from the project plan, section 15)
 
 - Select event to planchette move: under 100 ms.
 - Phrase function p95 latency: under 1,500 ms.

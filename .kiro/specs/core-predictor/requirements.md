@@ -1,6 +1,6 @@
 # core-predictor: Requirements
 
-Covers features C5, C6, C7 (interface), and C8 (interface) from Plan.md Section 9.1
+Covers features C5, C6, C7 (interface), and C8 (interface) from the project plan, section 9.1
 and the prediction mixture design in Section 11.2.
 
 ---
@@ -35,7 +35,7 @@ interpolated smoothing (Kneser-Ney or PPM-style continuation probability) so tha
 character in the alphabet is assigned a non-zero probability regardless of context.
 
 **REQ-2.2** THE SYSTEM SHALL serialize the trained model to a JSON or binary format of 2 MB
-or less (Plan.md Section 15) for bundling with the application.
+or less (the project plan, section 15) for bundling with the application.
 
 **REQ-2.3** THE SYSTEM SHALL define a build script specification (not the script itself, only
 the interface contract) for training the n-gram model offline from a plain-text corpus file,
@@ -86,7 +86,7 @@ in O(prefix length + result count) time.
 identifying the provider implementation.
 
 **REQ-4.2** WHEN `fetchPhrases` is called, THE SYSTEM SHALL apply a timeout of 1500 ms
-(Plan.md Section 11.2). If the fetch has not resolved within that time, THE SYSTEM SHALL
+(the project plan, section 11.2). If the fetch has not resolved within that time, THE SYSTEM SHALL
 resolve with an empty array and log a warning; it SHALL NOT reject.
 
 **REQ-4.3** THE SYSTEM SHALL ensure that phrase fetch failures (network errors, non-2xx

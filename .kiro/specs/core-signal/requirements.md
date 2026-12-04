@@ -1,6 +1,6 @@
 # core-signal: Requirements
 
-Covers features C1 and C3 from Plan.md Section 9.1 and the signal pipeline design in Section 11.1.
+Covers features C1 and C3 from the project plan, section 9.1 and the signal pipeline design in Section 11.1.
 
 ---
 
@@ -130,7 +130,7 @@ API.
 
 **REQ-6.1** THE SYSTEM SHALL ensure that the keyboard/switch adapter is fully functional without
 a webcam or any camera permission, satisfying the single-switch accessibility requirement from
-Plan.md Section 1.9.
+the project plan, section 1.9.
 
 **REQ-6.2** WHEN the blink adapter fails to obtain camera permission or fails to load the
 MediaPipe model, THE SYSTEM SHALL call `onError` with a descriptive error and leave the system

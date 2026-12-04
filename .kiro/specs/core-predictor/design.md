@@ -310,10 +310,10 @@ export class NullPhraseProvider implements PhraseProvider {
 ## Performance Budgets
 
 - Character + word model combined: synchronous, target under 5 ms for a 500-word trie
-  and order-5 n-gram (Plan.md 15 target under 50 ms for the local models per REQ-6.4).
+  and order-5 n-gram (project plan, section 15 target under 50 ms for the local models per REQ-6.4).
 - Phrase provider: bounded at 1500 ms; non-blocking.
-- N-gram model bundle: 2 MB or less (Plan.md 15; REQ-2.2).
-- Vitest test run for the core workspace: under 30 s (Plan.md 15).
+- N-gram model bundle: 2 MB or less (project plan, section 15; REQ-2.2).
+- Vitest test run for the core workspace: under 30 s (project plan, section 15).
 
 ---
 

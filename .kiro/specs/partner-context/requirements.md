@@ -1,6 +1,6 @@
 # partner-context: Requirements
 
-Covers partner listening (S4) and the AI phrase model from Plan.md Tier 2. Extends the Seance app
+Covers partner listening (S4) and the AI phrase model from the project plan, tier 2. Extends the Seance app
 with contextual phrase ranking based on partner speech and recent conversation.
 
 ---

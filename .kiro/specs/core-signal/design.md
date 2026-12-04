@@ -240,7 +240,7 @@ import from `signal/types.ts` and `SignalProcessor.ts` only.
 ## Performance Budgets
 
 - Select event to `IntentEvent` emission: processor adds zero async overhead; emission is
-  synchronous on the falling edge of the hold, well within the 100 ms budget (Plan.md 15).
+  synchronous on the falling edge of the hold, well within the 100 ms budget (project plan, section 15).
 - The 300 ms `minHoldMs` is deliberate latency for accuracy, not a performance issue.
 - MediaPipe model loads during calibration, not on the selection path.
 - Keyboard adapter: at most one 16 ms polling interval between keydown and first sample.

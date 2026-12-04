@@ -25,7 +25,7 @@ to verify. CI fails below 90%.
 
 ## Property-based tests (fast-check)
 
-Property tests are required for every invariant listed in Plan.md Section 11.3 and below. Use
+Property tests are required for every invariant listed in the core specs (design.md) and below. Use
 `fc.assert(fc.property(...))`. Give each property test a descriptive label string.
 
 ### Chooser invariants (all must have property tests)

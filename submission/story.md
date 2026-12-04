@@ -137,7 +137,7 @@ The same loop that built Planchette, a Kiro spec turned into working code, is no
 
 ## How we built it
 
-![Poster: three inputs feed planchette-core with signal, chooser and predictor modules, which feeds Seance, the Cloudflare Worker and Possession](https://ahammadshawki8.github.io/panaroma/files/40602fb8-528c-48a2-8be5-fa5e5180c4db.png)
+![Poster: three inputs feed planchette-core with signal, chooser and predictor modules, which feeds Seance, the Cloudflare Worker and Possession](https://ahammadshawki8.github.io/panaroma/files/3f9c561d-4965-46b7-9c38-7fe08124e6f2.png)
 
 _One skeleton, two apps, any single signal._
 

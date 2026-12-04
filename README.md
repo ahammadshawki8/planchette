@@ -394,7 +394,7 @@ npm run bench -w @planchette/benchmark
 
 ## Architecture
 
-![Architecture](https://ahammadshawki8.github.io/panaroma/files/40602fb8-528c-48a2-8be5-fa5e5180c4db.png)
+![Architecture](https://ahammadshawki8.github.io/panaroma/files/3f9c561d-4965-46b7-9c38-7fe08124e6f2.png)
 
 ```
                  one signal: key, USB switch, blink (MediaPipe), Arduino (Web Serial)

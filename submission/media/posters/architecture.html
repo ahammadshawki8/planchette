@@ -3,141 +3,305 @@
   <head>
     <link rel="stylesheet" href="poster.css" />
     <style>
-      .wrap {
-        margin-top: 46px;
-        display: flex;
-        flex-direction: column;
-        gap: 22px;
-        flex: 1;
+      body {
+        padding: 64px 80px 50px;
       }
-      .lane {
-        display: flex;
-        gap: 22px;
+      h1 {
+        font-size: 62px;
       }
-      .box {
-        padding: 24px 30px;
+      .kicker {
+        margin-top: 24px;
       }
-      .box h3 {
+      .d {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        z-index: 5;
+        pointer-events: none;
+      }
+      .col {
+        position: absolute;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        color: var(--ink-3);
+        text-transform: uppercase;
+      }
+      .b {
+        position: absolute;
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: 18px;
+        padding: 16px 18px;
+        box-shadow: 0 6px 18px rgba(23, 20, 26, 0.06);
+      }
+      .b h3 {
         font-family: 'O';
         font-weight: 700;
-        font-size: 34px;
-        letter-spacing: -0.02em;
+        font-size: 25px;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
-      .box p {
-        font-size: 23px;
-        line-height: 1.35;
+      .b p {
+        font-size: 18px;
+        line-height: 1.32;
         color: var(--ink-2);
-        margin-top: 8px;
+        margin-top: 6px;
+      }
+      .b img,
+      .b svg.i {
+        width: 30px;
+        height: 30px;
+        flex: none;
       }
       .in {
-        flex: 1;
-        text-align: center;
-        background: var(--wash);
-        border-color: #ffd0ad;
+        border-color: #ffc79e;
+        background: #fff6ef;
       }
       .core {
-        background: var(--ink);
-        color: #fff;
+        background: #1b171f;
         border: none;
       }
-      .core p {
-        color: #cfcad4;
+      .core > .t {
+        font-family: 'O';
+        font-weight: 700;
+        font-size: 27px;
+        color: #fff;
       }
-      .core .mods {
-        display: flex;
-        gap: 18px;
-        margin-top: 16px;
+      .core > .s {
+        font-size: 17px;
+        color: #b9b3c0;
+        margin-top: 2px;
       }
-      .core .mods div {
-        flex: 1;
+      .m {
+        position: absolute;
+        left: 20px;
+        right: 20px;
         background: #2a2530;
-        border-radius: 18px;
-        padding: 16px 20px;
-        font-size: 22px;
+        border-radius: 14px;
+        padding: 12px 16px;
         color: #e9e5ee;
+        font-size: 17px;
+        line-height: 1.3;
       }
-      .core .mods b {
+      .m b {
         display: block;
         font-family: 'O';
-        font-size: 28px;
+        font-size: 23px;
         color: var(--ember);
-        margin-bottom: 4px;
+        margin-bottom: 2px;
       }
       .app {
-        flex: 1;
+        border: 2px solid var(--ember);
       }
-      .cloud {
-        background: var(--violet-wash);
-        border-color: #cfc4f6;
-      }
-      .kiro {
-        background: var(--violet-wash);
-        border-color: #cfc4f6;
-      }
-      .tag {
-        display: inline-block;
-        font-size: 19px;
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 99px;
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
         margin-top: 10px;
+      }
+      .chips span {
+        font-size: 15.5px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 99px;
+        background: #f1eff3;
+        color: var(--ink-2);
+      }
+      .chips .g {
         background: var(--green-wash);
         color: var(--green);
+      }
+      .chips .v {
+        background: var(--violet-wash);
+        color: var(--violet);
+      }
+      .cl {
+        border-color: #cfc4f6;
+        background: #f6f3fe;
+      }
+      .k {
+        border-color: #cfc4f6;
+        background: #f6f3fe;
+      }
+      .lab {
+        position: absolute;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--deep);
+        background: var(--paper);
+        padding: 1px 8px;
+        border-radius: 6px;
+        letter-spacing: 0.03em;
+      }
+      .lab.v {
+        color: var(--violet);
+      }
+      .legend {
+        position: absolute;
+        left: 80px;
+        top: 978px;
+        display: flex;
+        gap: 26px;
+        font-size: 18px;
+        color: var(--ink-2);
+        align-items: center;
+      }
+      .legend i {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        margin-right: 8px;
+        vertical-align: -3px;
+      }
+      .foot2 {
+        position: absolute;
+        right: 80px;
+        top: 974px;
+        font-family: 'O';
+        font-weight: 600;
+        font-size: 24px;
       }
     </style>
   </head>
   <body>
     <div class="brand"><img src="../../../apps/seance/public/favicon.svg" /> Planchette</div>
-    <div class="kicker">Architecture</div>
+    <div class="kicker">System architecture</div>
     <h1>One skeleton. <em>Two apps.</em> Any single signal.</h1>
-    <div class="wrap">
-      <div class="lane">
-        <div class="card box in">
-          <h3>Key or USB switch</h3>
-          <p>Space by default</p>
-        </div>
-        <div class="card box in">
-          <h3>Camera blink</h3>
-          <p>MediaPipe, on the device</p>
-        </div>
-        <div class="card box in">
-          <h3>Arduino switch</h3>
-          <p>Web Serial: button, IR, any sensor</p>
-        </div>
+
+    <svg class="d" viewBox="0 0 1920 1080">
+      <defs>
+        <marker
+          id="a"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0L10 5L0 10z" fill="#e2530a" />
+        </marker>
+        <marker
+          id="av"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0L10 5L0 10z" fill="#6d4ae0" />
+        </marker>
+      </defs>
+      <g stroke="#e2530a" stroke-width="3.5" fill="none" marker-end="url(#a)">
+        <path d="M400 383 C 446 383, 446 440, 494 440" />
+        <path d="M400 598 C 446 598, 446 452, 494 452" />
+        <path d="M400 813 C 450 813, 446 464, 494 464" />
+        <path d="M930 590 C 985 590, 990 450, 1046 450" />
+        <path d="M930 620 C 985 620, 990 790, 1046 790" />
+        <path d="M711 510 L 711 544" />
+        <path d="M711 716 L 711 662" />
+      </g>
+      <g stroke="#6d4ae0" stroke-width="3.5" fill="none">
+        <path d="M1470 369 L 1544 369" marker-start="url(#av)" marker-end="url(#av)" />
+        <path d="M1696 442 L 1696 486" marker-end="url(#av)" />
+        <path d="M1470 725 L 1544 725" marker-start="url(#av)" marker-end="url(#av)" />
+        <path d="M1470 849 L 1544 849" marker-end="url(#av)" />
+      </g>
+      <g stroke="#1e7a4e" stroke-width="3" fill="none" stroke-dasharray="7 6">
+        <path d="M1258 602 L 1258 676" />
+      </g>
+    </svg>
+
+    <div class="col" style="left: 80px; top: 262px">1. One signal</div>
+    <div class="col" style="left: 492px; top: 262px">2. The skeleton</div>
+    <div class="col" style="left: 1048px; top: 262px">3. Two apps</div>
+    <div class="col" style="left: 1546px; top: 262px">4. Services</div>
+
+    <div class="b in" style="left: 80px; top: 298px; width: 320px; height: 170px">
+      <h3>
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="#17141a" stroke-width="2">
+          <rect x="2" y="6" width="20" height="13" rx="2.5" />
+          <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10" stroke-linecap="round" /></svg
+        >Key or USB switch
+      </h3>
+      <p>Space by default. Any switch that sends a key press.</p>
+    </div>
+    <div class="b in" style="left: 80px; top: 513px; width: 320px; height: 170px">
+      <h3><img src="logo-mediapipe.svg" />Camera blink</h3>
+      <p>MediaPipe Face Landmarker, on the device. Frames never leave it.</p>
+    </div>
+    <div class="b in" style="left: 80px; top: 728px; width: 320px; height: 170px">
+      <h3><img src="logo-arduino.svg" />Arduino switch</h3>
+      <p>Web Serial: button, foot pedal, IR, or any analog sensor.</p>
+    </div>
+
+    <div class="b core" style="left: 492px; top: 298px; width: 438px; height: 600px">
+      <div class="t">planchette-core</div>
+      <div class="s">TypeScript, pure, property-tested</div>
+      <div class="m" style="top: 100px; height: 110px">
+        <b>signal</b>raw samples to SELECT and UNDO; hold, long hold, calibration
       </div>
-      <div class="card box core">
-        <h3>planchette-core (TypeScript, property-tested)</h3>
-        <div class="mods">
-          <div><b>signal</b>raw input to SELECT and UNDO, hold timing, blink calibration</div>
-          <div><b>chooser</b>probability-ordered groups, a pure state machine</div>
-          <div><b>predictor</b>n-gram letters, word trie, personal cache, AI phrases</div>
-        </div>
+      <div class="m" style="top: 248px; height: 114px; border: 2px solid #ff7a1a">
+        <b>chooser</b>probability-ordered groups; a pure state machine with a dwell timer
       </div>
-      <div class="lane">
-        <div class="card box app">
-          <h3>Seance: the web board</h3>
-          <p>React 19 and Vite. Wisp's tour, Pain map, Kokoro voice in a web worker.</p>
-          <span class="tag">camera and voice stay on the device</span>
-        </div>
-        <div class="card box app cloud">
-          <h3>Cloudflare Worker</h3>
-          <p>
-            /api/phrases, /api/transcribe, /api/speak to Groq: gpt-oss-20b, Whisper, Orpheus. Key is
-            a Worker secret.
-          </p>
-        </div>
-        <div class="card box app kiro">
-          <h3>Possession: Kiro Crew app</h3>
-          <p>
-            Node backend speaks ACP to kiro-cli. Spec tasks, live agent feed, YES or NO on every
-            action.
-          </p>
-        </div>
+      <div class="m" style="top: 420px; height: 110px">
+        <b>predictor</b>n-gram letters, word trie, personal cache, AI phrases
       </div>
     </div>
-    <div class="foot">
-      <span>MIT licensed. Hosted on the Cloudflare free plan.</span
-      ><b>Where every blink becomes a conversation.</b>
+
+    <div class="b app" style="left: 1048px; top: 298px; width: 420px; height: 302px">
+      <h3><img src="logo-react.svg" /><img src="logo-vite.svg" />Seance, the web board</h3>
+      <p>The board, setup, settings and Wisp's tour. Speaks after a deliberate confirm.</p>
+      <div class="chips">
+        <span>Spirit board</span><span>Pain map</span><span>Wisp tour</span><span>Listen</span
+        ><span class="g">Kokoro voice, on device</span><span class="g">Privacy mode</span>
+      </div>
+      <p style="margin-top: 12px">
+        Output: the sentence is spoken aloud. UNDO is one long hold away, always.
+      </p>
     </div>
+    <div class="b app" style="left: 1048px; top: 678px; width: 420px; height: 220px">
+      <h3><img src="kiro-icon.svg" style="border-radius: 8px" />Possession, Kiro Crew app</h3>
+      <p>Spec task board, live agent feed, YES or NO on every action, spell mode.</p>
+      <div class="chips">
+        <span class="v">React UI</span><span class="v">Node backend</span
+        ><span class="v">Familiar agent</span><span>Blink or switch</span>
+      </div>
+    </div>
+    <div class="lab" style="left: 1272px; top: 626px; color: #1e7a4e">phrase history</div>
+
+    <div class="b cl" style="left: 1546px; top: 298px; width: 300px; height: 142px">
+      <h3><img src="logo-cloudflare.svg" />Cloudflare Worker</h3>
+      <p>/api/phrases, /api/transcribe, /api/speak. Key is a secret.</p>
+    </div>
+    <div class="b cl" style="left: 1546px; top: 488px; width: 300px; height: 112px">
+      <h3><img src="logo-groq.svg" />Groq</h3>
+      <p>gpt-oss-20b, Whisper large v3 turbo, Orpheus voice</p>
+    </div>
+    <div class="b k" style="left: 1546px; top: 678px; width: 300px; height: 96px">
+      <h3><img src="kiro-icon.svg" style="border-radius: 8px" />kiro-cli acp</h3>
+      <p>the real Kiro agent</p>
+    </div>
+    <div class="b k" style="left: 1546px; top: 800px; width: 300px; height: 98px">
+      <h3><img src="kiro-icon.svg" style="border-radius: 8px" />Kiro Crew</h3>
+      <p>Familiar agent, skill, 2 crons</p>
+    </div>
+    <div class="lab v" style="left: 1472px; top: 336px">HTTPS</div>
+    <div class="lab v" style="left: 1468px; top: 692px">JSON-RPC</div>
+    <div class="lab v" style="left: 1474px; top: 816px">HMAC</div>
+
+    <div class="legend">
+      <span><i style="background: #ff7a1a"></i>Signal and app flow</span>
+      <span><i style="background: #6d4ae0"></i>Cloud and Kiro connections</span>
+      <span><i style="background: #1e7a4e"></i>Stays on the device</span>
+    </div>
+    <div class="foot2">Where every blink becomes a conversation.</div>
   </body>
 </html>

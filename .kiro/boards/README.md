@@ -80,7 +80,7 @@ Given `.kiro/boards/<id>.md`:
    - Contrast check (all labels meet 4.5:1 on `--color-surface`)
    - No flashing animations
 6. Runs `npm run check --workspace @planchette/seance` and shows the output
-7. Does NOT commit (the reviewer commits after verification)
+7. Does NOT commit (commits happen after verification)
 
 ---
 

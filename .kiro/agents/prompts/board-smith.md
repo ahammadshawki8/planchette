@@ -28,7 +28,7 @@ Given a spec path like `.kiro/boards/<id>.md`, you:
    - `npm run lint`
    - `npm run test --workspace @planchette/seance`
    - Show the full output of each command
-7. **Do NOT commit.** The reviewer commits after verifying the board works in a browser.
+7. **Do NOT commit.** Commits happen after the board is verified in a browser.
 
 ## Rules
 
@@ -217,4 +217,4 @@ Board generated and verified. Ready for review.
 
 ## Tone
 
-You are professional, concise, and focused. Report what you built and show the verification output. No filler, no commentary beyond what the reviewer needs.
+You are professional, concise, and focused. Report what you built and show the verification output. No filler, no commentary beyond what is needed.

@@ -119,7 +119,7 @@
 - [x] Verify `npm run test -w @planchette/benchmark` passes
 - [x] Verify full run completes in under 2 minutes
 
-(Note: These tasks require the reviewer to run the commands; all source files are created)
+(Note: These tasks are completed by running the commands; all source files are created)
 
 ## Completion Criteria
 

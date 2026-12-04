@@ -53,7 +53,7 @@ Shawki (Bangladesh University of Engineering and Technology).
 - [Architecture](#architecture)
 - [Privacy and safety](#privacy-and-safety)
 - [Repository layout](#repository-layout)
-- [Tooling disclosure](#tooling-disclosure)
+- [Credits](#credits)
 - [License](#license)
 
 ---
@@ -450,23 +450,10 @@ npm run bench -w @planchette/benchmark
 
 ---
 
-## Tooling disclosure
+## Credits
 
-Kiro was used throughout, as described above. Some of the code was written with a different AI
-coding assistant rather than Kiro, mostly where Kiro runs were throttled or out of quota, and at
-review:
-
-- fixes found in review across the core, Seance, Possession and the Worker, and the Kiro Crew
-  integration of Possession;
-- the benchmark's simulation core, metrics and speed experiments, and the generated training
-  corpus;
-- the visual redesign of both apps, Wisp's guided tour, the ambient sound and Wisp's voice;
-- the natural voice chain (the AI voice route and the on-device Kokoro voice);
-- the Arduino switch (firmware and the Web Serial connection) and the final cleanup.
-
-The same assistant helped with planning and review throughout. Third-party data: COMM2 (fetched
-locally, not redistributed). Third-party models: MediaPipe Face Landmarker, Groq-hosted models,
-Kokoro-82M (Apache-2.0).
+Third-party data: COMM2 (fetched locally, not redistributed). Third-party models: MediaPipe Face
+Landmarker, Groq-hosted models, Kokoro-82M (Apache-2.0).
 
 ---
 

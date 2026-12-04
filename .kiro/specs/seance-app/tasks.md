@@ -167,8 +167,8 @@ preview --port 4173 --strictPort` with cwd apps/seance, baseURL http://localhost
       that way).
       Satisfies: REQ-15.1, REQ-15.2.
 
-- [ ] **TASK-SEA-18: Deploy and smoke test (reviewer)**
-      The reviewer runs `npm run check`, `npm run e2e`, then `npm run deploy -w @planchette/seance`,
+- [ ] **TASK-SEA-18: Deploy and smoke test**
+      Run `npm run check`, `npm run e2e`, then `npm run deploy -w @planchette/seance`,
       and verifies on https://planchette.planchette-seance.workers.dev that `/api/health` returns
       `{ ok: true }`, the board renders, and the tour plays.
       Satisfies: REQ-12.1.

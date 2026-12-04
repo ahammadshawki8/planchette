@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="stylesheet" href="poster.css" />
+    <style>
+      .bars {
+        margin-top: 90px;
+        display: flex;
+        flex-direction: column;
+        gap: 52px;
+      }
+      .b {
+        display: grid;
+        grid-template-columns: 520px 1fr;
+        align-items: center;
+        gap: 30px;
+      }
+      .b .l {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .b .l small {
+        display: block;
+        font-weight: 400;
+        font-size: 21px;
+        color: var(--ink-3);
+        margin-top: 4px;
+      }
+      .track {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .bar {
+        height: 96px;
+        border-radius: 14px;
+      }
+      .v {
+        font-family: 'O';
+        font-weight: 700;
+        font-size: 52px;
+        letter-spacing: -0.03em;
+      }
+      .x {
+        font-family: 'O';
+        font-weight: 600;
+        font-size: 28px;
+        color: #fff;
+        background: var(--deep);
+        padding: 6px 16px;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand"><img src="../../../apps/seance/public/favicon.svg" /> Planchette</div>
+    <div class="kicker">Benchmark: words per minute, one switch</div>
+    <h1>
+      Nearly <em>3x faster</em> than standard scanning.<br /><em>4x</em> when it hears the question.
+    </h1>
+    <div class="bars">
+      <div class="b">
+        <div class="l">Row-column scanning<small>the classic single-switch board</small></div>
+        <div class="track">
+          <div class="bar" style="width: 220px; background: #b9b6bf"></div>
+          <div class="v">1.50</div>
+        </div>
+      </div>
+      <div class="b">
+        <div class="l">Planchette<small>letters and word cards, 100 COMM2 messages</small></div>
+        <div class="track">
+          <div class="bar" style="width: 601px; background: var(--ember)"></div>
+          <div class="v">4.10</div>
+          <div class="x">2.7x</div>
+        </div>
+      </div>
+      <div class="b">
+        <div class="l">
+          Planchette + partner question<small>AI answers, 30 question and answer pairs</small>
+        </div>
+        <div class="track">
+          <div class="bar" style="width: 903px; background: var(--deep)"></div>
+          <div class="v">6.16</div>
+          <div class="x">4.1x</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Simulated single-switch user. Method and tables: benchmark/results/results.md</span
+      ><b>Where every blink becomes a conversation.</b>
+    </div>
+  </body>
+</html>

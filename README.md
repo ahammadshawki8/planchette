@@ -19,16 +19,30 @@ Two applications are built on the same skeleton:
 | **Seance**     | People with ALS/MND, locked-in syndrome, high spinal injury, or anyone briefly voiceless | A web communication board. It hears the question a partner asks, ranks likely answers, and speaks the reply in a natural voice.                                                |
 | **Possession** | Developers who have lost motor function                                                  | A Kiro Crew app. It drives the Kiro agent by blink or switch: pick a spec task, answer the agent, approve or reject each action. Familiar, its cron agent, learns from Seance. |
 
+**Watch the demo (under 3 minutes):** https://youtu.be/YTnhWODeVjg
+
 **Try Seance now:** https://planchette.planchette-seance.workers.dev (Chrome or Edge on a computer
 for the blink camera and the Arduino switch; any browser for the keyboard switch).
 
-Built for Kiroween 2026, Skeleton Crew category.
+Built for Kiroween 2026, Skeleton Crew category, by Nourin Zaman (BRAC University) and Ahammad
+Shawki (Bangladesh University of Engineering and Technology).
+
+![A real conversation: the partner asks a question and one pick answers it](https://ahammadshawki8.github.io/panaroma/files/d20fa1c2-049b-49df-995e-38d83b48ffc7.gif)
+
+**Try it in 60 seconds, no login:**
+
+1. Open the live app in Chrome or Edge and choose **Keyboard** in setup. Space is your one switch.
+2. Let Wisp, the little ghost, show you around.
+3. Press **Listen**, ask "What do you need right now?", and hold Space for half a second when
+   "I need a hug" lights up. Pick **GOODBYE** twice and it is spoken.
+4. Open **Pain map** and build "My chest hurts, 7 out of 10, sharp" in a few holds.
 
 ---
 
 ## Contents
 
 - [Why it matters](#why-it-matters)
+- [See it working](#see-it-working)
 - [Seance](#seance)
 - [Possession and Familiar](#possession-and-familiar)
 - [The skeleton: planchette-core](#the-skeleton-planchette-core)
@@ -55,6 +69,20 @@ bedside.
 Planchette runs in a browser on any laptop with a webcam. It needs one signal, it learns the
 person's own phrases, and it listens to the person they are talking to, so the likely answer is
 often one press away.
+
+![The problem in four numbers](https://ahammadshawki8.github.io/panaroma/files/909e57e9-f7ce-4626-947e-519fcd50d58f.png)
+
+---
+
+## See it working
+
+| Wisp's guided tour                                                                                                     | A real blink on a laptop camera                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Wisp guides a first visit](https://ahammadshawki8.github.io/panaroma/files/7e90e904-8382-48ee-8df4-b9f59100a1e4.gif) | ![Blinks pick letters and phrases](https://ahammadshawki8.github.io/panaroma/files/63a3dceb-6bdc-4085-9c6b-61d33b5ccf3c.gif)           |
+| **The Pain map**                                                                                                       | **Possession: Kiro driven by one switch**                                                                                              |
+| ![Chest, 7, sharp](https://ahammadshawki8.github.io/panaroma/files/3f094625-8e1d-4cdc-966b-e0858b9a2379.gif)           | ![A spec task picked, approved and finished](https://ahammadshawki8.github.io/panaroma/files/07718439-f0ff-4f18-8a6d-54513b5d2255.gif) |
+
+![The real Arduino switch with an IR sensor, and the board reading its signal](https://ahammadshawki8.github.io/panaroma/files/b5a7b9aa-2d37-4868-b460-918fe44f73d6.jpg)
 
 ---
 
@@ -168,6 +196,8 @@ Every invariant of the chooser, processor and predictor is covered by property-b
 Kiro is how this project was specified, steered and checked. Everything below is in the repository
 under `/.kiro` (or `/powers`) and can be opened in Kiro directly.
 
+![How we used Kiro](https://ahammadshawki8.github.io/panaroma/files/90556455-c5ea-4578-886a-7e04dd4e15e6.png)
+
 ### Specs (`.kiro/specs`, 8 specs)
 
 Each feature started as a Kiro spec with `requirements.md` (EARS requirements), `design.md` and
@@ -247,6 +277,8 @@ with `kirocrew app install` and runs inside the Crew dashboard.
 
 ## Results
 
+![Benchmark results](https://ahammadshawki8.github.io/panaroma/files/a8e548d7-354d-4ebd-9836-135e8f697193.png)
+
 A simulated single-switch user types real everyday messages: 100 sentences from Keith Vertanen's
 COMM2 AAC corpus (ASSETS 2013). Full method and tables: `benchmark/results/results.md`.
 
@@ -262,7 +294,7 @@ With 2% accidental and missed presses, Planchette still reaches 3.34 words per m
 message comes out exactly right, because UNDO recovers each mistake. The AI answers are cached in
 the repository, so the run is reproducible.
 
-Test suite: 504 unit and property tests (Vitest, with 56 fast-check property checks) and 7 browser
+Test suite: 510 unit and property tests (Vitest, with 56 fast-check property checks) and 7 browser
 tests (Playwright with an axe accessibility check), all run by `npm run check` and `npm run e2e`.
 
 ---
@@ -361,6 +393,8 @@ npm run bench -w @planchette/benchmark
 ---
 
 ## Architecture
+
+![Architecture](https://ahammadshawki8.github.io/panaroma/files/40602fb8-528c-48a2-8be5-fa5e5180c4db.png)
 
 ```
                  one signal: key, USB switch, blink (MediaPipe), Arduino (Web Serial)

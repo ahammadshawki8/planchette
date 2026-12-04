@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="stylesheet" href="poster.css" />
+    <style>
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 34px;
+        margin-top: 60px;
+      }
+      .c {
+        padding: 46px 50px;
+        min-height: 520px;
+      }
+      .c h3 {
+        font-family: 'O';
+        font-weight: 700;
+        font-size: 38px;
+      }
+      .c ul {
+        list-style: none;
+        margin-top: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .c li {
+        font-size: 33px;
+        line-height: 1.3;
+        padding-left: 42px;
+        position: relative;
+      }
+      .c li:before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 10px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+      }
+      .g li:before {
+        background: #b9b6bf;
+      }
+      .g {
+        color: var(--ink-2);
+      }
+      .p {
+        border: 2px solid var(--ember);
+      }
+      .p li:before {
+        background: var(--ember);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand"><img src="../../../apps/seance/public/favicon.svg" /> Planchette</div>
+    <div class="kicker">What makes it different</div>
+    <h1 style="font-size: 74px">Not a chatbot. <em>A voice you control with one signal.</em></h1>
+    <div class="cols">
+      <div class="card c g">
+        <h3>A typical AI entry</h3>
+        <ul>
+          <li>One model call behind a text box</li>
+          <li>Needs hands, a keyboard, a mouse</li>
+          <li>No measured result</li>
+          <li>A demo that lives on one laptop</li>
+        </ul>
+      </div>
+      <div class="card c p">
+        <h3>Planchette</h3>
+        <ul>
+          <li>Probability-ordered scanning: AI moves the board, the person decides</li>
+          <li>A blink, a key, or any sensor on an Arduino</li>
+          <li>2.7x to 4.1x faster on a public AAC corpus</li>
+          <li>Live, free, in any browser, with a Kiro Crew app for coding</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Open-source skeleton for any single-signal interface.</span
+      ><b>Where every blink becomes a conversation.</b>
+    </div>
+  </body>
+</html>

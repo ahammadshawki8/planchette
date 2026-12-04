@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="stylesheet" href="poster.css" />
+    <style>
+      .row {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        margin-top: 80px;
+      }
+      .s {
+        flex: 1;
+        padding: 40px 34px;
+        min-height: 560px;
+        display: flex;
+        flex-direction: column;
+      }
+      .num {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        background: var(--ember);
+        color: #fff;
+        font-family: 'O';
+        font-weight: 700;
+        font-size: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .s h3 {
+        font-family: 'O';
+        font-weight: 700;
+        font-size: 46px;
+        letter-spacing: -0.02em;
+        margin-top: 28px;
+        line-height: 1.05;
+      }
+      .s p {
+        font-size: 31px;
+        line-height: 1.35;
+        color: var(--ink-2);
+        margin-top: 18px;
+      }
+      .arrow {
+        width: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .arrow svg {
+        width: 48px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand"><img src="../../../apps/seance/public/favicon.svg" /> Planchette</div>
+    <div class="kicker">How a conversation works</div>
+    <h1>One signal. <em>One hold.</em> A whole sentence.</h1>
+    <div class="row">
+      <div class="card s">
+        <div class="num">1</div>
+        <h3>The partner asks</h3>
+        <p>"What do you need right now?" Planchette hears the question.</p>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 48 48">
+          <path
+            d="M8 24h28M26 12l12 12-12 12"
+            stroke="#e2530a"
+            stroke-width="5"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div class="card s">
+        <div class="num">2</div>
+        <h3>The board guesses</h3>
+        <p>Likely answers, words and letters are lit in groups, most likely first.</p>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 48 48">
+          <path
+            d="M8 24h28M26 12l12 12-12 12"
+            stroke="#e2530a"
+            stroke-width="5"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div class="card s">
+        <div class="num">3</div>
+        <h3>One hold picks</h3>
+        <p>A blink, a key or a switch, held half a second. A long hold is UNDO.</p>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 48 48">
+          <path
+            d="M8 24h28M26 12l12 12-12 12"
+            stroke="#e2530a"
+            stroke-width="5"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div class="card s">
+        <div class="num">4</div>
+        <h3>It speaks</h3>
+        <p>"I need a hug." Said aloud in a natural voice, after a deliberate confirm.</p>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Live: planchette.planchette-seance.workers.dev</span
+      ><b>Where every blink becomes a conversation.</b>
+    </div>
+  </body>
+</html>

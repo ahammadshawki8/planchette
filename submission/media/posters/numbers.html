@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+  <head>
+    <link rel="stylesheet" href="poster.css" />
+    <style>
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+        margin-top: 70px;
+      }
+      .n {
+        padding: 46px 38px;
+        min-height: 580px;
+        display: flex;
+        flex-direction: column;
+      }
+      .big {
+        font-family: 'O';
+        font-weight: 700;
+        font-size: 128px;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--deep);
+      }
+      .n p {
+        font-size: 36px;
+        line-height: 1.3;
+        margin-top: 24px;
+        color: var(--ink);
+      }
+      .n small {
+        margin-top: auto;
+        font-size: 22px;
+        color: var(--ink-3);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand"><img src="../../../apps/seance/public/favicon.svg" /> Planchette</div>
+    <div class="kicker">The problem</div>
+    <h1>
+      When the last movement is a blink,<br />talking becomes <em>slow, costly, or a guess.</em>
+    </h1>
+    <div class="grid">
+      <div class="card n">
+        <div class="big">95%</div>
+        <p>of people with ALS can lose clear speech</p>
+        <small>80 to 95% develop dysarthria. medRxiv, 2024</small>
+      </div>
+      <div class="card n">
+        <div class="big">$15k</div>
+        <p>top price of an eye-gaze communication device</p>
+        <small>$5,999 to $14,895. Closing The Gap directory</small>
+      </div>
+      <div class="card n">
+        <div class="big">1.5</div>
+        <p>words a minute on a classic scanning board</p>
+        <small>Row-column scanning, our benchmark on COMM2</small>
+      </div>
+      <div class="card n">
+        <div class="big">200k</div>
+        <p>blinks to write one book, letter by letter</p>
+        <small>Bauby, The Diving Bell and the Butterfly, 1997</small>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Sources linked in the story.</span><b>Where every blink becomes a conversation.</b>
+    </div>
+  </body>
+</html>

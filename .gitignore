@@ -54,3 +54,6 @@ playwright-report/
 
 # Demo video production (footage, renders, the Remotion project)
 submission/video/
+
+# Demo GIFs (hosted on Panaroma; too large for the repo)
+submission/media/gifs/

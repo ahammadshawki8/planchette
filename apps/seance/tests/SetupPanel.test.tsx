@@ -4,29 +4,6 @@ import { SetupPanel, type SetupChoice } from '../src/setup/SetupPanel.js';
 import type { SignalAdapter, SignalSample } from '@planchette/core';
 import { SerialSwitch } from '../src/hardware/serialSwitch.js';
 
-class FakeSwitchAdapter implements SignalAdapter {
-  readonly source = 'keyboard' as const;
-  private sampleHandler: ((sample: SignalSample) => void) | null = null;
-
-  start(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  stop(): void {}
-
-  onSample(handler: (sample: SignalSample) => void): void {
-    this.sampleHandler = handler;
-  }
-
-  onError(): void {}
-
-  emit(score: number): void {
-    if (this.sampleHandler) {
-      this.sampleHandler({ score, timestampMs: Date.now(), source: 'keyboard' });
-    }
-  }
-}
-
 class FakeBlinkAdapter implements SignalAdapter {
   readonly source = 'blink' as const;
   private sampleHandler: ((sample: SignalSample) => void) | null = null;
@@ -79,37 +56,18 @@ afterEach(() => {
 });
 
 describe('SetupPanel', () => {
-  it('completes the switch test when a held switch is detected', async () => {
+  it('goes straight on with Space as the key when the keyboard is chosen', async () => {
     const onComplete = vi.fn<(choice: SetupChoice) => void>();
-    const switchAdapter = new FakeSwitchAdapter();
+    render(<SetupPanel onComplete={onComplete} />);
 
-    render(
-      <SetupPanel
-        onComplete={onComplete}
-        switchKey=" "
-        createSwitchAdapter={() => switchAdapter}
-      />,
-    );
+    expect(screen.getByText(/Change the key any time in Settings/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /keyboard or switch/i }));
 
-    // Choose keyboard input
-    const keyboardButton = screen.getByRole('button', { name: /keyboard or switch/i });
-    fireEvent.click(keyboardButton);
-
-    // Wait for the switch test to start
+    // No key test: the next step is the calm display choice.
     await waitFor(() => {
-      expect(screen.getByText(/Press and hold Space/i)).toBeInTheDocument();
+      expect(screen.getByText(/Calm display/i)).toBeInTheDocument();
     });
-
-    // Emit a held switch press
-    switchAdapter.emit(1);
-    vi.advanceTimersByTime(400);
-    switchAdapter.emit(0);
-    vi.advanceTimersByTime(100);
-
-    // Wait for the success message
-    await waitFor(() => {
-      expect(screen.getByText(/Switch detected!/i)).toBeInTheDocument();
-    });
+    expect(screen.queryByText(/Press and hold Space/i)).not.toBeInTheDocument();
   });
 
   it('calls onComplete with keyboard when Skip setup is clicked', () => {
@@ -163,13 +121,11 @@ describe('SetupPanel', () => {
   it('allows switching to keyboard input from the camera fallback', async () => {
     const onComplete = vi.fn<(choice: SetupChoice) => void>();
     const blinkAdapter = new FakeBlinkAdapter();
-    const switchAdapter = new FakeSwitchAdapter();
 
     render(
       <SetupPanel
         onComplete={onComplete}
         createBlinkAdapter={() => blinkAdapter}
-        createSwitchAdapter={() => switchAdapter}
         calibrationTimeoutMs={5000}
       />,
     );
@@ -194,9 +150,9 @@ describe('SetupPanel', () => {
     const useKeyboardButton = screen.getByRole('button', { name: /Use the keyboard switch/i });
     fireEvent.click(useKeyboardButton);
 
-    // Should now be on the switch test step
+    // Straight on to the calm display choice
     await waitFor(() => {
-      expect(screen.getByText(/Press and hold Space/i)).toBeInTheDocument();
+      expect(screen.getByText(/Calm display/i)).toBeInTheDocument();
     });
   });
 });
@@ -209,7 +165,7 @@ describe('SetupPanel Arduino switch', () => {
     expect(screen.getByRole('button', { name: /Arduino switch/ })).toBeDisabled();
   });
 
-  it('connects the board, then tests the switch', async () => {
+  it('connects the board, then goes straight on', async () => {
     const port = {
       open: vi.fn(() => Promise.resolve()),
       close: vi.fn(() => Promise.resolve()),
@@ -219,18 +175,12 @@ describe('SetupPanel Arduino switch', () => {
       { requestPort: vi.fn(() => Promise.resolve(port)) },
       new EventTarget(),
     );
-    render(
-      <SetupPanel
-        onComplete={vi.fn()}
-        hardware={hardware}
-        createSwitchAdapter={() => new FakeSwitchAdapter()}
-      />,
-    );
+    render(<SetupPanel onComplete={vi.fn()} hardware={hardware} />);
     fireEvent.click(screen.getByRole('button', { name: /Arduino switch/ }));
     expect(screen.getByText(/Plug in the board/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Arduino' }));
     await waitFor(() => {
-      expect(screen.getByText(/Press and hold Space/i)).toBeInTheDocument();
+      expect(screen.getByText(/Calm display/i)).toBeInTheDocument();
     });
     expect(hardware.getStatus().state).toBe('connected');
   });

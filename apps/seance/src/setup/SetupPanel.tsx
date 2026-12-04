@@ -2,13 +2,11 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type JS
 import {
   BlinkAdapter,
   Calibration,
-  KeyboardAdapter,
-  SignalProcessor,
   type CalibrationState,
   type SignalAdapter,
   type SignalSample,
 } from '@planchette/core';
-import { Camera, Check, Cpu, Keyboard, X } from 'lucide-react';
+import { Camera, Cpu, Keyboard, X } from 'lucide-react';
 import { Ghost } from '../guide/Ghost.js';
 import { CameraView } from '../camera/CameraView.js';
 import { t } from '../i18n/t.js';
@@ -28,8 +26,7 @@ export interface SetupChoice {
 export interface SetupPanelProps {
   onComplete: (choice: SetupChoice) => void;
   switchKey?: string;
-  /** Injected for tests; defaults to the real core adapters. */
-  createSwitchAdapter?: (switchKey: string) => SignalAdapter;
+  /** Injected for tests; defaults to the real core adapter. */
   createBlinkAdapter?: () => SignalAdapter;
   /** Calibration gives up after this long (REQ-2.5). */
   calibrationTimeoutMs?: number;
@@ -37,16 +34,13 @@ export interface SetupPanelProps {
   hardware?: SerialSwitch;
 }
 
-type Step = 'input' | 'hardware' | 'switchTest' | 'camera' | 'calmMode';
+type Step = 'input' | 'hardware' | 'camera' | 'calmMode';
 const MIN_CONFIDENCE = 0.5;
-const defaultSwitchAdapter = (key: string): SignalAdapter =>
-  new KeyboardAdapter({ triggerKey: key });
 const defaultBlinkAdapter = (): SignalAdapter => new BlinkAdapter();
 
 export function SetupPanel({
   onComplete,
   switchKey = ' ',
-  createSwitchAdapter = defaultSwitchAdapter,
   createBlinkAdapter = defaultBlinkAdapter,
   calibrationTimeoutMs = 20000,
   hardware = serialSwitch,
@@ -54,7 +48,6 @@ export function SetupPanel({
   const hardwareStatus = useSyncExternalStore(hardware.subscribe, hardware.getStatus);
   const [step, setStep] = useState<Step>('input');
   const [inputType, setInputType] = useState<InputType>('keyboard');
-  const [switchTestDone, setSwitchTestDone] = useState(false);
   const [calibration, setCalibration] = useState<CalibrationState | null>(null);
   const [cameraError, setCameraError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -78,21 +71,6 @@ export function SetupPanel({
   useEffect(() => {
     stepRef.current?.focus();
   }, [step]);
-
-  // Switch test: one SELECT intent from the switch completes it.
-  useEffect(() => {
-    if (step !== 'switchTest') return undefined;
-    const adapter = createSwitchAdapter(switchKey);
-    const processor = new SignalProcessor();
-    adapter.onSample((sample) => {
-      const intent = processor.processSample(sample, performance.now());
-      if (intent?.kind === 'SELECT') setSwitchTestDone(true);
-    });
-    void adapter.start();
-    return () => {
-      adapter.stop();
-    };
-  }, [step, switchKey, createSwitchAdapter]);
 
   // Camera calibration: baseline, three blinks, confidence (REQ-2.4, REQ-2.5).
   useEffect(() => {
@@ -140,7 +118,7 @@ export function SetupPanel({
     setInputType('keyboard');
     setCameraError(false);
     setCalibration(null);
-    setStep('switchTest');
+    setStep('calmMode');
   };
 
   const tryAgain = (): void => {
@@ -185,13 +163,13 @@ export function SetupPanel({
                   className={styles.choice}
                   onClick={() => {
                     setInputType('keyboard');
-                    setStep('switchTest');
+                    setStep('calmMode');
                   }}
                 >
                   <Keyboard size={22} aria-hidden="true" className={styles.choiceIcon} />
                   <span className={styles.choiceTitle}>{t('setupKeyboard')}</span>
                   <span className={styles.choiceText}>
-                    Hold Space, a switch or any key for half a second.
+                    Hold Space for half a second. Change the key any time in Settings.
                   </span>
                 </button>
                 <button
@@ -214,7 +192,7 @@ export function SetupPanel({
                   disabled={hardwareStatus.state === 'unsupported'}
                   onClick={() => {
                     setInputType('keyboard');
-                    setStep(hardwareStatus.state === 'connected' ? 'switchTest' : 'hardware');
+                    setStep(hardwareStatus.state === 'connected' ? 'calmMode' : 'hardware');
                   }}
                 >
                   <Cpu size={22} aria-hidden="true" className={styles.choiceIcon} />
@@ -258,7 +236,7 @@ export function SetupPanel({
                   onClick={() => {
                     hardware.setKey(switchKey);
                     void hardware.connect().then(() => {
-                      if (hardware.getStatus().state === 'connected') setStep('switchTest');
+                      if (hardware.getStatus().state === 'connected') setStep('calmMode');
                     });
                   }}
                 >
@@ -267,34 +245,6 @@ export function SetupPanel({
                     : 'Connect Arduino'}
                 </button>
               </div>
-            </>
-          )}
-
-          {step === 'switchTest' && (
-            <>
-              <p className={styles.prompt}>{t('setupSwitchTest')}</p>
-              {switchTestDone ? (
-                <>
-                  <p className={styles.success} role="status">
-                    <Check size={20} aria-hidden="true" />
-                    {t('setupSwitchTestSuccess')}
-                  </p>
-                  <button
-                    type="button"
-                    className={styles.primary}
-                    onClick={() => {
-                      setStep('calmMode');
-                    }}
-                  >
-                    {t('setupNext')}
-                  </button>
-                </>
-              ) : (
-                <p className={styles.waiting}>
-                  <span className={styles.pulse} aria-hidden="true" />
-                  {t('setupWaiting')}
-                </p>
-              )}
             </>
           )}
 

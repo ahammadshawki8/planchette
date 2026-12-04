@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState, type JSX } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type JSX } from 'react';
 import { EngineProvider, useSeance } from './engine/context.js';
 import { Header } from './brand/Header.js';
 import { Board } from './board/Board.js';
 import { ComposeBar } from './compose/ComposeBar.js';
 import { GuideAvatar, GuideLine } from './guide/GuideLine.js';
 import { CameraPopout, CameraView, type CameraViewProps } from './camera/CameraView.js';
+import { SwitchMonitor } from './hardware/SwitchMonitor.js';
+import { serialSwitch } from './hardware/serialSwitch.js';
 import { SpokenBanner } from './compose/SpokenBanner.js';
 import { LiveRegion } from './compose/LiveRegion.js';
 import { SetupPanel, type SetupChoice } from './setup/SetupPanel.js';
@@ -256,6 +258,8 @@ function AppContent({
   const switchKey = useSeance((s) => s.settings.switchKey);
   const activeBoard = useSeance((s) => s.activeBoard);
   const blinkActive = useSeance((s) => s.input.active === 'blink');
+  const switchConnected =
+    useSyncExternalStore(serialSwitch.subscribe, serialSwitch.getStatus).state === 'connected';
   const [cameraLarge, setCameraLarge] = useState(false);
 
   // Background sound: eerie by default, a soft pad in calm mode, off in Settings.
@@ -315,15 +319,20 @@ function AppContent({
         <Board
           onSelectSlot={onSelectSlot}
           savedFooter={
-            blinkActive ? (
-              <CameraView
-                {...camera}
-                size="column"
-                label="Camera preview; click for a larger view"
-                onClick={() => {
-                  setCameraLarge((v) => !v);
-                }}
-              />
+            blinkActive || switchConnected ? (
+              <>
+                {blinkActive && (
+                  <CameraView
+                    {...camera}
+                    size="column"
+                    label="Camera preview; click for a larger view"
+                    onClick={() => {
+                      setCameraLarge((v) => !v);
+                    }}
+                  />
+                )}
+                {switchConnected && <SwitchMonitor />}
+              </>
             ) : undefined
           }
         />

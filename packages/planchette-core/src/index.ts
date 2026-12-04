@@ -17,11 +17,19 @@ export type {
   ChooserState,
 } from './chooser/index.js';
 
-export { SignalProcessor, Calibration, KeyboardAdapter, BlinkAdapter } from './signal/index.js';
+export {
+  SignalProcessor,
+  Calibration,
+  KeyboardAdapter,
+  BlinkAdapter,
+  faceGeometry,
+} from './signal/index.js';
 
 export type {
   SignalSource,
   SignalSample,
+  FrameBox,
+  FaceGeometry,
   IntentKind,
   IntentEvent,
   SignalAdapter,

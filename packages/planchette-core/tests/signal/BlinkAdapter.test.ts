@@ -247,3 +247,45 @@ describe('BlinkAdapter', () => {
     expect(fakeLandmarker.close).toHaveBeenCalledOnce();
   });
 });
+
+describe('faceGeometry', () => {
+  // A flat mesh: every point at the frame center, with the eye corners spread out.
+  const mesh = (): Array<{ x: number; y: number }> => {
+    const points = Array.from({ length: 478 }, () => ({ x: 0.5, y: 0.5 }));
+    points[0] = { x: 0.3, y: 0.2 };
+    points[1] = { x: 0.7, y: 0.8 };
+    points[33] = { x: 0.35, y: 0.4 };
+    points[133] = { x: 0.45, y: 0.42 };
+    points[362] = { x: 0.55, y: 0.42 };
+    points[263] = { x: 0.65, y: 0.4 };
+    return points;
+  };
+
+  it('returns null for a mesh too short to hold the eyes', async () => {
+    const { faceGeometry } = await import('../../src/signal/adapters/BlinkAdapter.js');
+    expect(faceGeometry([{ x: 0, y: 0 }], 0, 0)).toBeNull();
+  });
+
+  it('boxes the face around every point and each eye around its own points', async () => {
+    const { faceGeometry } = await import('../../src/signal/adapters/BlinkAdapter.js');
+    const g = faceGeometry(mesh(), 0.2, 0.9);
+    expect(g).not.toBeNull();
+    if (g === null) return;
+    expect(g.face.x).toBeLessThanOrEqual(0.3);
+    expect(g.face.x + g.face.w).toBeGreaterThanOrEqual(0.7);
+    // The person's right eye sits on the left of the unmirrored frame.
+    expect(g.rightEye.x + g.rightEye.w / 2).toBeLessThan(g.leftEye.x + g.leftEye.w / 2);
+    expect(g.rightEye.x).toBeLessThanOrEqual(0.35);
+    expect(g.leftEye.x + g.leftEye.w).toBeGreaterThanOrEqual(0.65);
+    expect(g.rightEye.h).toBeGreaterThan(0);
+    expect(g.leftClosed).toBe(0.2);
+    expect(g.rightClosed).toBe(0.9);
+  });
+
+  it('clamps how closed each eye is to 0..1', async () => {
+    const { faceGeometry } = await import('../../src/signal/adapters/BlinkAdapter.js');
+    const g = faceGeometry(mesh(), -1, 3);
+    expect(g?.leftClosed).toBe(0);
+    expect(g?.rightClosed).toBe(1);
+  });
+});

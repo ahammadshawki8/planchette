@@ -12,6 +12,7 @@ export default tseslint.config(
       '**/node_modules/**',
       'research/**',
       '**/.wrangler/**',
+      'submission/video/**',
     ],
   },
   js.configs.recommended,

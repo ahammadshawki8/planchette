@@ -10,3 +10,4 @@ Plan.md
 # Generated benchmark output
 benchmark/results/
 benchmark/data/generated-corpus.cache.json
+submission/video/

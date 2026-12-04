@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { useSeance } from '../engine/context.js';
 import { ListenToggle } from './ListenToggle.js';
 import { t } from '../i18n/t.js';
+import { getBoard } from '../boards/index.js';
 import styles from './ComposeBar.module.css';
 
 export interface ComposeBarProps {
@@ -10,7 +11,12 @@ export interface ComposeBarProps {
 }
 
 export function ComposeBar({ onPartnerTranscript }: ComposeBarProps = {}): JSX.Element {
-  const text = useSeance((s) => s.compose.text);
+  // On a custom board (the Pain map), the message is the sentence its choices compose so far.
+  const text = useSeance((s) =>
+    s.activeBoard === 'spirit'
+      ? s.compose.text
+      : getBoard(s.activeBoard).compose(s.boardSelections),
+  );
   const speakStatus = useSeance((s) => s.speak.status);
   const confirming = speakStatus === 'confirming';
 

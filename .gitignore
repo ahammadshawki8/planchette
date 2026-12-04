@@ -51,3 +51,6 @@ apps/possession/crew-dist/
 # Playwright output
 test-results/
 playwright-report/
+
+# Demo video production (footage, renders, the Remotion project)
+submission/video/

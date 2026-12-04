@@ -88,6 +88,22 @@ describe('ComposeBar', () => {
 
     expect(screen.getByText(/Hi/i)).toBeInTheDocument();
   });
+
+  it('on the Pain map, shows the sentence the choices compose so far', () => {
+    const engine = createTestEngine();
+    engine.setBoard('voodoo');
+    engine.selectSlot('body:chest');
+    engine.selectSlot('level:7');
+
+    render(
+      <EngineProvider store={engine.store}>
+        <ComposeBar />
+      </EngineProvider>,
+    );
+
+    expect(screen.queryByText('Your message')).not.toBeInTheDocument();
+    expect(screen.getAllByText(/chest/i).length).toBeGreaterThan(0);
+  });
 });
 
 describe('SpokenBanner', () => {
